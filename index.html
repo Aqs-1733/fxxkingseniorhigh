@@ -166,8 +166,8 @@ body{font-size:14px}
 .bgrid{position:relative;left:auto;top:auto;bottom:auto;display:grid;gap:10px 8px;place-content:center;padding:8px 2px 6px}
 .wheelbox.gridmode{aspect-ratio:auto;max-width:540px;padding-bottom:0}
 .gridmode .bspin{position:static;transform:none;display:block;margin:14px auto 4px;padding:11px 46px}
-.gnav{display:flex;gap:8px;justify-content:center;align-items:center;margin:14px auto 2px;max-width:420px}
-.gnav .bspin{flex:1;max-width:190px;margin:0}
+.gnav{display:flex;gap:10px;justify-content:center;align-items:center;margin:20px auto 6px;max-width:440px}
+.gnav .bspin{position:static;transform:none;flex:1;max-width:190px;height:44px;margin:0;padding:0 18px}
 .gnav .prevspin{flex:1;max-width:190px;height:44px;padding:0;border:1.5px solid #111;border-radius:0;box-sizing:border-box;
   background:#fff;color:#111;font:700 14px/1 "Noto Serif SC",serif;letter-spacing:.14em;cursor:pointer}
 .gnav .prevspin:active{background:#eee}
@@ -1814,15 +1814,17 @@ function gridNav(st,done){
   let row=document.getElementById('bNavRow');
   if(!row){
     row=document.createElement('div');row.id='bNavRow';row.className='gnav';
-    const host=document.getElementById('gameWheelBox')||b.parentElement;
-    host.appendChild(row);row.appendChild(b);
+    const anchor=document.getElementById('gameWheelBox');
+    if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(row,anchor.nextSibling);
+    else b.parentElement.appendChild(row);
   }
+  if(b.parentElement!==row)row.appendChild(b);
   row.style.display='';
   let p=$('#bPrev');
-  const want=!!(choiceMode()&&done&&canPrev());
+  const want=!!canPrev();
   if(want&&!p){
     p=document.createElement('button');p.id='bPrev';p.className='prevspin';p.textContent='上一个';
-    p.onclick=prevStep;row.insertBefore(p,b);
+    p.onclick=prevStep;row.insertBefore(p,b.parentElement===row?b:row.firstChild);
   }
   if(!want&&p)p.remove();
 }
@@ -1909,12 +1911,12 @@ function renderBatch(st){
   const btn0=$('#bSpin');
   let wrap=document.getElementById('bAct');
   if(!wrap){wrap=document.createElement('div');wrap.id='bAct';g.parentElement.appendChild(wrap);}
-  wrap.appendChild(btn0);
   const dense=items.filter(it=>it.opts.length>9);
   let lg=document.getElementById('bLegend');
   if(!lg){lg=document.createElement('div');lg.id='bLegend';}
   lg.style.display='';
-  g.parentElement.insertBefore(lg,wrap);
+  if(wrap&&wrap.parentElement===g.parentElement)g.parentElement.insertBefore(lg,wrap);
+  else if(lg.parentElement!==g.parentElement)g.parentElement.appendChild(lg);
   const groups=[];
   dense.forEach(it=>{
     const sig=it.opts.map(o=>o[0]).join('|');
