@@ -1,0 +1,3091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>创造一个高中生</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --ink:#1c2430;--ink2:#5d6a78;--ink3:#93a0ad;
+  --paper:#f6f1e5;--card:#fffdf8;--line:#e7dfcc;
+  --blue:#1f3a68;--blue2:#2f5288;--red:#c9503a;--green:#3c7458;--gold:#a97f2b;
+  --shadow:0 14px 34px -20px rgba(28,36,48,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65;min-height:100vh;overscroll-behavior-y:contain;
+  background:
+    radial-gradient(760px 460px at 50% -10%,#fffdf7 0%,rgba(255,253,247,0) 72%),
+    radial-gradient(520px 420px at 100% 92%,rgba(31,58,104,.055),rgba(31,58,104,0) 70%),
+    linear-gradient(180deg,#f8f3e6 0%,#f3ecdc 58%,#eee4cf 100%);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(31,58,104,.055) 1px,transparent 1px);
+  background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(105% 78% at 50% 8%,#000 30%,transparent 92%);
+  mask-image:radial-gradient(105% 78% at 50% 8%,#000 30%,transparent 92%)}
+#app{position:relative;z-index:1;max-width:520px;margin:8px auto;padding:0 14px calc(30px + env(safe-area-inset-bottom));
+  background:#fff;border:0}
+@media(min-width:900px){#app{max-width:500px;box-shadow:0 0 0 1px rgba(31,58,104,.06),0 30px 80px -50px rgba(28,36,48,.6);
+  border-radius:26px;margin:26px auto;padding-bottom:26px;min-height:calc(100vh - 52px)}}
+.hide{display:none!important}
+/* 字号：整体放大，硬朗一点 */
+body{font-size:14px}
+.brand{font-size:17px}
+.brand small{font-size:10.5px}
+.icobtn{font-size:13px;padding:7px 11px}
+.progtxt{font-size:12.5px}
+.wtitle .kicker{font-size:12px;letter-spacing:.16em}
+.wtitle .name{font-size:25px}
+.ident .nm{font-size:19px}
+.ident .meta{font-size:13px}
+.st .l{font-size:13px}
+.kv div{font-size:13.5px}
+.logs .li{font-size:13.5px}
+.logs .li em{font-size:12px;width:62px}
+.bcell .bl{font-size:13px}
+.bcell .bl b{font-weight:600}
+.bcell .bl span{font-size:14px}
+.res .rk{font-size:12px}
+.res .rbig{font-size:28px}
+.sechd b{font-size:16px}
+
+.top{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;
+  background:linear-gradient(180deg,rgba(248,243,230,.97),rgba(248,243,230,.9) 72%,rgba(248,243,230,0));
+  backdrop-filter:blur(8px)}
+.toprow{display:flex;align-items:center;gap:7px}
+.brand{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;letter-spacing:.5px;color:var(--blue);white-space:nowrap}
+.brand small{display:block;font-family:"Noto Sans SC";font-weight:400;font-size:9px;color:var(--ink3);letter-spacing:.14em}
+.spacer{flex:1}
+.icobtn{border:1px solid var(--line);background:var(--card);color:var(--blue);font-size:11.5px;
+  padding:6px 9px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:.15s}
+.icobtn:active{transform:scale(.96)}
+.icobtn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.progwrap{margin-top:8px}
+.progline{height:5px;border-radius:99px;background:rgba(31,58,104,.1);overflow:hidden}
+.progfill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--blue),#3f6aa8 60%,var(--gold));transition:width .45s}
+.progtxt{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3);margin-top:4px;letter-spacing:.04em}
+
+.hero{padding:16px 0 0;text-align:center}
+.tagrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tag{font-size:10.5px;color:var(--blue);background:rgba(31,58,104,.07);border:1px solid rgba(31,58,104,.12);
+  padding:3px 8px;border-radius:99px;letter-spacing:.03em}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:30px;line-height:1.22;margin:16px 0 0;letter-spacing:1px}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p{margin:0 auto;max-width:340px;font-size:12.5px;color:var(--ink2)}
+
+.wheelbox{position:relative;margin:22px auto 0;width:100%;max-width:420px;aspect-ratio:1/1}
+.wheelbox canvas{display:block;width:100%;height:100%}
+.pointer{position:absolute;top:-3px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;
+  border-left:9px solid transparent;border-right:9px solid transparent;border-top:17px solid var(--red);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
+  width:27%;height:27%;border-radius:50%;border:none;cursor:pointer;
+  background:radial-gradient(circle at 34% 26%,#ffffff,#f4ebd7 62%,#e7dcc2);
+  box-shadow:0 0 0 5px rgba(255,253,248,.94),0 12px 24px -10px rgba(28,36,48,.6),inset 0 0 0 1px rgba(31,58,104,.14);
+  color:var(--blue);font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(14px,4.4vw,18px);
+  letter-spacing:1px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:transform .15s}
+.hub:active{transform:translate(-50%,-50%) scale(.94)}
+.hub span{font-family:"Noto Sans SC";font-weight:400;font-size:8.5px;letter-spacing:.14em;color:var(--ink3)}
+.hub:disabled{opacity:1;cursor:default;filter:saturate(.85)}
+.wtitle{text-align:center;margin-top:4px}
+.wtitle .kicker{font-size:10.5px;letter-spacing:.2em;color:var(--ink3)}
+.wtitle .name{font-family:"Noto Serif SC",serif;font-weight:900;font-size:21px;margin-top:3px}
+.wtitle .sub{font-size:11.5px;color:var(--ink2);margin-top:2px}
+
+.res{margin:16px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card);
+  box-shadow:var(--shadow);padding:14px 15px 14px;animation:pop .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.res .rk{font-size:10.5px;letter-spacing:.18em;color:var(--ink3)}
+.res .rbig{font-family:"Noto Serif SC",serif;font-weight:900;font-size:27px;line-height:1.24;margin:4px 0 4px;word-break:break-word}
+.res .rdesc{font-size:12.5px;color:var(--ink2)}
+.res .rprob{display:inline-block;font-size:10.5px;color:var(--gold);border:1px dashed rgba(169,127,43,.45);
+  border-radius:99px;padding:1px 8px;margin-top:8px}
+.efx{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.efx i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:7px;background:rgba(60,116,88,.1);color:var(--green)}
+.efx i.neg{background:rgba(201,80,58,.1);color:var(--red)}
+.efx i.mut{background:rgba(31,58,104,.08);color:var(--blue)}
+.nextbtn{width:100%;margin-top:12px;border:none;border-radius:12px;padding:13px;cursor:pointer;
+  background:var(--blue);color:#fff;font-size:14.5px;font-weight:500;letter-spacing:.08em;
+  box-shadow:0 12px 22px -16px rgba(31,58,104,.95);transition:.15s}
+.nextbtn:active{transform:scale(.985);background:var(--blue2)}
+
+.sec{margin-top:18px}
+.sechd{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.sechd b{font-family:"Noto Serif SC",serif;font-size:14px;letter-spacing:.05em}
+.sechd .ln{flex:1;height:1px;background:var(--line)}
+.sechd .cnt{font-size:10.5px;color:var(--ink3)}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.ident{display:flex;gap:12px;padding:13px 14px;align-items:center;border-bottom:1px dashed var(--line)}
+.avatar{width:52px;height:52px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;color:#fff;
+  background:linear-gradient(145deg,var(--blue),#3c6599);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.ident .nm{font-family:"Noto Serif SC",serif;font-weight:900;font-size:17px;line-height:1.3;cursor:pointer}
+.ident .nm:hover{color:var(--red)}
+.ident .meta{font-size:11.5px;color:var(--ink2);margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;padding:13px 14px}
+.st .l{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2)}
+.st .l b{color:var(--ink);font-weight:500}
+.bar{height:4px;border-radius:99px;background:rgba(31,58,104,.1);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),#4a78b4);transition:width .5s}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:6px 14px 13px}
+.kv div{font-size:11.5px;color:var(--ink2);padding:5px 0;border-bottom:1px dotted rgba(231,223,204,.9);
+  display:flex;justify-content:space-between;gap:8px}
+.kv div b{color:var(--ink);font-weight:500;text-align:right;max-width:64%;white-space:normal;word-break:break-word;line-height:1.45}
+.logs{padding:6px 14px 12px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.logs .li{display:flex;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px dotted rgba(231,223,204,.85)}
+.logs .li:last-child{border-bottom:none}
+.logs .li em{font-style:normal;color:var(--ink3);font-size:10.5px;flex:none;width:54px;padding-top:1px}
+.logs .empty{font-size:12px;color:var(--ink3);padding:10px 0}
+#nameStep{padding:18px 16px 22px;border:1.5px solid #111;margin-top:16px;background:#fff}
+.nsHint{font-size:13px;color:#6a6a66;letter-spacing:.04em;line-height:1.6}
+.nsInput{width:100%;margin-top:12px;border:1.5px solid #111;background:#fff;padding:12px 12px;
+  font-family:"Noto Serif SC",serif;font-size:20px;font-weight:700;letter-spacing:.08em;color:#111;box-sizing:border-box}
+.nsInput:focus{outline:none;border-color:#d0211c}
+.nsRow{display:flex;gap:10px;margin-top:12px}
+.nsBtn{flex:1;border:1.5px solid #111;background:#fff;color:#111;padding:11px;font-size:14px;
+  letter-spacing:.1em;cursor:pointer}
+.nsBtn.main{background:#d0211c;border-color:#d0211c;color:#fff}
+.bcell .mbtn{margin-top:2px;border:1px solid #111;background:#fff;color:#111;font-size:12px;
+  padding:2px 12px;cursor:pointer;letter-spacing:.1em}
+.bcell .mbtn:active{background:#111;color:#fff}
+.bcell.done .mbtn{opacity:.25;pointer-events:none}
+.bgrid{position:relative;left:auto;top:auto;bottom:auto;display:grid;gap:10px 8px;place-content:center;padding:8px 2px 6px}
+.wheelbox.gridmode{aspect-ratio:auto;max-width:540px;padding-bottom:52px}
+.wheelbox.compact{aspect-ratio:auto;min-height:0;padding:0;display:none}
+.bgrid.g9{grid-template-columns:repeat(2,1fr);gap:12px 10px}
+.bgrid.g6{grid-template-columns:repeat(2,1fr);gap:12px 10px}
+.bgrid.g2{grid-template-columns:repeat(2,1fr);gap:14px}
+.bgrid.g3{grid-template-columns:repeat(3,1fr);gap:10px}
+.g2 .bcell canvas{max-width:132px}
+.bcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px};cursor:pointer
+.bcell.done canvas{opacity:.96}
+.bcell .pw{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;
+  border-left:5px solid transparent;border-right:5px solid transparent;border-top:9px solid #d0211c;z-index:3}
+.bcell canvas{width:100%!important;height:auto!important;max-width:168px;aspect-ratio:1/1;display:block}
+.g6 .bcell canvas{max-width:170px}
+.g9 .bcell canvas{max-width:160px}
+.bcell .bl span{opacity:.9}
+.bcell .bl{font-size:11px;color:#4d4d4a;letter-spacing:.04em;text-align:center;line-height:1.3}
+.bcell .bl b{font-weight:500;color:#111}
+.bcell .bl span{display:block;font-family:"Noto Serif SC",serif;font-weight:900;font-size:14px;color:#d0211c}
+#bAct{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:0 10px;pointer-events:none;z-index:6}
+#bAct>*{pointer-events:auto}
+#bAct .bspin{position:static;transform:none;padding:10px 26px;letter-spacing:.16em;font-size:13.5px}
+.againbtn{border:1.5px solid #111;background:#fff;color:#111;font-size:13px;letter-spacing:.16em;
+  padding:10px 20px;cursor:pointer;font-family:inherit}
+.againbtn:active{background:#111;color:#fff}
+.res .againbtn{margin-top:9px;width:100%;padding:11px}
+#bLegend{margin:12px 0 2px}
+.blg{border:1.5px solid #111;background:#fff;padding:9px 10px;margin-bottom:9px}
+.blgt{font-size:14px;font-weight:700;letter-spacing:.04em;margin-bottom:7px}
+.blgc{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:13.5px;color:#222;line-height:1.55}
+.blgc span{display:inline-flex;align-items:center;gap:4px}
+.blgc i{width:10px;height:10px;display:inline-block;border:1px solid rgba(0,0,0,.3);flex:none}
+.bspin{position:absolute;left:50%;bottom:0;transform:translateX(-50%);border:none;border-radius:0;
+  background:#d0211c;color:#fff;font-size:13.5px;letter-spacing:.2em;padding:10px 42px;cursor:pointer;z-index:5}
+.bspin:active{background:#b01a16}
+.hot{margin-top:14px;padding:12px 14px;border:1px solid #d0211c;color:#d0211c;
+  font-size:12px;line-height:1.7;letter-spacing:.03em;background:#fff5f4}
+.pop{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:38px 26px;text-align:center;cursor:pointer}
+.pop .ptag{font-size:19px;letter-spacing:.14em;color:#b3b3b3;font-weight:700;font-family:"Noto Serif SC",serif}
+.pop .ptxt{font-family:"Noto Serif SC",serif;font-weight:900;font-size:29px;line-height:1.62;color:#e8352a;
+  letter-spacing:.03em;max-width:600px;animation:pfade .45s ease}
+.pop .psan{font-size:17px;letter-spacing:.16em;color:#8d8d8d;font-weight:500}
+.pop.soft{background:#fffaf2}
+.pop.soft .ptxt{color:#b83a2c;font-size:27px}
+.pop.soft .ptag{color:#c39a86}
+.pop.soft .psan{color:#b98a75}
+.pop.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,0)}20%,80%{transform:translate(4px,0)}
+  30%,50%,70%{transform:translate(-7px,1px)}40%,60%{transform:translate(7px,-1px)}}
+@keyframes pfade{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.pop.good{background:#fff;border-top:5px solid #d0211c}
+.pop.good .ptxt{color:#111;font-size:27px;letter-spacing:.02em}
+.pop.good .ptag{color:#d0211c;font-size:19px;letter-spacing:.14em}
+.pop.good .psan{color:#8d8d88}
+.pop .pstamp{position:absolute;right:40px;bottom:56px;width:76px;height:76px;border:4px solid rgba(208,33,28,.85);border-radius:50%;
+  color:rgba(208,33,28,.9);display:none;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;
+  font-weight:900;font-size:40px;transform:rotate(-12deg);letter-spacing:0}
+.pop.good .psan{color:#b98a75}
+.pop .pemoji{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop .pemoji span{position:absolute;top:110%;font-size:22px;color:#e8a08c;animation:float 2.6s linear infinite}
+@keyframes float{0%{transform:translateY(0) rotate(0);opacity:0}
+  20%{opacity:.9}100%{transform:translateY(-125vh) rotate(30deg);opacity:0}}
+.bgrid.gN{grid-template-columns:repeat(3,1fr)}
+.slist{padding:2px 0 4px}
+.srow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 2px;border-bottom:1px dotted #cfcfca}
+.srow:last-child{border-bottom:none}
+.srow span{color:#4d4d4a}
+.srow b{font-family:"Noto Serif SC",serif;font-weight:900;color:#111}
+
+.cta{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.nameInput{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fffdf8;border-radius:14px;
+  padding:13px 15px;font-size:14px;letter-spacing:.04em;color:var(--ink);font-family:inherit;outline:none;text-align:center}
+.nameInput::placeholder{color:var(--ink3);letter-spacing:.08em}
+.nameInput:focus{border-color:var(--blue)}
+.nameEdit{width:100%;box-sizing:border-box;border:1px solid var(--blue);border-radius:8px;background:#fffdf8;
+  padding:3px 7px;font-size:16px;font-family:inherit;font-weight:900;color:var(--ink);outline:none}
+.big{border:none;border-radius:14px;padding:15px;cursor:pointer;font-size:15px;font-weight:500;letter-spacing:.06em;
+  background:var(--blue);color:#fff;box-shadow:0 16px 26px -20px rgba(31,58,104,.95);transition:.15s}
+.big:active{transform:scale(.985)}
+.ghost{border:1px solid var(--line);border-radius:14px;padding:13px;cursor:pointer;font-size:13.5px;
+  background:var(--card);color:var(--ink);transition:.15s}
+.ghost:active{transform:scale(.985)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.mask{position:fixed;inset:0;z-index:80;background:rgba(24,30,40,.42);backdrop-filter:blur(3px);
+  display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:900px){.mask{align-items:center}}
+.sheet{width:100%;max-width:520px;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  animation:up .26s cubic-bezier(.2,.9,.3,1.05);max-height:86vh;overflow:auto}
+@media(min-width:900px){.sheet{border-radius:20px}}
+@keyframes up{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{font-family:"Noto Serif SC",serif;font-size:16px;margin:0 0 4px;text-align:center}
+.sheet p.hint{font-size:11.5px;color:var(--ink2);text-align:center;margin:0 0 12px}
+.slot{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.slot .i{flex:1;min-width:0}
+.slot .i b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .i small{font-size:10.5px;color:var(--ink3)}
+.slot button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:11.5px;color:var(--blue);cursor:pointer;white-space:nowrap}
+.slot button.del{color:var(--red)}
+.sheet .close{width:100%;margin-top:6px;border:none;border-radius:12px;padding:12px;background:rgba(31,58,104,.08);color:var(--blue);font-size:13px;cursor:pointer}
+
+.final{padding:18px 16px 16px;text-align:center}
+.final .k{font-size:11px;letter-spacing:.24em;color:var(--ink3)}
+.final .gk{font-family:"Noto Serif SC",serif;font-weight:900;font-size:52px;line-height:1.05;margin:6px 0 0;color:var(--blue)}
+.final .gk i{font-style:normal;font-size:15px;color:var(--ink3);font-weight:400}
+.final .grade{display:inline-block;margin-top:10px;font-family:"Noto Serif SC",serif;font-weight:900;font-size:19px;color:var(--red);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 14px}
+.final .epi{font-size:13px;color:var(--ink2);margin:14px 2px 0;text-align:left;line-height:1.85}
+.final .epi p{margin:0 0 9px}
+.foot{text-align:center;font-size:10.5px;color:var(--ink3);margin-top:18px;letter-spacing:.05em}
+
+/* ================= 答题卡皮肤 ================= */
+:root{
+  --ink:#141414;--ink2:#4d4d4a;--ink3:#8d8d88;
+  --paper:#f2f2ee;--card:#ffffff;--line:#c9c9c4;
+  --blue:#111111;--blue2:#333333;--red:#d0211c;--green:#1d6b4a;--gold:#b8471f;
+  --shadow:none;
+}
+body{background:#111111}
+body::before{display:none}
+@media(min-width:900px){
+  #app{margin:26px auto;box-shadow:none;padding-top:2px}
+  #app::after{display:none}
+  .top::before{content:"";position:absolute;left:12px;top:11px;width:7px;height:7px;background:#111;
+    box-shadow:0 10px 0 #111}
+  .brand{margin-left:16px}
+}
+.top{background:#fff;border-bottom:1.5px solid #111;backdrop-filter:none;padding-bottom:9px}
+.brand{color:#d0211c;letter-spacing:2px;font-size:16px}
+.icobtn{border:1.2px solid #111;background:#fff;color:#111;border-radius:0;letter-spacing:.05em}
+.icobtn.on{background:#111;color:#fff;border-color:#111}
+.progline{height:4px;border-radius:0;background:#e8e8e4}
+.progfill{border-radius:0;background:#d0211c}
+.progtxt{color:#8d8d88;letter-spacing:.12em}
+.hero{padding-top:20px}
+.hero h1{color:#d0211c;letter-spacing:2px}
+.hero h1 em{color:#111}
+.pointer{border-top-color:#d0211c;filter:none}
+.hub{background:#fff;border:2px solid #111;color:#d0211c;letter-spacing:2px;
+  box-shadow:0 0 0 4px #fff,0 6px 14px -10px rgba(0,0,0,.6)}
+.hub span{color:#8d8d88}
+.wtitle .kicker{letter-spacing:.3em;color:#8d8d88}
+.wtitle .name{letter-spacing:2px;color:#111}
+.res{border:1.5px solid #111;border-radius:0;background:#fff;box-shadow:none;padding-bottom:16px}
+.res::after{display:none}
+.res .rk{letter-spacing:.24em;color:#d0211c}
+.res .rbig{color:#111;letter-spacing:1px}
+.res .rdesc{color:#4d4d4a}
+.nextbtn{background:#d0211c;border-radius:0;letter-spacing:.22em;box-shadow:none}
+.nextbtn:active{background:#b01a16}
+.sechd b{letter-spacing:3px;color:#111}
+.sechd .ln{background:#c9c9c4}
+.card{border:1.5px solid #111;border-radius:0;background:#fff;box-shadow:none;position:relative}
+.card::after{display:none}
+.ident{background:#fbcfcf;border-bottom:1.5px solid #111;padding:12px 14px}
+.bcwrap{padding:8px 10px 6px;border:1.5px solid #111;background:#fff;flex:none}
+.barcode{width:138px;height:42px;display:flex;align-items:stretch;background:#fff;overflow:hidden}
+.bnum{font-size:11px;letter-spacing:.14em;color:#333;text-align:center;margin-top:4px;font-family:monospace}
+.ident .nm{letter-spacing:1px;color:#111}
+.ident .meta{color:#5d5450}
+.bar{border-radius:0;background:#ececea;margin-top:5px}
+.bar i{border-radius:0;background:#111}
+.st .l{color:#4d4d4a}
+.kv div{border-bottom:1px solid #e8e8e3}
+.logs .li{border-bottom:1px dotted #cfcfca}
+.nameInput{border:1.2px solid #111;border-radius:0;background:#fff;letter-spacing:.14em;text-align:center}
+.nameInput:focus{border-color:#d0211c}
+.nameEdit{border:1.2px solid #d0211c;border-radius:0;background:#fff}
+.big{background:#d0211c;border-radius:0;letter-spacing:.26em;box-shadow:none}
+.big:active{background:#b01a16}
+.ghost{border:1.2px solid #111;border-radius:0;background:#fff;letter-spacing:.16em}
+.final .k{letter-spacing:.42em;color:#4d4d4a}
+.final .gk{color:#d0211c;letter-spacing:2px;font-size:58px}
+.final .gk i{color:#8d8d88}
+.final .grade{color:#111;letter-spacing:3px;border-top:1.5px solid #111;border-bottom:1.5px solid #111}
+.final .epi{color:#4d4d4a}
+#over{padding-top:14px}
+#over .card::before{content:"阅";position:absolute;right:16px;top:20px;width:46px;height:46px;
+  display:flex;align-items:center;justify-content:center;border:2.5px solid rgba(208,33,28,.75);border-radius:50%;
+  color:rgba(208,33,28,.85);font-family:"Noto Serif SC",serif;font-weight:900;font-size:21px;
+  transform:rotate(-13deg);pointer-events:none;opacity:.95;z-index:2}
+.sheet{background:#fff;border-radius:0;border-top:2px solid #111}
+.sheet h3{letter-spacing:2px;color:#d0211c}
+.slot{border:1.2px solid #111;border-radius:0;background:#fff}
+.slot button{border:1px solid #111;border-radius:0;background:#fff;color:#111}
+.sheet .close{background:#d0211c;color:#fff;border-radius:0;letter-spacing:.24em}
+.mask{background:rgba(20,20,20,.5)}
+.paperhead{background:#fff;border-bottom:1.5px solid #111;padding:14px 16px 0;position:relative}
+.paperhead .phc{position:absolute;width:14px;height:14px;background:#111}
+.paperhead .phc.a{left:9px;top:9px}.paperhead .phc.b{right:9px;top:9px}
+.paperhead .phc.c{left:9px;bottom:9px}.paperhead .phc.d{right:9px;bottom:9px}
+.paperhead h2{font-family:"Noto Serif SC",serif;font-weight:900;color:#d0211c;text-align:center;
+  font-size:17px;letter-spacing:.06em;line-height:1.5;margin:0 26px}
+.paperhead .phsub{text-align:center;color:#111;font-size:12.5px;letter-spacing:.32em;margin-top:3px}
+.paperhead .phno{position:absolute;right:12px;top:10px;background:#8b8b8b;color:#fff;font-size:11px;
+  padding:1px 8px;letter-spacing:.06em}
+.paperhead .phrow{display:flex;margin:11px -16px 0;border-top:1.5px solid #111}
+.paperhead .phcell:nth-child(2){flex:1.9;padding-right:10px;padding-left:6px}
+.paperhead .phcell:nth-child(1){flex:.86}
+.paperhead .phcell{flex:1;background:#fbcfcf;border-right:1.5px solid #111;padding:7px 10px;
+  font-size:13px;letter-spacing:.1em;color:#111;display:flex;align-items:center;gap:8px}
+.paperhead .phcell:last-child{border-right:0}
+.paperhead h2{margin-top:4px}
+.paperhead .phcell b{font-weight:700;letter-spacing:.1em;color:#7a2a2a;font-size:12px;white-space:nowrap;flex:none}
+.paperhead .phcell span{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;letter-spacing:.12em}
+.paperhead .phcell .dots{flex:1;display:flex;gap:3px}
+.paperhead .phcell .dots{display:flex;gap:4px;align-items:center;flex:1}
+.paperhead .phcell .dots i{flex:1;height:26px;border:1px solid #b37575;background:#fff;
+  display:flex;align-items:flex-end;justify-content:center;font-family:monospace;font-size:12px;font-weight:700;
+  color:#7a2a2a;line-height:1;padding-bottom:4px;padding-left:2px}
+
+.cover{position:relative;margin:6px 0 16px;padding:26px 18px 22px;background:#fffdf7;border:2px solid #111;text-align:center}
+.cover .cvline{position:absolute;left:14px;right:14px;top:52px;border-top:1px solid #d0211c}
+.cover .cvtag{position:absolute;left:14px;top:8px;font:12px/1 "Noto Sans SC",sans-serif;color:#d0211c;letter-spacing:.2em}
+.cover .cvtitle{margin:44px 0 6px;font:900 44px/1 "Noto Serif SC",serif;letter-spacing:.34em;color:#111}
+.cover .cvsub{font:700 13px/1.6 "Noto Serif SC",serif;letter-spacing:.28em;color:#d0211c}
+.cover .cvmeta{margin-top:18px;font:12px/1.9 "Noto Sans SC",sans-serif;letter-spacing:.14em;color:#555}
+.cover .cvnote{margin-top:10px;font:12px/1.8 "Noto Sans SC",sans-serif;color:#8a8a8a}
+.modes{display:flex;gap:10px;margin:0 0 14px}
+.modebtn{flex:1;padding:12px 0;background:#fff;border:1.5px solid #111;font:700 15px/1 "Noto Serif SC",serif;letter-spacing:.12em;color:#111}
+.modebtn.on{background:#111;color:#fff}
+.progwrap{margin-top:8px}
+.progfill.score{background:linear-gradient(90deg,#d0211c,#e8a03a)}
+.choicebox{margin:14px 0 4px;display:flex;flex-direction:column;gap:8px}
+.cbtn{padding:12px 14px;background:#fff;border:1.5px solid #111;text-align:left;font:500 15px/1.4 "Noto Sans SC",sans-serif;color:#111}
+.cbtn:active{background:#111;color:#fff}
+.cbtn i{font-style:normal;color:#d0211c;margin-right:8px;font-weight:700}
+.bselect{width:100%;margin-top:6px;padding:8px;border:1.5px solid #111;background:#fff;font:14px/1.2 "Noto Sans SC",sans-serif}
+
+.pop.good,.pop.soft{inset:31% 18px auto auto;height:auto;width:auto;max-width:308px;
+  margin:0;padding:15px 17px 16px;border:0;border-radius:0;background:transparent;
+  box-shadow:none;text-align:left;cursor:pointer;display:block}
+.pop .pshape{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;
+  filter:drop-shadow(3px 5px 0 rgba(0,0,0,.12))}
+.pop.sideL{inset:31% auto auto 18px!important}
+.pop.sideR{inset:31% 18px auto auto!important}
+.pop .ptag,.pop .ptxt,.pop .psan,.pop .pemoji,.pop .pstamp{position:relative;z-index:1}
+.pop .ptail{display:none}
+.pop.good .ptag{font-size:14px;color:#b03a2e;letter-spacing:.06em;margin-bottom:6px;font-weight:700}
+.pop.soft .ptag{font-size:14px;color:#8a6b4a;letter-spacing:.06em;margin-bottom:6px;font-weight:700}
+.pop.good .ptxt,.pop.soft .ptxt{font-size:16px;line-height:1.55;color:#111;letter-spacing:0;font-weight:700}
+.pop.soft .ptxt{color:#111}
+.pop.good .ptxt{font-size:15px;line-height:1.55}
+.pop.good .ptag{font-size:13px}
+.pop.good .psan{font-size:13px}
+.pop.good .pstamp{display:none!important}
+.ends{display:flex;flex-direction:column;gap:6px;padding:8px 0;max-height:52vh;overflow:auto}
+.ends .on{color:#d0211c;font-weight:700}
+.ends div{border-bottom:1px dotted #d8d8d2;padding:6px 2px;font-size:14px}
+.endcnt{font-size:12px;color:#888;margin:6px 0 12px}
+
+/* 密封卷封面 */
+.sealed{position:relative;margin:14px 0 4px;background:#f3e9d2;border:2px solid #111;padding:16px 16px 20px}
+.sealband{font:11px/1 "Noto Sans SC",sans-serif;letter-spacing:.3em;color:#8a7a5c;border-bottom:1px dashed #b9a883;padding-bottom:8px;margin-bottom:12px}
+.sealbody{background:#fffdf7;border:1px solid #d8cba9;padding:18px 14px;text-align:center}
+.sealed .sealrow{justify-content:flex-start;margin:10px 0 0 26px}
+.sealno{font:11px/1 "Noto Sans SC",sans-serif;letter-spacing:.24em;color:#b03a2e;text-align:right;margin-bottom:10px}
+.sealtext{font:700 15px/1.9 "Noto Serif SC",serif;letter-spacing:.06em;color:#111}
+.sealrow{display:flex;gap:4px;justify-content:center;margin-top:16px}
+.sealrow i{display:block;height:26px;background:#111}
+.sealrow i:nth-child(1){width:3px}.sealrow i:nth-child(2){width:1px}.sealrow i:nth-child(3){width:3px}
+.sealrow i:nth-child(4){width:2px}.sealrow i:nth-child(5){width:1px}.sealrow i:nth-child(6){width:3px}
+.sealrow i:nth-child(7){width:2px}.sealrow i:nth-child(8){width:1px}
+.sealstamp{position:absolute;right:22px;bottom:14px;width:62px;height:62px;border:3px solid rgba(176,58,46,.8);border-radius:50%;
+  color:rgba(176,58,46,.85);display:flex;align-items:center;justify-content:center;font:900 15px/1.2 "Noto Serif SC",serif;
+  letter-spacing:.06em;transform:rotate(-14deg)}
+/* 涂卡 */
+.sheetbox{background:#fffdf7;border:1.5px solid #111;padding:14px 12px}
+.sheetblk{margin-bottom:16px}
+.sheetblk:last-child{margin-bottom:0}
+.shtitle{font:700 13px/1.4 "Noto Sans SC",sans-serif;letter-spacing:.12em;color:#111;border-bottom:1px solid #111;padding-bottom:6px;margin-bottom:10px}
+.shtitle b{color:#b03a2e}
+.bubrow{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px dotted #ded8c8;cursor:pointer}
+.bubrow:last-child{border-bottom:none}
+.bubrow .bn{font:700 12px/1 "Noto Serif SC",serif;color:#b03a2e;width:20px;flex:0 0 20px;text-align:center}
+.bub{width:22px;height:13px;border:1.5px solid #111;border-radius:8px;flex:0 0 22px;position:relative}
+.bubrow.on .bub{background:#111;border-color:#111}
+.bubrow.on .bub:after{display:none!important}
+.bubrow .bt{font:500 15px/1.4 "Noto Sans SC",sans-serif;color:#111}
+.bubrow.on .bt{font-weight:700}
+
+.sealtitle{margin:10px 0 4px;font:900 58px/1 "Noto Serif SC",serif;letter-spacing:.3em;color:#111}
+.sealsub{font:700 15px/1.6 "Noto Serif SC",serif;letter-spacing:.5em;color:#b03a2e}
+.sealblank{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:20px;font:12px/1 "Noto Sans SC",sans-serif;color:#555;letter-spacing:.1em}
+.sealblank i{display:block;width:74px;border-bottom:1px solid #111;height:12px}
+
+.sealed{position:relative;background:
+  radial-gradient(circle at 20% 30%,rgba(0,0,0,.025) 0 1px,transparent 1.4px) 0 0/7px 7px,
+  repeating-linear-gradient(90deg,rgba(0,0,0,.012) 0 1px,transparent 1px 4px),
+  #f6edda;
+  border:2px solid #111;padding:16px 34px 22px 30px;margin:14px 0 4px;
+  box-shadow:0 10px 24px -18px rgba(0,0,0,.7)}
+.sealed::after{content:"密 封 线";position:absolute;right:0;top:0;bottom:0;width:24px;background:#b03a2e;color:#fff;
+  writing-mode:vertical-rl;letter-spacing:.42em;font:700 10px/1 "Noto Serif SC",serif;
+  display:flex;align-items:center;justify-content:center}
+.sealband{display:flex;gap:12px;justify-content:flex-end;align-items:center;border-bottom:1px dashed #bfae8b;padding-bottom:10px;margin-bottom:6px}
+.sealband i{display:block;width:13px;height:13px;border:1.5px solid #bfae8b;border-radius:50%;background:#fffdf7}
+.sealbody{background:transparent;border:none;padding:6px 2px 0;text-align:center}
+.sealtitle{margin:26px 0 6px;font:900 62px/1 "Noto Serif SC",serif;letter-spacing:.32em;color:#111}
+.sealsub{font:700 14px/1.6 "Noto Serif SC",serif;letter-spacing:.62em;color:#b03a2e;margin-left:.62em}
+.sealno{font:11px/1 "Noto Sans SC",sans-serif;letter-spacing:.22em;color:#b03a2e;text-align:right}
+.sealstamp{position:absolute;right:46px;bottom:12px;width:64px;height:64px;border:3px solid rgba(176,58,46,.72);border-radius:50%;
+  color:rgba(176,58,46,.8);display:flex;align-items:center;justify-content:center;font:900 17px/1 "Noto Serif SC",serif;
+  letter-spacing:.08em;transform:rotate(-13deg)}
+
+body.choice .wheelbox{aspect-ratio:auto;height:auto;min-height:0;padding:0;background:none;border:none;box-shadow:none}
+body.choice #gameCanvas,body.choice #gameWheelBox .pointer{display:none}
+body.choice #choiceBox{margin-top:10px}
+
+.wlegend{display:none;grid-template-columns:1fr 1fr;gap:3px 12px;margin:12px 6px 0;font:600 12.5px/1.55 "Noto Sans SC",sans-serif;color:#222}
+.wlegend span{display:flex;align-items:baseline;gap:5px}
+.wlegend i{flex:0 0 9px;width:9px;height:9px;border-radius:2px;transform:translateY(-1px)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="paperhead">
+    <i class="phc a"></i><i class="phc b"></i>
+    <div class="phno" id="phNo">1/2</div>
+    <h2>普通高等学校招生全国统一考试（模拟卷）</h2>
+
+    <div class="phrow">
+      <div class="phcell"><b>姓名</b><span id="phName">—</span></div>
+      <div class="phcell"><b>考生号</b><span class="dots" id="phDots"></span></div>
+    </div>
+  </div>
+  <div class="top">
+    <div class="toprow">
+      <div class="brand" id="brandName">高中生大转盘</div>
+      <div class="spacer"></div>
+      <button class="icobtn" id="btnSpeed">速度 · 正常</button>
+      <button class="icobtn hide" id="btnSave">存档</button>
+      <button class="icobtn" id="btnSlots">存档位</button>
+    </div>
+    <div class="progwrap hide" id="progWrap">
+      <div class="progline"><i class="progfill" id="progFill"></i></div>
+      <div class="progtxt"><span id="progLeft">—</span><span id="progRight">—</span></div>
+    </div>
+  </div>
+
+  <section id="home">
+
+    <div class="sealed" id="homeSeal">
+      <div class="sealband"><i></i><i></i><i></i></div>
+      <div class="sealbody">
+        <div class="sealno">NO. 20260607</div>
+        <h1 class="sealtitle">高 考</h1>
+        <div class="sealsub">模 拟 卷</div>
+        <div class="sealrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="sealstamp">绝密</div>
+    </div>
+    <div class="modes">
+      <button class="modebtn on" id="modeWheel">转盘模式</button>
+      <button class="modebtn" id="modeChoice">选择模式</button>
+    </div>
+    <div class="cta">
+      <input class="nameInput" id="nameInput" maxlength="8" placeholder="姓名" autocomplete="off">
+      <button class="big" id="btnNew">开始考试</button>
+      <div class="row2">
+        <button class="ghost" id="btnContinue">继续上次</button>
+        <button class="ghost" id="btnSlots2">读档</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="hide">
+    <div class="wtitle">
+      <div class="kicker" id="wKicker"></div>
+      <div class="name" id="wName">性别</div>
+    </div>
+    <div class="wheelbox" id="gameWheelBox">
+      <div class="pointer"></div>
+      <canvas id="gameCanvas"></canvas>
+      <button class="hub" id="gameHub">抽</button>
+      <div class="bgrid hide" id="bGrid"></div>
+      <button class="bspin hide" id="bSpin">抽</button>
+    </div>
+
+    <div id="nameStep" class="hide">
+      
+      <input class="nsInput" id="nsInput" maxlength="8" placeholder="姓名" autocomplete="off">
+      <div class="nsRow">
+        <button class="nsBtn" id="nsRand">随机一个</button>
+        <button class="nsBtn main" id="nsOk">就用这个</button>
+      </div>
+    </div>
+
+    <div id="choiceBox" class="choicebox"></div>
+    <div id="resBox"></div>
+
+    <div class="sec">
+      <div class="sechd"><b>档案</b><span class="ln"></span></div>
+      <div class="card">
+        <div class="ident">
+          <div class="bcwrap">
+            <div class="barcode" id="barcode"></div>
+            <div class="bnum" id="pNo">No. 0000000000</div>
+          </div>
+          <div class="idbox">
+            <div class="nm" id="pName">未命名</div>
+            <div class="meta" id="pMeta"></div>
+          </div>
+        </div>
+        <div class="stats" id="statGrid"></div>
+        <div class="kv" id="kvGrid"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sechd"><b>记录</b><span class="ln"></span></div>
+      <div class="card"><div class="logs" id="logs"></div></div>
+    </div>
+  </section>
+
+  <section id="over" class="hide">
+    <div class="card">
+      <div class="final">
+        <div class="k">高考总分</div>
+        <div id="finTag" style="text-align:center;font:700 15px/1.6 \"Noto Sans SC\",sans-serif;letter-spacing:.18em;color:#d0211c;margin-bottom:2px"></div>
+        <div class="gk" id="finGk">0<i>/750</i></div>
+        <div class="grade" id="finGrade">—</div>
+        <div class="epi" id="finNote" style="text-align:center"></div>
+        <div class="hot hide" id="finHotline"></div>
+      </div>
+      <div class="kv" id="finKv"></div>
+    </div>
+    <div class="cta">
+      <button class="big" id="btnAgain">再抽一个高中生</button>
+      <button class="ghost" id="btnEndings">结局表</button>
+      <button class="ghost" id="btnHome">回到封面</button>
+    </div>
+  </section>
+</div>
+
+<div class="mask hide" id="mask"><div class="sheet" id="sheet"></div></div>
+
+<div class="pop hide" id="pop" onclick="hidePop()">
+  <div class="pemoji"></div>
+  <div class="ptag"></div>
+  <div class="ptxt"></div>
+  <div class="psan"></div>
+  <i class="ptail"></i>
+</div>
+
+<script>
+/* ================= 基础工具 ================= */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ================= 转盘数据 ================= */
+/* 选项：[名称, 权重, 数值影响, 附加{desc}] */
+const T={};
+T.sex={name:'性别',kicker:'故事的开始',field:'sex',opts:[['男',50,{}],['女',50,{}]]};
+T.place={name:'成长所在地',kicker:'你从哪里来',field:'place',opts:[
+  ['省会城市',26,{},{}],['地级市',26,{},{}],['县城',24,{},{}],['乡镇',14,{},{}],['农村',10,{fit:1},{}]]};
+T.family={name:'家庭背景',kicker:'你的起点',field:'family',opts:[
+  ['完整家庭',62,{}],['单亲家庭',18,{social:-3}],['重组家庭',12,{social:-2}],['留守 / 隔代抚养',8,{social:-4,score:-2}]]};
+T.edu={name:'父母学历',kicker:'抽两次',multi:2,nodup:true,group:'edu',label:'学历',opts:[
+  ['小学及以下',6,{}],['初中',23,{}],['高中 / 中专',30,{}],['大专',15,{}],['本科',18,{score:2}],['硕士',5,{score:3}],['博士',3,{score:3}]]};
+T.money={name:'家庭经济',kicker:'按 A1–A10 算',field:'moneyLv',opts:[
+  ['A1 特困户',5,{san:-4}],['A2 低保线',8,{san:-2}],['A3 手头很紧',14,{san:-1}],
+  ['A4 普通偏下',21,{}],['A5 普通工薪',22,{}],['A6 小康',14,{}],
+  ['A7 中产',8,{}],['A8 富裕',4,{}],['A9 高收入',2,{}],['A10 富豪',2,{}]]};
+T.relation={name:'家庭关系',kicker:'家里的气氛',field:'relation',opts:[
+  ['和睦',46,{san:7}],['平淡',30,{}],['冷战',15,{social:-2,san:-7}],['争吵不断',9,{social:-4,score:-1,san:-12}]]};
+T.iq={name:'智商',kicker:'天赋',field:'iq',opts:[['S',3,{score:8}],['A',14,{score:5}],['B',40,{score:2}],['C',30,{}],['D',13,{score:-3}]]};
+T.eq={name:'情商',kicker:'天赋',field:'eq',opts:[['S',4,{social:10}],['A',16,{social:6}],['B',40,{social:2}],['C',28,{social:-2}],['D',12,{social:-6}]]};
+T.memo={name:'记忆力',kicker:'天赋',field:'memo',opts:[['S',3,{score:7}],['A',15,{score:4}],['B',40,{score:1}],['C',30,{score:-2}],['D',12,{score:-5}]]};
+T.expr={name:'表达能力',kicker:'天赋',field:'expr',opts:[['S',3,{social:7}],['A',14,{social:4}],['B',38,{social:1}],['C',33,{social:-2}],['D',12,{social:-5}]]};
+T.body={name:'身体素质',kicker:'天赋',field:'body',opts:[['S',5,{fit:14}],['A',20,{fit:9}],['B',40,{fit:5}],['C',25,{fit:1}],['D',10,{fit:-6}]]};
+T.look={name:'长相',kicker:'天赋',field:'look',opts:[['S',3,{look:16}],['A',12,{look:10}],['B',34,{look:4}],['C',35,{look:-2}],['D',16,{look:-9}]]};
+T.heightM={name:'身高 cm（男）',kicker:'体型',field:'heightBand',sex:'m',opts:[
+  ['160–165',8,{}],['165–170',16,{}],['170–175',26,{}],['175–180',26,{}],['180–185',16,{}],['185 以上',8,{}]]};
+T.heightF={name:'身高 cm（女）',kicker:'体型',field:'heightBand',sex:'f',opts:[
+  ['150–155',7,{}],['155–160',19,{}],['160–165',30,{}],['165–170',26,{}],['170–175',13,{}],['175 以上',5,{}]]};
+T.weight={name:'体重',kicker:'体型',field:'weightBand',opts:[
+  ['偏瘦',16,{fit:-2,look:-1}],['标准',48,{fit:2,look:3}],['微胖',26,{fit:-2,look:-2}],['偏胖',10,{fit:-6,look:-5}]]};
+T.temper={name:'情绪特点',kicker:'抽三个，不重复',multi:3,nodup:true,group:'temper',label:'特点',opts:[
+  ['多愁善感',7,{}],['心大',8,{}],['容易焦虑',7,{}],['情绪稳定',9,{}],['玻璃心',6,{}],
+  ['一点就炸',5,{}],['爱笑',9,{}],['敏感',7,{}],['慢热',7,{}],['容易被感动',6,{}],['什么都憋着',6,{}],
+  ['有点自卑',6,{}],['要强',6,{}],['爱面子',5,{}],['讨好型',4,{}],['钝感力强',4,{}]]};
+T.habit={name:'行为习惯',kicker:'抽三个，不重复',multi:3,nodup:true,group:'habit',label:'习惯',opts:[
+  ['嘴硬',5,{}],['杠精',4,{}],['拖延',6,{}],['卷王',5,{score:3}],['夜猫子',5,{fit:-2}],
+  ['爱抖腿',5,{}],['爱囤东西',4,{}],['有点洁癖',4,{}],['丢三落四',5,{}],['口头禅很多',5,{}],
+  ['上课爱走神',6,{}],['记仇',3,{}],['自来熟',5,{social:2}],['社恐',6,{social:-3}],
+  ['爱抄作业',5,{}],['会写小纸条',4,{}],['抠细节',4,{score:1}],['上课偷偷画画',4,{}],
+  ['爱顶嘴',4,{}],['沉迷手机',5,{score:-2}],['爱装病请假',3,{rep:-1}],['偷偷早恋',4,{social:2}]]};
+T.social={name:'社交特点',kicker:'你在班里的位置',field:'socialType',opts:[
+  ['圈子很小但很铁',13,{}],['人缘不错',18,{social:5}],['话少但靠谱',15,{social:2}],['爱热闹',13,{social:3}],
+  ['社恐但真诚',13,{}],['自来熟',10,{social:4}],['朋友很多',10,{social:6}],['边缘人',8,{social:-8,rep:-2}]]};
+T.junior={name:'初中成绩水平',kicker:'你带着什么进高中',field:'junior',opts:[
+  ['S',4,{score:12}],['A',14,{score:8}],['B',38,{score:3}],['C',30,{score:-3}],['D',14,{score:-9}]]};
+T.peExam={name:'中考体育',kicker:'体育中考',field:'pe',opts:[
+  ['满分',22,{fit:7}],['良好',33,{fit:3}],['及格',32,{fit:-1}],['不及格',13,{fit:-5}]]};
+T.school={name:'高中学校水平',kicker:'录取通知',field:'school',opts:[
+  ['省重点',10,{score:5,rep:4}],['市重点',20,{score:3,rep:2}],['区重点',24,{score:1}],
+  ['普通高中',28,{}],['民办高中',11,{}],['中专 / 技校',7,{score:-8,rep:-3}]]};
+T.manage={name:'学校管理模式',kicker:'规矩有多严',field:'manage',opts:[
+  ['宽松（手机不管）',22,{}],['一般',34,{}],['严格（早晚查）',30,{san:-2}],['军事化（内务检查）',14,{fit:4,san:-5}]]};
+T.dist={name:'家离学校距离',kicker:'通勤',field:'dist',opts:[
+  ['1 km 内',18,{}],['1–5 km',30,{}],['5–15 km',28,{}],['15–30 km',15,{}],['30 km 以外',9,{fit:-3}]]};
+T.dorm={name:'是否住校',kicker:'住宿舍还是回家',field:'dorm',opts:[['住校',50,{}],['走读',50,{}]]};
+T.keyclass={name:'是否进入重点班',kicker:'分班',field:'keyclass',opts:[['是',38,{score:6,rep:3,san:-3}],['否',62,{}]]};
+T.teacher={name:'班主任教什么',kicker:'决定你的高中气氛',field:'teacher',opts:[
+  ['语文',12,{}],['数学',13,{}],['英语',12,{}],['物理',11,{}],['化学',11,{}],['生物',10,{}],['政治',9,{}],['历史',11,{}],['地理',11,{}]]};
+T.talent={name:'是否为特长生',kicker:'另一条路',field:'talent',opts:[['否',88,{}],['是',12,{}]]};
+T.talentType={name:'特长生类型',kicker:'',field:'talentType',opts:[
+  ['体育',30,{fit:12}],['美术',22,{look:2}],['音乐',16,{}],['舞蹈',14,{fit:6}],['传媒',10,{social:3}],['学科竞赛',8,{score:8}]]};
+T.cadre={name:'是否竞选班干部',kicker:'',field:'cadre',opts:[['否',62,{}],['是',38,{rep:3}]]};
+T.cadreWhat={name:'选为什么班干部',kicker:'',field:'cadreWhat',opts:[
+  ['班长',14,{rep:6,social:4}],['副班长',13,{rep:4}],['学习委员',16,{rep:3,score:2}],
+  ['纪律委员',13,{rep:2,social:-2}],['文体委员',14,{social:3}],['生活委员',15,{social:2}],['劳动委员',15,{}]]};
+T.repRole={name:'是否竞选课代表',kicker:'',field:'repRole',opts:[['否',55,{}],['是',45,{rep:2}]]};
+T.repWhat={name:'选为什么课代表',kicker:'',field:'repWhat',opts:[
+  ['语文',12,{}],['数学',13,{}],['英语',12,{}],['物理',11,{}],['化学',10,{}],['生物',10,{}],['政治',10,{}],['历史',11,{}],['地理',11,{}]]};
+
+const EDU_OPTS=[['小学及以下',6,{}],['初中',23,{}],['高中 / 中专',30,{}],['大专',15,{}],['本科',18,{score:2}],['硕士',5,{score:3}],['博士',3,{score:3}]];
+const JOB_OPTS=[['工人 / 工厂',15,{}],['务农',11,{money:-40}],['司机 / 物流',9,{}],['个体商户',13,{}],['销售',9,{}],
+  ['教师',7,{}],['医生 / 护士',5,{}],['公务员',6,{}],['程序员',6,{}],['会计 / 银行',5,{}],
+  ['自由职业',4,{}],['长期在外打工',6,{social:-1}],['失业在家',3,{money:-60}]];
+const PTRAIT_OPTS=[['温和讲理',14,{}],['幽默开明',10,{}],['沉默寡言',10,{}],['爱唠叨',11,{}],['望子成龙',10,{}],
+  ['强势控制',8,{}],['爱比较',8,{}],['暴躁易怒',7,{}],['不管不问',6,{}],['溺爱',6,{}],['重男轻女',4,{}],['常年在外',6,{}]];
+const TTRAIT_OPTS=[['温柔耐心',11,{}],['幽默接地气',11,{}],['刚毕业的热血新人',8,{}],['佛系不管',9,{}],
+  ['教学超强但冷淡',9,{}],['唠叨型',10,{}],['严厉但负责',12,{}],['毒舌',8,{}],['偏心成绩好的',9,{}],['情绪化',7,{}]];
+const PSTAT_OPTS=[['健在',88,{}],['长期在外打工',5,{}],['离异，另组家庭',3,{}],['已故',4,{}]];
+
+T.subjects=[
+  ['数学','score',[['0–30',3,{score:-7}],['30–45',6,{score:-6}],['45–60',10,{score:-4}],['60–75',15,{score:-2}],['75–90',20,{}],['90–105',20,{score:1}],['105–120',14,{score:3}],['120–135',8,{score:5}],['135–150',4,{score:7}]]],
+  ['语文','score',[['0–30',2,{score:-7}],['30–45',5,{score:-6}],['45–60',9,{score:-4}],['60–75',15,{score:-2}],['75–90',21,{}],['90–105',21,{score:1}],['105–120',15,{score:3}],['120–135',8,{score:5}],['135–150',4,{score:7}]]],
+  ['英语','score',[['0–30',3,{score:-7}],['30–45',7,{score:-6}],['45–60',11,{score:-4}],['60–75',16,{score:-2}],['75–90',20,{}],['90–105',19,{score:1}],['105–120',13,{score:3}],['120–135',7,{score:5}],['135–150',4,{score:7}]]],
+  ['物理','score',[['0–20',3,{score:-6}],['20–35',7,{score:-5}],['35–50',12,{score:-3}],['50–62',18,{score:-1}],['62–75',20,{}],['75–85',18,{score:1}],['85–92',12,{score:3}],['92–97',7,{score:4}],['97–100',3,{score:6}]]],
+  ['化学','score',[['0–20',3,{score:-6}],['20–35',7,{score:-5}],['35–50',12,{score:-3}],['50–62',18,{score:-1}],['62–75',20,{}],['75–85',18,{score:1}],['85–92',12,{score:3}],['92–97',7,{score:4}],['97–100',3,{score:6}]]],
+  ['生物','score',[['0–20',3,{score:-6}],['20–35',7,{score:-5}],['35–50',12,{score:-3}],['50–62',18,{score:-1}],['62–75',20,{}],['75–85',18,{score:1}],['85–92',12,{score:3}],['92–97',7,{score:4}],['97–100',3,{score:6}]]],
+  ['政治','score',[['0–20',3,{score:-6}],['20–35',7,{score:-5}],['35–50',12,{score:-3}],['50–62',18,{score:-1}],['62–75',20,{}],['75–85',18,{score:1}],['85–92',12,{score:3}],['92–97',7,{score:4}],['97–100',3,{score:6}]]],
+  ['历史','score',[['0–20',3,{score:-6}],['20–35',7,{score:-5}],['35–50',12,{score:-3}],['50–62',18,{score:-1}],['62–75',20,{}],['75–85',18,{score:1}],['85–92',12,{score:3}],['92–97',7,{score:4}],['97–100',3,{score:6}]]],
+  ['地理','score',[['0–20',3,{score:-6}],['20–35',7,{score:-5}],['35–50',12,{score:-3}],['50–62',18,{score:-1}],['62–75',20,{}],['75–85',18,{score:1}],['85–92',12,{score:3}],['92–97',7,{score:4}],['97–100',3,{score:6}]]]
+];
+
+T.track={name:'选科模式',kicker:'你们省怎么选',field:'track',opts:[
+  ['3+1+2（物理 / 历史二选一 + 四选二）',50,{}],
+  ['3+3（六选三，不分文理）',25,{}],
+  ['传统文理分科（理综 / 文综）',15,{}],
+  ['学校只给几组固定组合',10,{}]]};
+T.directionClassic={name:'分文理科',kicker:'老高考',field:'direction',opts:[['理科（物化生）',55,{}],['文科（史地政）',45,{}]]};
+T.combo={name:'学校给的组合',kicker:'没得挑',field:'combo',opts:[
+  ['物理+化学+生物',22,{}],['物理+化学+地理',18,{}],['物理+生物+地理',14,{}],
+  ['历史+政治+地理',20,{}],['历史+政治+生物',14,{}],['历史+地理+化学',12,{}]]};
+T.direction={name:'选科方向 3+1+2',kicker:'高一下',field:'direction',opts:[['物理方向',58,{}],['历史方向',42,{}]]};
+T.second={name:'再选两科',kicker:'抽两个',multi:2,nodup:true,group:'second',label:'科目',opts:[
+  ['化学',30,{}],['生物',26,{}],['政治',22,{}],['地理',22,{}]]};
+T.free3={name:'六选三',kicker:'抽三个，不重复',multi:3,nodup:true,group:'second',label:'科目',opts:[
+  ['物理',18,{}],['化学',18,{}],['生物',17,{}],['政治',16,{}],['历史',16,{}],['地理',15,{}]]};
+T.reCadre={name:'选科后是否竞选班干部',kicker:'重新分班',field:'reCadre',opts:[['否',68,{}],['是',32,{rep:2}]]};
+T.reCadreWhat={name:'选为什么班干部（新班）',kicker:'',field:'reCadreWhat',opts:[
+  ['班长',13,{rep:5,social:3}],['副班长',14,{rep:3}],['学习委员',15,{score:2}],['纪律委员',13,{}],
+  ['文体委员',15,{social:3}],['生活委员',15,{}],['劳动委员',15,{}]]};
+T.reRepRole={name:'新班是否还当课代表',kicker:'重新分班',field:'reRepRole',opts:[['否',58,{}],['是',42,{rep:2}]]};
+T.reRep={name:'当哪一科的课代表',kicker:'',field:'reRep',opts:[
+  ['语文',14,{}],['数学',16,{}],['英语',14,{}],['物理',15,{}],['化学',14,{}],['生物',12,{}],['政治',10,{}],['历史',11,{}],['地理',14,{}]]};
+T.offTime={name:'放学时间',kicker:'',field:'offTime',opts:[
+  ['17:00',8,{}],['17:30',9,{}],['18:00',10,{}],['18:30',8,{san:-1}],['19:30',9,{san:-2}],
+  ['20:30',11,{san:-3}],['21:00',10,{san:-3}],['21:30',10,{san:-4}],['22:00',8,{san:-5}],
+  ['22:30',8,{san:-5}],['23:00',6,{san:-6,fit:-2}],['23:30',3,{san:-7,fit:-3}],['00:00',2,{san:-9,fit:-4}]]};
+T.sleepTime={name:'一般入睡时间',kicker:'早于放学时间重抽',field:'sleepTime',opts:[
+  ['22:00',8,{}],['22:30',14,{}],['23:00',20,{}],['23:30',18,{}],['00:00',16,{}],
+  ['00:30',11,{san:-2}],['01:00',7,{san:-3,fit:-2}],['01:30 以后',4,{fit:-5,san:-5}]]};
+T.selfStudy={name:'自习课最先学什么',kicker:'',field:'selfStudy',opts:[
+  ['数学',18,{}],['语文',10,{}],['英语',14,{}],['物理',12,{}],['化学',10,{}],['生物',9,{}],['政治',8,{}],['历史',8,{}],['地理',7,{}],['先睡十分钟',4,{fit:2}]]};
+T.sportJoin={name:'是否报名校运会',kicker:'',field:'sportJoin',opts:[['否',45,{}],['是',55,{fit:4}]]};
+T.sportTimes={name:'参加几次',kicker:'校运会',field:'sportTimes',opts:[['1 次',45,{}],['2 次',38,{}],['3 次',17,{}]]};
+T.sportItem={name:'报名项目',kicker:'',field:'sportItem',opts:[
+  ['100 m',14,{}],['200 m',13,{}],['800 / 1000 m',14,{fit:4}],['跳远',14,{}],['跳高',12,{}],
+  ['铅球',12,{fit:3}],['4×100 接力',13,{social:2}],['拔河',8,{social:2}]]};
+T.sportRank={name:'获得名次',kicker:'每次一转',field:'sportRank',opts:[
+  ['第一名',12,{rep:5,fit:3}],['第二名',16,{rep:3}],['第三名',20,{rep:2}],['第四–八名',22,{rep:1}],['没进决赛',30,{fit:-1}]]};
+T.artJoin={name:'是否参与文艺活动',kicker:'',field:'artJoin',opts:[['否',52,{}],['是',48,{social:3}]]};
+T.artTimes={name:'参加几次',kicker:'文艺活动',field:'artTimes',opts:[['1 次',52,{}],['2 次',33,{}],['3 次',15,{}]]};
+T.artPrize={name:'获得奖项',kicker:'每次一转',field:'artPrize',opts:[
+  ['一等奖',8,{rep:5}],['二等奖',14,{rep:4}],['三等奖',20,{rep:3}],['优胜奖',26,{rep:1}],['没获奖',32,{}]]};
+T.friend={name:'和最好的朋友的关系',kicker:'',field:'friend',opts:[
+  ['铁到穿一条裤子',30,{social:4}],['还不错',34,{social:2}],['渐渐疏远',22,{social:-3}],['狠心决裂',14,{social:-6}]]};
+T.love={name:'这三年有没有谈恋爱',kicker:'',field:'love',opts:[['没有',47,{}],['有',53,{social:2}]]};
+T.loveN={name:'一共谈过几个',kicker:'',field:'loveN',opts:[['1 个',50,{}],['2 个',30,{}],['3 个',14,{}],['4 个以上',6,{rep:-2}]]};
+T.ship={name:'毕业后是否修成正果',kicker:'那点小心思',field:'ship',opts:[
+  ['在一起了',24,{}],['还在暧昧',30,{}],['各走各的',36,{}],['连联系方式都没留',10,{}]]};
+T.merit={name:'获得过几次三好学生',kicker:'',field:'merit',opts:[
+  ['0 次',52,{}],['1 次',25,{rep:3}],['2 次',14,{rep:4}],['3 次',6,{rep:6}],['4 次及以上',3,{rep:8}]]};
+
+T.morning={name:'早读干什么',kicker:'',opts:[
+  ['背单词',20,{score:2}],['背古诗文',14,{score:2}],['补昨晚的作业',14,{score:1}],['趴桌补觉',12,{fit:-1,score:-2}],
+  ['偷吃早餐',8,{}],['被点名站着读',7,{}],['和同桌小声聊天',8,{social:2}],['抄作业',9,{score:-1}],['发呆看窗外',8,{}]]};
+T.classAM={name:'上午课堂',kicker:'',opts:[
+  ['认真听讲',18,{score:3}],['听一半走神一半',16,{score:1}],['被老师提问，答上来了',9,{score:2,rep:2}],
+  ['被提问，答不上来',8,{score:-1,rep:-1}],['偷偷吃零食',7,{}],['传纸条被抓',6,{rep:-2}],
+  ['趴桌睡过去',9,{score:-2,fit:-1}],['被班主任在窗外盯着',6,{rep:-2}],['给同桌讲题',8,{score:1,social:2}],
+  ['整节课在画画',6,{}],['被叫去办公室',5,{rep:-1}]]};
+T.noon={name:'午休',kicker:'',opts:[
+  ['趴桌睡一觉',24,{fit:2}],['去食堂加餐',14,{fit:1,money:-12}],['操场打球',12,{fit:4,social:2}],
+  ['偷偷刷题',16,{score:2}],['看小说',10,{}],['被老师叫去辅导',8,{score:1}],['和同学聊八卦',10,{social:3}],['睡过头被记迟到',6,{rep:-1}]]};
+T.classPM={name:'下午课堂',kicker:'',opts:[
+  ['硬撑着听',18,{score:2}],['困到点头',14,{score:-1,fit:-1}],['认真做笔记',15,{score:3}],
+  ['和后排聊天',10,{social:2,rep:-1}],['被点名回答问题',9,{score:1}],['偷玩手机',8,{rep:-2}],
+  ['被抽去讲台做题',7,{score:2,rep:1}],['看窗外发呆',10,{}],['偷偷写小说',5,{}],['趴着睡到下课',4,{score:-2}]]};
+T.evening={name:'晚自习干什么',kicker:'',opts:[
+  ['刷题',19,{score:4}],['整理错题本',12,{score:3}],['背单词',11,{score:2}],['摸鱼刷手机',11,{rep:-2,score:-1}],
+  ['看小说',8,{}],['传纸条',7,{social:1,rep:-1}],['趴着睡',8,{fit:1,score:-2}],['被巡查抓个正着',7,{rep:-3}],
+  ['偷偷写情书',5,{social:2}],['帮同学讲题',7,{social:3,score:1}],['去走廊背书',5,{score:2}]]};
+T.dormCheck={name:'宿舍检查',kicker:'',field:'dormCheck',opts:[
+  ['内务合格',22,{rep:1}],['被子没叠，扣分',16,{rep:-2}],['卫生差，全班通报',9,{rep:-4}],
+  ['查出手机，被没收',9,{rep:-3,money:-200}],['被评为文明宿舍',8,{rep:4,social:2}],['熄灯后讲话被抓',12,{rep:-2}],
+  ['查寝迟到',8,{rep:-1}],['室友帮你打了掩护',10,{social:3}],['偷偷泡面被撞见',6,{fit:-1}]]};
+T.walkHome={name:'放学回家路上',kicker:'走读',field:'walkHome',opts:[
+  ['买了夜宵',20,{money:-15,fit:1}],['和同学一起走',22,{social:3}],['独自听歌走回去',18,{}],
+  ['在文具店逛很久',12,{money:-20}],['赶末班公交',16,{}],['路灯下背单词',12,{score:2}]]};
+T.night={name:'熄灯之后',kicker:'',field:'night',opts:[
+  ['按时睡着',24,{fit:2}],['刷题到一点',14,{score:3,fit:-4}],['和室友夜聊',14,{social:3,fit:-2}],
+  ['偷偷玩手机',12,{rep:-1,fit:-2}],['打手电看小说',10,{fit:-3}],['听歌入睡',12,{fit:1}],
+  ['翻来覆去失眠',8,{fit:-4}],['被查寝吓一跳',6,{rep:-1}]]};
+T.homeNight={name:'到家以后',kicker:'走读 · 和爸妈',field:'homeNight',opts:[
+  ['回房间关门写作业',16,{score:2}],['被问这次考了多少',12,{san:-3}],['和爸妈一起看电视',10,{san:2}],
+  ['爸妈还没下班，自己煮面',11,{fit:-1}],['被逼着上网课',9,{score:1,san:-2}],['妈妈端来削好的苹果',10,{san:3}],
+  ['因为手机吵一架',8,{san:-5,rep:-1}],['听爸妈在客厅吵架，装睡',7,{san:-4}],['偷偷刷题到十二点',7,{score:3,fit:-3}],
+  ['被翻书包查手机',5,{san:-6}],['跟爸妈说学校的事，被认真听完',5,{san:4}]]};
+
+/* ===== 学校环境 / 生活 / 家庭 / 成年 ===== */
+T.adapt={name:'适应能力',kicker:'换个环境你能不能待住',field:'adapt',opts:[
+  ['很强，到哪儿都能混熟',22,{san:4,social:3}],['还行，慢慢就习惯了',40,{san:1}],
+  ['慢热，得熬一两个月',26,{san:-2}],['很难适应，换环境就想逃',12,{san:-6,social:-4}]]};
+T.socLv={name:'社会化程度',kicker:'会不会跟人打交道',field:'soc',opts:[
+  ['很会来事，见人说人话',14,{social:6}],['正常，该说的会说',36,{social:2}],
+  ['有点直，容易得罪人',28,{social:-3}],['基本不会社交，能躲就躲',22,{social:-6,san:-2}]]};
+T.env={name:'教室环境',kicker:'三年要待的地方',field:'env',opts:[
+  ['空调暖气都正常',20,{san:2}],['只有风扇，夏天靠扛',20,{san:-2}],
+  ['暖气不热，冬天手僵',16,{san:-3,score:-1}],['屋顶漏水，下雨要挪桌',12,{san:-3}],
+  ['空调坏了整个夏天',12,{san:-4}],['教室挤，六十多个人',12,{san:-2,social:1}],
+  ['新楼，什么都好',8,{san:4,score:1}]]};
+T.canteen={name:'食堂',kicker:'每天三顿',field:'canteen',opts:[
+  ['便宜又好吃',16,{san:3,fit:2}],['一般，能吃饱',34,{}],['难吃，全靠辣条',22,{fit:-2,san:-2}],
+  ['排队半小时',14,{san:-2}],['贵，量还少',8,{fit:-1,money:-150}],['吃坏过肚子',6,{fit:-4,san:-2}]]};
+T.dormEnv={name:'宿舍条件',kicker:'住校才有的部分',field:'dormEnv',opts:[
+  ['六人间，有空调',20,{san:2}],['八人间，没空调',22,{san:-3}],['老楼，墙皮掉',14,{san:-2}],
+  ['独立卫浴，算好的',16,{san:2}],['有蟑螂，晚上窸窣响',12,{san:-3}],['室友打呼噜，戴耳塞',10,{san:-2,fit:-1}],
+  ['查寝严，被子要叠成块',6,{san:-2}]]};
+T.weekend={name:'周末干什么',kicker:'两天时间怎么过',opts:[
+  ['写作业，写完再说',18,{score:2}],['上补习班，一天两节',14,{score:3,san:-3}],
+  ['睡到中午',16,{fit:2,san:1}],['打游戏到半夜',12,{san:2,score:-2,fit:-2}],
+  ['和同学出去玩',12,{social:3}],['在家帮忙干活',8,{san:1,fit:1}],['刷题刷到眼睛疼',9,{score:4,san:-3}],
+  ['追剧/看番',10,{san:3}],['去打球',8,{fit:3,social:2}],['被拉着走亲戚',6,{san:-2,social:1}]]};
+T.holiday={name:'假期怎么过',kicker:'寒假/暑假',opts:[
+  ['补课，一天没歇',16,{score:4,san:-5}],['在家躺着，手机不离手',18,{san:3,score:-2,fit:-1}],
+  ['出去旅游一趟',10,{san:5,social:2}],['打暑假工',8,{money:800,fit:-1,san:-1}],
+  ['提前预习下学期',12,{score:3}],['作息全乱，凌晨睡',16,{fit:-3,san:-1}],
+  ['和家里待着，还算和睦',12,{san:2}],['被逼着上兴趣班',8,{san:-3,score:1}]]};
+T.familyTalk={name:'和爸妈聊什么',kicker:'饭桌上那几句',opts:[
+  ['聊学校的事，他们听得挺认真',16,{san:3}],['一开口就是成绩，聊崩了',16,{san:-5,rep:-1}],
+  ['聊以后想干什么',12,{san:2}],['没什么话说，各看各的手机',20,{san:-1}],
+  ['被问有没有对象',10,{san:-2,social:1}],['听他们讲年轻时候的事',12,{san:2}],
+  ['聊家里的钱，气氛沉下来',8,{san:-4}],['吵了一架，摔门回屋',6,{san:-6,rep:-1}]]};
+T.changeSubj={name:'要不要换科',kicker:'选科之后还能改',field:'changeSubj',opts:[
+  ['不换，照旧念',52,{}],['换一门再选',22,{score:-1,san:-2}],
+  ['物理改历史',10,{score:-3,san:-3}],['历史改物理',6,{score:-4,san:-3}],
+  ['照学校建议换',10,{score:-2}],['转美术，走艺考',6,{score:-2,san:-1}],
+  ['转体育，走特长',5,{score:-3,fit:4,san:1}],['改学音乐播音',4,{score:-2,san:1}]]};
+T.teacherBond={name:'和老师的关系',kicker:'这三年',field:'teacherBond',opts:[
+  ['普通，见面点头',34,{}],['被班主任偏爱',14,{rep:3,san:2}],['被针对，座位一直在后排',16,{san:-5,rep:-2}],
+  ['有老师单独给你补课',12,{score:2,san:1}],['和年轻老师走得近，被同学传',10,{social:-2,san:-1}],
+  ['老师越界了，你很怕',6,{san:-11,rep:-3}],['和年轻老师走得近，后来在一起了',5,{san:3,rep:-4,social:-2}],
+  ['和校长聊过一次，被记住了',8,{rep:2}]]};
+T.principal={name:'校长是个什么人',kicker:'学校的样子',field:'principal',opts:[
+  ['不管事，只在大门口站着',26,{}],['天天抓纪律和头发',24,{san:-3}],
+  ['爱搞形象工程，天天检查',18,{san:-2}],['被学生联名举报过',10,{social:2}],
+  ['真心办学，肯听学生说话',16,{san:3,rep:1}],['只认升学率',6,{san:-2,score:1}]]};
+T.freeReview={name:'最后一个月怎么复习',kicker:'自由复习',opts:[
+  ['按计划刷真题',22,{score:4,san:-2}],['补最弱的那一门',18,{score:3}],
+  ['躺平，看不进去了',14,{score:-4,san:3}],['跟着老师走',20,{score:2}],
+  ['熬夜到两点，白天困',12,{score:1,fit:-5}],['和同学互相抽背',14,{score:2,social:2}]]};
+T.sendExam={name:'高考那天谁送你去',kicker:'送考',opts:[
+  ['爸妈一起送，站在校门口不走',26,{san:4}],['妈妈送，路上一直说别紧张',24,{san:2}],
+  ['自己去，坐公交',20,{san:1}],['老师带队，统一进考场',18,{san:2}],
+  ['下雨，堵在路上',8,{san:-4}],['没人送，和平时一样出门',4,{san:-2}]]};
+T.gkIncident={name:'高考当天的意外',kicker:'但愿没事',opts:[
+  ['一切正常',60,{}],['睡过头，跑着去的',8,{san:-6}],['准考证忘在家里',6,{san:-8}],
+  ['肚子疼，考前一小时',7,{san:-5,fit:-2}],['堵车，差点进不去',6,{san:-7}],
+  ['笔没水，借了前排的',6,{san:-3}],['身份证找不到',4,{san:-9}],['进考场前和爸妈吵了一架',3,{san:-6}]]};
+T.gkScore={name:'高考出分',kicker:'查分那一刻',field:'gkScore',opts:[
+  ['150–250',2,{}],['250–335',4,{}],['335–425',9,{}],['425–488',16,{}],['488–552',20,{}],
+  ['552–605',20,{}],['605–650',15,{}],['650–690',9,{}],['690–750',5,{}]]};
+T.afterGk={name:'考完之后去哪儿',kicker:'分数之外的选择',field:'afterGk',opts:[
+  ['照常填志愿，看分数线',44,{}],['先 gap 一年，出去看看',8,{san:2}],
+  ['申请出国读本科',26,{san:3}],['回家接家里的生意',22,{san:1}]]};
+T.repeat={name:'要不要复读',kicker:'成绩出来之后',field:'repeat',opts:[
+  ['不复读，走哪儿算哪儿',52,{}],['复读一年，再拼一次',28,{san:-4}],['复读两年，非走不可',6,{san:-8}],
+  ['去读专科，再专升本',14,{}]]};
+T.adult={name:'二十几岁在干什么',kicker:'高考之后',field:'adult',opts:[
+  ['读大学，正常毕业',34,{}],['大学没读完就出来了',10,{san:-3}],['进厂/打工',16,{fit:-2}],
+  ['考公/考编，考了几年',12,{san:-3}],['做小生意',10,{}],['在家待着，没出去',8,{san:-5}],
+  ['去了外地，很少回家',10,{social:-2}]]};
+T.marry={name:'结婚',kicker:'后来的事',field:'marry',opts:[
+  ['二十五岁前结了',18,{}],['三十岁左右结的',30,{}],['很晚才结',14,{}],
+  ['一直没结',26,{san:1}],['结了又离了',12,{san:-5}]]};
+T.preg={name:'意外怀孕',kicker:'女生线',field:'preg',opts:[
+  ['没有这回事',70,{}],['有了，选择生下来',12,{san:-4}],['有了，最后没要',12,{san:-7}],
+  ['有了，休学一年',6,{san:-6}]]};
+T.kid={name:'有没有孩子',kicker:'后来',field:'kid',opts:[
+  ['一个',34,{}],['两个',18,{san:-2}],['没有',40,{}],['三个以上',8,{san:-4}]]};
+T.zhiGk={name:'职教高考 / 单招',kicker:'另一条路',opts:[
+  ['单招进了大专',34,{score:2}],['职教高考上了本科',12,{score:4}],
+  ['考得不理想，去读民办',26,{}],['直接就业，学了门手艺',28,{fit:2}]]};
+T.afterLeave={name:'休学之后',kicker:'那一年',field:'afterLeave',opts:[
+  ['调整一年，回学校继续念',34,{san:12}],['去打工，先挣钱',26,{money:2000,san:2}],
+  ['在家待着，哪儿也不去',22,{san:-6}],['转去职校学门技术',18,{san:4}]]};
+
+T.incident={name:'突发事件',kicker:'随机事件',opts:[
+  ['在食堂吃到异物，投诉了',5,{rep:1}],['捡到十块钱，交给了教导处',4,{rep:3}],['被隔壁班的人表白',4,{social:3}],
+  ['被误会偷东西，解释清了',4,{social:1}],['月考意外进步三十名',4,{score:4,rep:3}],['在楼道被主任训话',4,{rep:-2}],
+  ['打篮球崴了脚',4,{fit:-4}],['丢了饭卡',3,{money:-100}],['收到匿名奶茶',4,{social:3}],['被叫家长',3,{rep:-3}],
+  ['迟到被拦在校门口',4,{rep:-1}],['被同学抄作业抄到全对',3,{rep:1}],['在贴吧被匿名夸了',3,{rep:2,social:2}],
+  ['和同桌冷战三天',4,{social:-2}],['帮老师搬作业，被记住了',3,{rep:2}],['突然被选去参加竞赛',3,{score:3}],
+  ['食堂阿姨说那根头发是膳食纤维',5,{rep:1}],['跑操时鞋带开了，摔成大字型',5,{rep:1,social:2}],
+  ['作文把家里的事写成小说，被当范文念',4,{score:2,rep:3}],['晚自习突然停电，全班合唱到复电',4,{social:4}],
+  ['在桌肚里养的仓鼠被查寝发现',3,{rep:-2,money:-50}],['校服穿反了一整天没人提醒',4,{social:2}],
+  ['上课偷吃辣条，整层楼都闻到了',5,{rep:-1,social:2}],['在厕所撞见年级第一在偷偷哭',3,{social:2}],
+  ['被同学拉上表白墙，匿名',4,{social:3,rep:1}],['手机在课上响了，铃音是儿歌',3,{rep:-3}],
+  ['被选去给校长献花，喊错了称呼',3,{rep:-1,social:2}],['半夜翻墙买夜宵，被保安用手电照住',4,{rep:-3,fit:1}],
+  ['考试时笔没水，借了监考老师的红笔',3,{score:2}],['在操场捡到一只橘猫，宿舍集体养了三天',3,{social:4}],
+  ['被初一学妹当成老师问路',4,{social:2}],['帮全宿舍带饭，端回来十七份',3,{social:2,fit:1}],
+  ['睡过头，室友一个都没叫你',4,{rep:-2}],['打游戏被家长发现，路由器当场被收',3,{score:1,social:-1}],
+  ['物理课上把老师的板书拍下来发群里火了',3,{rep:3,social:2}],['在食堂排队，排到就卖完了',5,{social:-1}],
+  ['校运会举牌走错队列，全场鼓掌',3,{rep:2,social:3}],['被班主任安排和年级倒数第一同桌',4,{social:1,score:-1}],
+  ['爸妈在家长群里@了班主任，全班都看见了',4,{rep:-3}],['老师拖堂到食堂没菜了，全班怨声载道',5,{social:-1}],
+  ['爸妈来学校送换季衣服，被同学看见了',3,{social:2}],['手机被没收，和老师顶了两句',3,{rep:-2}],
+  ['班主任把你错的题整理成一张纸塞给你',3,{score:2,rep:2}],['父母在客厅吵架，你在房间里戴耳机写作业',4,{san:-2}],
+  ['同桌借你抄作业，两个人一起被罚站',4,{rep:-1,social:1}],['体育课被临时换成数学，全班集体叹气',5,{}],
+  ['食堂阿姨多给了一勺菜，心情好了半天',4,{san:2}],['在办公室门口听见老师夸你',3,{san:3,rep:1}],
+  ['生日那天没人记得，自己买了个小蛋糕',3,{san:-2}],['晚自习偷偷哭了，被同桌递了张纸巾',3,{social:2,san:-1}],
+  ['被拉去参加辩论赛，一路杀到决赛',3,{rep:4,social:2}],['在厕所听见有人议论你',3,{san:-2}],
+  ['把走廊的公告栏重新画了一遍，被年级主任表扬',3,{rep:3}],['考试前夜停电，全楼打手电背书',4,{social:2,score:1}]]};
+
+T.military={name:'军训',kicker:'开学第一关',opts:[
+  ['站军姿晒脱皮',22,{fit:2}],['被选为标兵',7,{rep:5,fit:2}],['中暑被抬到医务室',10,{fit:-4,rep:-1}],
+  ['和教官处成兄弟',10,{social:4}],['拉歌把嗓子喊哑',16,{social:2}],['偷偷躲树荫被罚',12,{rep:-2}],
+  ['叠被子比赛拿了名次',9,{rep:3}],['全班被罚跑圈',14,{fit:2,social:1}]]};
+T.exam={name:'月考',kicker:'成绩档位',opts:[
+  ['崩了',19,{score:-6,rep:-2}],['略低于预期',25,{score:-2}],['正常发挥',31,{score:1}],
+  ['超常发挥',18,{score:5,rep:2}],['奇迹',7,{score:9,rep:4}]]};
+T.examBig={name:'期中 / 期末',kicker:'成绩档位',opts:[
+  ['崩了',17,{score:-7,rep:-3}],['略低于预期',24,{score:-3}],['正常发挥',32,{score:2}],
+  ['超常发挥',19,{score:6,rep:3}],['奇迹',8,{score:10,rep:5}]]};
+T.mid={name:'期中考试',kicker:'半个学期过去了',opts:[
+  ['崩了',17,{score:-7,rep:-3}],['略低于预期',24,{score:-3}],['正常发挥',32,{score:2}],
+  ['超常发挥',19,{score:6,rep:3}],['奇迹',8,{score:10,rep:5}]]};
+T.final={name:'期末考试',kicker:'一个学期过去了',opts:[
+  ['崩了',17,{score:-7,rep:-3}],['略低于预期',24,{score:-3}],['正常发挥',32,{score:2}],
+  ['超常发挥',19,{score:6,rep:3}],['奇迹',8,{score:10,rep:5}]]};
+T.parents={name:'家长会',kicker:'',opts:[
+  ['家长被点名表扬',15,{rep:5}],['家长被单独留下谈话',16,{rep:-3}],['家长没来',12,{social:-2}],
+  ['爸妈和老师聊了很久',16,{score:2}],['家长偷偷给你带了吃的',14,{social:2}],['回家路上被念了一路',14,{rep:-1}],
+  ['家长和老师吵起来',5,{rep:-5}],['家长会开成了表彰大会',8,{rep:4}]]};
+T.sports={name:'校运会',kicker:'整个高一上',opts:[
+  ['全班拿了团体第一',12,{rep:5,social:4}],['自己在决赛跑崩了',14,{fit:-1}],['当了一整天后勤',16,{social:2}],
+  ['在看台睡了一下午',14,{fit:1}],['拿到个人名次',16,{rep:4,fit:2}],['被抓去当播音员',10,{social:3}],
+  ['和别班起了冲突',8,{rep:-3}],['下雨，运动会取消',10,{}]]};
+T.split={name:'分科',kicker:'高一下',field:'split',opts:[
+  ['选物理，进理科班',52,{score:1}],['选历史，进文科班',30,{}],['被劝去艺考 / 体育',10,{}],['两边都不想去，纠结很久',8,{score:-1}]]};
+T.artFest={name:'艺术节',kicker:'',opts:[
+  ['上台唱了一首，全场炸了',10,{rep:7,social:5}],['班级节目拿了一等奖',12,{rep:4}],['负责后台搬道具',18,{social:1}],
+  ['在台下当观众',22,{}],['上台忘了词',10,{rep:-2}],['偷偷溜回教室写作业',14,{score:2}],
+  ['灯光音响全崩',8,{}],['被拉去救场当主持',6,{rep:5,social:3}]]};
+T.spring={name:'春游',kicker:'',opts:[
+  ['爬山爬到腿软',18,{fit:2}],['在草地上睡了一觉',16,{fit:2}],['和好朋友拍了很多照片',18,{social:3}],
+  ['被分到最不熟的组',12,{social:-1}],['偷偷带了游戏机',10,{social:2}],['下雨改成了看电影',14,{}],['给喜欢的人递了瓶水',12,{social:2}]]};
+T.oath={name:'百日誓师',kicker:'高三下',opts:[
+  ['在横幅上写下目标',20,{score:2}],['喊口号喊到破音',16,{rep:2}],['偷偷在教室做题',14,{score:3}],
+  ['被班主任单独谈话，哭了',12,{score:1}],['和同学互相签了名',18,{social:3}],['全程在发呆',12,{}],['代表班级上台发言',8,{rep:5}]]};
+T.examScore={name:'这次考了多少分',kicker:'总分',field:'examScore',opts:[
+  ['0–150',1,{}],['150–250',2,{}],['250–350',4,{}],['350–420',7,{}],['420–480',12,{}],
+  ['480–520',18,{}],['520–560',22,{}],['560–600',20,{}],['600–650',11,{}],['650–700',5,{}],['700–750',2,{}]]};
+T.mock1={name:'一模',kicker:'高三下 · 全市统考',opts:[
+  ['崩了',22,{score:-7,rep:-3}],['略低于预期',27,{score:-3}],['正常发挥',29,{score:2}],
+  ['超常发挥',15,{score:6,rep:3}],['奇迹',7,{score:10,rep:5}]]};
+T.mock2={name:'二模',kicker:'高三下 · 越考越近',opts:[
+  ['崩了',19,{score:-7,rep:-3}],['略低于预期',28,{score:-3}],['正常发挥',31,{score:2}],
+  ['超常发挥',16,{score:6,rep:3}],['奇迹',6,{score:10,rep:5}]]};
+T.mock3={name:'三模',kicker:'高三下 · 最后一次',opts:[
+  ['崩了',16,{score:-6,rep:-2}],['略低于预期',27,{score:-2}],['正常发挥',34,{score:2}],
+  ['超常发挥',17,{score:5,rep:2}],['奇迹',6,{score:9,rep:4}]]};
+T.gk={name:'高考',kicker:'最后一抽',opts:[
+  ['崩了',12,{gk:-72}],['略低于平时',26,{gk:-26}],['正常发挥',38,{gk:0}],['超常发挥',18,{gk:26}],['奇迹',6,{gk:56}]]};
+
+/* ================= 状态 ================= */
+let S=null;
+const PALETTE=['#c9503a','#d9743c','#d9a92f','#8aa845','#3c7458','#3f8f8a','#3f6aa8','#5a5f9e','#8a5b96','#b25575','#7b6a52','#a8703c'];
+
+function newState(){
+  return {v:7,name:'',sex:'',place:'',family:'',edu:[],moneyLv:'',relation:'',
+    iq:'',eq:'',memo:'',expr:'',body:'',look:'',heightBand:'',weightBand:'',height:0,weight:0,
+    temper:[],habit:[],socialType:'',junior:'',school:'',manage:'',dist:'',dorm:null,keyclass:'',
+    teacher:'',talent:'',talentType:'',cadre:'',cadreWhat:'',repRole:'',repWhat:'',
+    direction:'',second:[],reCadre:'',reCadreWhat:'',reRepRole:'',reRep:'',offTime:'',sleepTime:'',selfStudy:'',
+    sportJoin:'',sportTimes:'',sportItem:'',sportRanks:[],artJoin:'',artTimes:[],artPrizes:[],
+    friend:'',ship:'',merit:'',meritN:0,scores:{},six:{},score:50,social:50,repS:50,fit:50,lookS:50,
+    father:{name:'',edu:'',job:'',trait:'',status:'健在'},mother:{name:'',edu:'',job:'',trait:'',status:'健在'},
+    teacherTraits:{},san:70,sanLog:[],depressed:false,leave:'',crisis:0,reb:0,
+    money:0,gk:0,month:'',total:0,adapt:'',soc:'',env:'',canteen:'',dormEnv:'',mode:'wheel',gkGrade:'',gkBonus:0,gkLabel:'',gkNote:'',log:[],recs:{},queue:[],qi:0,phase:'创建人生',done:false};
+}
+
+/* ================= 生成抽取计划 ================= */
+function plan(){
+  const q=[];
+  const push=t=>q.push(Object.assign({key:'k'+q.length},t));
+  const grid=(name,kicker,items,group)=>push({name,kicker,grid:true,items,group:group||''});
+  const SUBS=['语文','数学','英语','物理','化学','生物','政治','历史','地理'];
+
+  push(T.sex);
+  push({key:'kname',name:'姓名',kicker:'可以自己改，也可以随机',type:'name'});
+  [T.place,T.family].forEach(push);
+  grid('父母状况','各自抽一个',[{label:'父亲',field:'fp_stat',opts:PSTAT_OPTS},{label:'母亲',field:'mp_stat',opts:PSTAT_OPTS}]);
+  grid('父母学历','各自抽一个',[{label:'父亲',field:'f_edu',opts:EDU_OPTS},{label:'母亲',field:'m_edu',opts:EDU_OPTS}]);
+  grid('父母职业','各自抽一个',[{label:'父亲',field:'f_job',opts:JOB_OPTS},{label:'母亲',field:'m_job',opts:JOB_OPTS}]);
+  grid('父母性格','各自抽一个',[{label:'父亲',field:'f_trait',opts:PTRAIT_OPTS},{label:'母亲',field:'m_trait',opts:PTRAIT_OPTS}]);
+  [T.money,T.relation,T.iq,T.eq,T.memo,T.expr,T.body,T.look,T.heightM,T.heightF,T.weight].forEach(push);
+  grid('情绪特点','抽三个，不重复',[0,1,2].map(i=>({label:'第 '+(i+1)+' 个',field:'temper'+i,opts:T.temper.opts})),'temper');
+  grid('行为习惯','抽三个，不重复',[0,1,2].map(i=>({label:'第 '+(i+1)+' 个',field:'habit'+i,opts:T.habit.opts})),'habit');
+  push(T.adapt);push(T.socLv);
+  [T.social,T.junior].forEach(push);
+  push(T.peExam);
+  [T.school,T.manage,T.dist,T.dorm,T.keyclass,T.teacher,
+   T.talent,T.talentType,T.cadre,T.cadreWhat,T.repRole,T.repWhat].forEach(push);
+  push(T.env);push(T.canteen);push(T.dormEnv);push(T.principal);push(T.teacherBond);
+  grid('各科老师',  '每位老师一个特点',SUBS.map(x=>({label:x,field:'tch_'+x,opts:TTRAIT_OPTS})));
+  q.push({key:'k9',name:'九科分数',kicker:'选科前的摸底',field:'s_batch9',batch:'nine',
+    opts:T.subjects.map(x=>[x[0],10,{}])});
+  push(T.track);
+  push(T.direction);
+  grid('再选两科','抽两个，不重复',[0,1].map(i=>({label:'第 '+(i+1)+' 科',field:'second'+i,opts:T.second.opts})),'second');
+  grid('六选三','抽三个，不重复',[0,1,2].map(i=>({label:'第 '+(i+1)+' 科',field:'second'+i,opts:T.free3.opts})),'second');
+  push(T.directionClassic);
+  push(T.combo);
+  [T.reCadre,T.reCadreWhat,T.reRepRole,T.reRep,T.offTime,T.sleepTime,T.selfStudy,
+   T.sportJoin,T.sportTimes,T.sportItem,T.sportRank,T.artJoin,T.artTimes,T.artPrize,
+   T.friend,T.love,T.loveN,T.ship,T.merit].forEach(push);
+
+  const terms=[['高一上',0],['高一下',1],['高二上',2],['高二下',3],['高三上',4],['高三下',5]];
+  terms.forEach(([label,idx])=>{
+    q.push({key:'t'+idx,kicker:label,name:'翻开新的一页',plain:true,opts:[['学期开始',100,{}]]});
+    if(idx===0)push(T.military);
+    push(T.morning);push(T.classAM);push(T.noon);push(T.classPM);push(T.evening);
+    push(T.dormCheck);push(T.walkHome);push(T.night);push(T.homeNight);push(T.incident);
+    const ex=[];
+    if(idx===5)ex.push(T.oath);
+    if(idx<4)ex.push(T.mid,T.final);
+    else if(idx===4)ex.push(T.exam,T.exam,T.final);
+    else ex.push(T.mock1,T.mock2,T.mock3,T.freeReview,T.sendExam,T.gkIncident);
+    ex.forEach(t=>{const c={};Object.keys(t).forEach(k=>c[k]=t[k]);c.term=label;push(c);});
+    push(T.weekend);push(T.holiday);push(T.familyTalk);
+    if(idx===0)push(T.sports);
+    if(idx===1){push(T.split);q.push({key:'k6',name:'分科后六科',kicker:'分科后的第一次大考',field:'s_batch6',batch:'six',opts:[]});}
+    if(idx===2){push(T.artFest);push(T.changeSubj);}
+    if(idx===3)push(T.spring);
+    push(T.parents);
+
+
+  });
+  push(T.zhiGk);
+  push(T.gk);
+  push(T.repeat);push(T.adult);push(T.marry);push(T.preg);push(T.kid);
+  return q;
+}
+
+const SKIP=[
+  {test:st=>st.name==='身高 cm（男）'&&S.sex==='女'},
+  {test:st=>st.name==='身高 cm（女）'&&S.sex==='男'},
+  {test:st=>st.field==='talentType'&&S.talent!=='是'},
+  {test:st=>st.field==='cadreWhat'&&S.cadre!=='是'},
+  {test:st=>st.field==='repWhat'&&S.repRole!=='是'},
+  {test:st=>st.field==='reCadreWhat'&&S.reCadre!=='是'},
+  {test:st=>st.field==='dormCheck'&&S.dorm===false},
+  {test:st=>st.field==='night'&&S.dorm===false},
+  {test:st=>st.field==='walkHome'&&S.dorm===true},
+  {test:st=>st.field==='homeNight'&&S.dorm!==false},
+  {test:st=>st.field==='dormEnv'&&S.dorm!==true},
+  {test:st=>st.name==='职教高考 / 单招'&&!/中专|技校/.test(S.school||'')},
+  {test:st=>st.name==='高考'&&/中专|技校/.test(S.school||'')},
+  {test:st=>/一模|二模|三模|自由复习|送考|高考当天的意外/.test(st.name||'')&&/中专|技校/.test(S.school||'')},
+  {test:st=>st.field==='preg'&&(S.sex!=='女'||S.love!=='有')},
+  {test:st=>st.field==='kid'&&S.marry==='一直没结'},
+  {test:st=>st.field==='sportTimes'&&S.sportJoin!=='是'},
+  {test:st=>st.field==='sportItem'&&S.sportJoin!=='是'},
+  {test:st=>st.field==='sportRank'&&S.sportJoin!=='是'},
+  {test:st=>st.field==='artTimes'&&S.artJoin!=='是'},
+  {test:st=>st.field==='artPrize'&&S.artJoin!=='是'},
+  {test:st=>st.field==='loveN'&&S.love!=='有'},
+  {test:st=>st.field==='reRep'&&S.reRepRole!=='是'},
+  {test:st=>st.name==='毕业后是否修成正果'&&S.love!=='有'},
+  {test:st=>st.name==='分科'&&(S.track||'').indexOf('3+1+2')<0},
+  {test:st=>st.name==='选科方向 3+1+2'&&(S.track||'').indexOf('3+1+2')<0},
+  {test:st=>st.name==='再选两科'&&(S.track||'').indexOf('3+1+2')<0},
+  {test:st=>st.name==='六选三'&&(S.track||'').indexOf('3+3')<0},
+  {test:st=>st.name==='分文理科'&&(S.track||'').indexOf('传统')<0},
+  {test:st=>st.name==='学校给的组合'&&(S.track||'').indexOf('固定')<0}
+];
+function valid(st){return !SKIP.some(r=>r.test(st));}
+
+/* ================= 转盘绘制 ================= */
+const wheel={angle:0,spinning:false};
+const INIT=()=>rnd(-0.75,0.75);
+
+function setupCanvas(cv){
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  const box=cv.parentElement.getBoundingClientRect();
+  const w=Math.max(160,box.width), h=box.height||w;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w,h};
+}
+
+function drawWheel(cv,opts,angle){
+  const {ctx,w,h}=setupCanvas(cv);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-18;
+  if(R<60)return;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,R+6,0,Math.PI*2);
+  ctx.fillStyle='#ffffff';ctx.shadowColor='rgba(0,0,0,.12)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+  ctx.fill();ctx.restore();
+
+  const total=opts.reduce((a,o)=>a+o[1],0);
+  let a0=angle-Math.PI/2;
+  const spans=[];
+  opts.forEach((o,i)=>{
+    const a1=a0+(o[1]/total)*Math.PI*2;
+    spans.push([a0,a1]);
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();
+    ctx.fillStyle=PALETTE[i%PALETTE.length];ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.stroke();
+    a0=a1;
+  });
+  opts.forEach((o,i)=>{
+    const [a0_,a1_]=spans[i], span=a1_-a0_, mid=(a0_+a1_)/2;
+    if(span>0.08){
+      const big=opts.length>=9||span<0.58;
+      const label=big?String(i+1):String(o[0]);
+      const rr=R*0.62;
+      ctx.save();
+      ctx.translate(cx,cy);ctx.rotate(mid);
+      const flip=Math.cos(mid)<0;
+      if(flip)ctx.rotate(Math.PI);
+      const maxW=Math.min(R*0.52,2*(rr-R*0.22),2*rr*Math.sin(Math.min(span,1.5)/2)*0.92);
+      const F=sz=>{ctx.font='600 '+sz.toFixed(1)+'px "Noto Sans SC",sans-serif';};
+      const wrap=(t,mw)=>{const out=[];let cur='';for(const ch of t){if(ctx.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch;}else cur+=ch;}if(cur)out.push(cur);return out;};
+      let fs=big?clamp(R*0.085,11,16):clamp(Math.min(12.5,span*R*0.34),7.5,12.5);
+      F(fs);let lines=wrap(label,maxW);
+      let guard=0;
+      while(lines.length>2&&fs>7&&guard++<18){fs-=0.5;F(fs);lines=wrap(label,maxW);}
+      const wmax=Math.max(...lines.map(l=>ctx.measureText(l).width));
+      if(wmax>maxW){fs=Math.max(6.5,fs*maxW/wmax);F(fs);lines=wrap(label,maxW);}
+      const lh=fs*1.12;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=2.5;ctx.fillStyle='#fff';
+      lines.forEach((ln,k)=>{
+        const oy=(k-(lines.length-1)/2)*lh;
+        ctx.fillText(ln,flip?-rr:rr,oy);
+      });
+      ctx.restore();
+    }
+  });
+  ctx.beginPath();ctx.arc(cx,cy,R*0.15,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,R+1.5,0,Math.PI*2);ctx.strokeStyle='#111111';ctx.lineWidth=2.5;ctx.stroke();
+}
+
+function spinTo(cv,opts,cur,targetIdx,ms){
+  return new Promise(res=>{
+    const total=opts.reduce((a,o)=>a+o[1],0);
+    let acc=0;for(let i=0;i<targetIdx;i++)acc+=opts[i][1];
+    const mid=(acc+opts[targetIdx][1]/2)/total;
+    const base=cur;
+    const want=(-mid*Math.PI*2);
+    let delta=(want-base)%(Math.PI*2);
+    while(delta>0)delta-=Math.PI*2;
+    const end=base+delta-(4+Math.floor(rnd(0,2)))*Math.PI*2;
+    const dur=ms,t0=performance.now();
+    function frame(t){
+      const p=Math.min(1,(t-t0)/dur);
+      const e=1-Math.pow(1-p,3.4);
+      drawWheel(cv,opts,base+(end-base)*e);
+      if(p<1)requestAnimationFrame(frame);
+      else{wheel.angle=end;res(end);}
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+/* ================= 动态权重：让前后数值自洽 ================= */
+const BAND_MID={'0–30':15,'30–45':38,'45–60':52,'60–75':68,'75–90':82,'90–105':98,'105–120':112,'120–135':128,'135–150':143,
+  '0–20':10,'20–35':28,'35–50':42,'50–62':56,'62–75':68,'75–85':80,'85–92':88,'92–97':95,'97–100':99};
+
+function subjMod(){
+  if(S.subjMod)return S.subjMod;
+  const subs=['语文','数学','英语','物理','化学','生物','政治','历史','地理'];
+  const m={};subs.forEach(x=>{m[x]=rnd(-.05,.05);});
+  const strong=Math.random()<.62?1:(Math.random()<.35?2:0);
+  const weak=Math.random()<.66?1:(Math.random()<.34?2:0);
+  for(let i=0;i<strong;i++){m[pickR(subs)]+=rnd(.10,.28);}
+  for(let i=0;i<weak;i++){m[pickR(subs)]-=rnd(.10,.22);}
+  if(['S','A'].includes(S.memo)){m['语文']+=.06;m['英语']+=.05;}
+  if(['S','A'].includes(S.iq)){m['数学']+=.07;m['物理']+=.06;}
+  if(S.expr==='D'){m['语文']-=.06;m['英语']-=.05;}
+  S.subjMod=m;return m;
+}
+function effortMod(){                    // -0.10 ~ +0.14：习惯和脾气决定你到底用不用功
+  let e=0;const h=S.habit||[],t=S.temper||[];
+  if(h.includes('卷王'))e+=.08;
+  if(h.includes('拖延'))e-=.06;
+  if(h.includes('沉迷手机'))e-=.05;
+  if(h.includes('爱抄作业'))e-=.04;
+  if(h.includes('抠细节'))e+=.03;
+  if(h.includes('上课爱走神'))e-=.03;
+  if(t.includes('要强'))e+=.04;
+  if(t.includes('容易焦虑'))e-=.03;
+  if(t.includes('钝感力强'))e+=.01;
+  const pt=[S.father&&S.father.trait,S.mother&&S.mother.trait];
+  if(pt.includes('望子成龙')||pt.includes('强势控制'))e-=.02;
+  if(pt.includes('不管不问')||pt.includes('常年在外'))e-=.03;
+  if(pt.includes('温和讲理')||pt.includes('幽默开明'))e+=.02;
+  if(/很难适应/.test(S.adapt||''))e-=.03;
+  if(/很会来事/.test(S.soc||''))e+=.01;
+  return clamp(e,-.12,.14);
+}
+function abilOf(){                       // 0~1：起点到底有多能学（初中底子+学校+智商+家长学历+状态+用功程度）
+  const J={S:1,A:.8,B:.55,C:.3,D:.08}[S.junior];
+  const SC={'省重点':.97,'市重点':.82,'区重点':.66,'普通高中':.44,'民办高中':.3,'中专 / 技校':.12}[S.school];
+  const IQ={S:.97,A:.82,B:.56,C:.34,D:.16}[S.iq];
+  if(J===undefined||SC===undefined||IQ===undefined)return null;
+  const E=parentEdu();
+  const EF=clamp(.45+(S.san-62)/130,0,1);
+  const base=.33*J+.26*SC+.21*IQ+.10*E+.06*EF+.04*clamp((S.score-45)/55,0,1);
+  return clamp(base+effortMod(),0.02,1);
+}
+function parentEdu(){                     // 0~1：爸妈学历
+  const idx={'小学及以下':0,'初中':1,'高中 / 中专':2,'大专':3,'本科':4,'硕士及以上':5};
+  const arr=[S.father&&S.father.edu,S.mother&&S.mother.edu].map(x=>idx[x]).filter(x=>x!==undefined);
+  if(!arr.length)return .3;
+  return arr.reduce((a,b)=>a+b,0)/arr.length/5;
+}
+function iqCap(){ return {S:1.04,A:.95,B:.84,C:.70,D:.56}[S.iq]||.8; }
+function avg9(){                          // 九科均分（0~140）
+  const k=Object.keys(S.scores);if(!k.length)return null;
+  let sum=0;k.forEach(x=>sum+=(BAND_MID[S.scores[x]]||60));
+  return sum/k.length;
+}
+function scoreSrc(){ return (S.six&&Object.keys(S.six).length>=6)?S.six:S.scores; }
+function pct9(){                          // 得分率 0~1（按各科满分折算）
+  const src=scoreSrc();const k=Object.keys(src);if(!k.length)return null;
+  const main=['数学','语文','英语'];
+  let sum=0;k.forEach(x=>{sum+=(BAND_MID[src[x]]||60)/(main.includes(x)?150:100)});
+  return sum/k.length;
+}
+function syncScore(){                    // 出分后，成绩条=得分率
+  const p=pct9();if(p===null)return;
+  const sixOn=S.six&&Object.keys(S.six).length>=6;
+  if(!sixOn&&Object.keys(S.scores).length<9)return;
+  S.score=clamp(Math.round(p*100),5,95);
+}
+function perf(){                          // 综合表现（0~100）：九科 + 平时状态
+  const p=pct9();
+  if(p===null)return S.score;
+  return clamp(.55*S.score+.45*(p*100),0,100);
+}
+function ef(id){return (S.habit||[]).includes(id);}
+function efT(id){return (S.temper||[]).includes(id);}
+
+function effW(st,opt,arr){
+  let w=opt[1];const L=opt[0];
+  /* —— 学校层次：初中成绩决定能上什么档 —— */
+  if(st.field==='school'){
+    const TBL={'S':[46,32,14,5,2,1],'A':[24,34,22,14,4,2],'B':[8,22,28,28,9,5],
+               'C':[2,10,20,38,17,13],'D':[0,3,8,26,28,35]};
+    const row=TBL[S.junior];if(!row)return w;
+    const i=['省重点','市重点','区重点','普通高中','民办高中','中专 / 技校'].indexOf(L);
+    return row[i]===undefined?0.001:row[i];
+  }
+  /* —— 重点班：看初中成绩 + 智商 —— */
+  if(st.field==='keyclass'){
+    const j={S:.95,A:.82,B:.58,C:.36,D:.18}[S.junior];
+    const q={S:.95,A:.8,B:.58,C:.38,D:.22}[S.iq];
+    if(j===undefined||q===undefined)return w;
+    const p=clamp(.04+.58*j+.36*q,.03,.9);
+    return L==='是'?p*100:(1-p)*100;
+  }
+  /* —— 九科：起点决定你在哪几档 —— */
+  if(st.subj){
+    const base=abilOf();if(base===null)return w;
+    const mod=subjMod();
+    const main=['数学','语文','英语'].includes(st.subj);
+    let a=clamp(base+(mod[st.subj]||0)*1.15,.004,1.10);
+    a=Math.min(a,iqCap());                            // 智商封顶：D 的孩子不可能数学 110
+    const target=(main?150:100)*a;
+    const mid=BAND_MID[L];if(mid===undefined)return w;
+    const d=mid-target;
+    const sig=d>0?(main?31:25):(main?15:12);          // 往上收紧、往下放开
+    let g=w*Math.exp(-0.5*d*d/(sig*sig));
+    if(a<.34&&mid<=(main?45:35))g*=3.0;               // 底子差：低分档大幅打开
+    else if(a<.42&&mid>=(main?105:75))g*=.22;         // 学不动的孩子很难冲到高分段
+    if(a>.6&&mid<=(main?45:35))g*=.5;
+    if(a>.82&&mid>=(main?128:88))g*=2.6;              // 顶尖孩子才摸得到满分区
+    if(a<.2&&mid<=(main?30:20))g*=2.2;                // 极端低分：真有人考个位数
+    return Math.max(g,0.015);                         // 0 分到满分每档都留口子
+  }
+  /* —— 班干部 / 课代表：看人缘、成绩、对应的那科 —— */
+  if(st.field==='cadre'||st.field==='reCadre'){
+    const p=clamp(.18+(S.repS-50)/130+(S.social-50)/220,.05,.72);
+    return L==='是'?Math.max(w*p*1.6,1):Math.max(w*(1-p)*1.3,1);
+  }
+  if(st.field==='repRole'||st.field==='reRepRole'){
+    const p=clamp(.16+(S.repS-50)/150+(S.social-50)/260+(S.score-55)/300,.06,.78);
+    return L==='是'?Math.max(w*p*1.7,1):Math.max(w*(1-p)*1.5,1);
+  }
+  if(st.field==='cadreWhat'||st.field==='reCadreWhat'){
+    if(/班长|副班长/.test(L))return w*clamp(.4+(S.repS-50)/70,.15,2.2);
+    if(L==='学习委员')return w*clamp(.4+(S.score-60)/55,.15,2.2);
+    if(/文体/.test(L))return w*clamp(.4+(S.social-50)/60,.15,2.2);
+    return w;
+  }
+  if(st.field==='reRep'){
+    const sc=BAND_MID[(S.scores||{})[L]]||BAND_MID[(S.six||{})[L]];
+    if(!sc)return w;
+    return w*clamp(.35+sc/110,.25,1.9);
+  }
+  if(st.field==='love'){
+    const p=clamp(.3+(S.social-50)/140+(S.lookS-50)/180+(S.san-62)/300,.08,.85);
+    return L==='有'?Math.max(w*p*1.5,1):Math.max(w*(1-p)*1.4,1);
+  }
+  /* —— 高考出分 —— */
+  if(st.field==='gkScore'){
+    const p=clamp((pct9()===null?.5:pct9())+(S.gkBonus||0)/750+(S.san-62)*0.003,.02,1);
+    const target=750*p;
+    const mv={'150–250':200,'250–335':290,'335–425':380,'425–488':456,'488–552':520,
+      '552–605':578,'605–650':628,'650–690':670,'690–750':720}[L];
+    if(mv===undefined)return w;
+    const d=mv-target,sig=d>0?62:50;
+    return Math.max(w*Math.exp(-0.5*d*d/(sig*sig)),0.01);
+  }
+  if(st.field&&st.field.indexOf('gk_')===0){
+    const sub=st.field.slice(3),full=gkFull(sub),target=gkTarget(sub);
+    const mv=(o[2]&&o[2].gkv!==undefined)?o[2].gkv:(parseInt(o[0],10)||target);
+    const d=mv-target,sig=full*0.14;
+    return Math.max(w*Math.exp(-0.5*d*d/(sig*sig)),0.01);
+  }
+  /* —— 考试总分：按当前水平落区间 —— */
+  if(st.field==='examScore'){
+    const p=clamp((pct9()===null?.5:pct9())+(S.examBias||0),.02,1);
+    const target=750*p,mid=BAND_MID[L]||BAND_MID[L.replace(/–/g,'-')];
+    const midv={'0–150':75,'150–250':200,'250–350':300,'350–420':385,'420–480':450,'480–520':500,
+      '520–560':540,'560–600':580,'600–650':625,'650–700':675,'700–750':725}[L];
+    if(midv===undefined)return w;
+    const d=midv-target,sig=d>0?70:55;
+    return Math.max(w*Math.exp(-0.5*d*d/(sig*sig)),0.02);
+  }
+  /* —— 考试档位：由当前表现决定 —— */
+  if(/月考|期中|期末|一模|二模|三模/.test(st.name)&&st.name!=='高考'){
+    const p=clamp(perf()+(S.san-62)*0.45,5,100);
+    if(L==='崩了')return w*clamp(1.18-(p-50)/95,0.28,1.55);
+    if(L==='略低于预期')return w*clamp(1.1-(p-50)/150,0.5,1.35);
+    if(L==='正常发挥')return w*clamp(0.85+(p-50)/90,0.7,1.4);
+    if(L==='超常发挥'||L==='奇迹')return w*clamp(0.55+(p-50)/85,0.25,1.8);
+    return w;
+  }
+  /* —— 高考：平时表现越稳，失常越少 —— */
+  if(st.name==='高考'){
+    const p=clamp(perf()+(S.san-62)*0.45,5,100);
+    if(L==='崩了')return w*clamp(1.25-(p-50)/70,0.15,1.6);
+    if(L==='略低于平时')return w*clamp(1.1-(p-50)/150,0.5,1.35);
+    if(L==='超常发挥'||L==='奇迹')return w*clamp(0.5+(p-50)/80,0.2,1.9);
+    return w;
+  }
+  /* —— 突发事件：家长老师什么脾气，决定你遇上什么事 —— */
+  if(st.name==='突发事件'){
+    const h=harshAll();
+    const rp=(opt[2]&&opt[2].rep)||0, sn=(opt[2]&&opt[2].san)||0;
+    if(rp<0||sn<0)return w*(0.65+1.05*h);
+    if(rp>0||sn>0)return w*(1.45-0.75*h);
+  }
+  /* —— 体测/运动会：身体差就别指望第一 —— */
+  const fit=S.fit;
+  if(st.field==='sportJoin'){if(L==='是')return w*clamp(0.55+(fit-50)/75,0.3,1.7);return w;}
+  if(st.field==='sportItem'){
+    if(['800 / 1000 m','跳高','跳远'].includes(L))return w*clamp(0.6+(fit-50)/65,0.35,1.8);
+    if(L==='铅球')return w*clamp(0.7+(fit-50)/80,0.5,1.4);
+    return w;
+  }
+  if(st.name==='获得名次'){
+    let m={'第一名':Math.exp((fit-62)/12),'第二名':Math.exp((fit-59)/15),
+           '第三名':Math.exp((fit-55)/18),'第四–八名':Math.exp((fit-50)/16),'没进决赛':Math.exp(-(fit-52)/14)};
+    const team=['拔河','4×100 接力'].includes(S.sportItem);
+    if(team)m={'第一名':Math.exp((fit-62)/32),'第二名':Math.exp((fit-59)/38),
+               '第三名':Math.exp((fit-55)/45),'第四–八名':Math.exp((fit-50)/40),'没进决赛':Math.exp(-(fit-52)/36)};
+    return w*(m[L]||1);
+  }
+  if(st.name==='校运会'){
+    if(L==='拿到个人名次')return w*Math.exp((fit-55)/16);
+    if(L==='自己在决赛跑崩了')return w*Math.exp(-(fit-52)/16);
+    if(L==='在看台睡了一下午')return w*clamp(1.4-(fit-50)/90,0.5,1.6);
+    return w;
+  }
+  if(st.name==='军训'){
+    if(L==='中暑被抬到医务室')return w*clamp(1.9-(fit-40)/45,0.4,2.2);
+    if(L==='被选为标兵')return w*clamp(0.4+(fit-50)/45,0.3,2.0);
+    return w;
+  }
+  if(st.field==='talent'){if(L==='是')return w*clamp(0.7+(fit-50)/70+(S.lookS-50)/120,0.5,1.8);return w;}
+  if(st.field==='talentType'){
+    if(L==='体育')return w*clamp(0.35+(fit-50)/38,0.12,2.2);
+    if(L==='舞蹈')return w*clamp(0.5+(fit-50)/60+(S.lookS-50)/70,0.25,2.0);
+    if(L==='美术'||L==='音乐')return w*clamp(0.8+(S.lookS-50)/90,0.5,1.5);
+    return w;
+  }
+  /* —— 习惯/性格影响日常选择 —— */
+  if(st.name==='晚自习干什么'){
+    if(ef('卷王')&&(L==='刷题'||L==='整理错题本'))return w*1.6;
+    if((ef('拖延')||ef('上课爱走神'))&&(L==='摸鱼刷手机'||L==='看小说'||L==='趴着睡'))return w*1.45;
+  }
+  if(st.name==='早读干什么'){
+    if(ef('卷王')&&(L==='背单词'||L==='背古诗文'))return w*1.5;
+    if(ef('拖延')&&(L==='抄作业'||L==='趴桌补觉'))return w*1.35;
+  }
+  if(st.name==='上午课堂'){
+    if(ef('上课爱走神')&&(L==='听一半走神一半'||L==='整节课在画画'))return w*1.35;
+    if(ef('卷王')&&L==='认真听讲')return w*1.4;
+  }
+  if(st.name==='熄灯之后'){
+    if(ef('夜猫子')&&(L==='刷题到一点'||L==='偷偷玩手机'))return w*1.6;
+  }
+  return w;
+}
+
+function dispOpts(st){
+  const arr=optsOf(st);
+  return arr.map(o=>[o[0],effW(st,o,arr),o[2],o[3]]);
+}
+
+/* ================= 抽取 ================= */
+function weightedPick(opts){
+  const total=opts.reduce((a,o)=>a+o[1],0);
+  let r=Math.random()*total;
+  for(let i=0;i<opts.length;i++){r-=opts[i][1];if(r<=0)return i;}
+  return opts.length-1;
+}
+const LADDER_MAIN=['0–30','30–45','45–60','60–75','75–90','90–105','105–120','120–135','135–150'];
+const LADDER_OTH=['0–20','20–35','35–50','50–62','62–75','75–85','85–92','92–97','97–100'];
+function bumpBands(step,n){                 // 成绩/行为变化落到具体科目上
+  const useSix=S.six&&Object.keys(S.six).length>=6;
+  const src=useSix?S.six:S.scores;
+  if(!src)return;
+  const ks=Object.keys(src).filter(k=>LADDER_MAIN.indexOf(src[k])>=0||LADDER_OTH.indexOf(src[k])>=0);
+  if(!ks.length)return;
+  n=n||1;
+  for(let i=0;i<n;i++){
+    const subj=ks[Math.floor(Math.random()*ks.length)];
+    const lad=LADDER_MAIN.indexOf(src[subj])>=0?LADDER_MAIN:LADDER_OTH;
+    const j=clamp(lad.indexOf(src[subj])+step,0,lad.length-1);
+    src[subj]=lad[j];
+  }
+  syncScore();
+}
+function applyEff(eff){
+  if(!eff)return;
+  for(const k in eff){
+    const v=eff[k];
+    if(k==='score'){
+      let d=v;
+      if(d>0)d*=clamp(1-(S.score-50)/42,0.06,1);
+      S.score=clamp(S.score+d,5,92);
+    }
+    else if(k==='social')S.social=clamp(S.social+v,2,99);
+    else if(k==='rep')S.repS=clamp(S.repS+v,2,99);
+    else if(k==='fit')S.fit=clamp(S.fit+v,5,99);
+    else if(k==='look')S.lookS=clamp(S.lookS+v,5,99);
+    else if(k==='money')S.money=Math.max(-800,S.money+v);
+    else if(k==='gk')S.gkBonus+=v;
+    else if(k==='san')S.san=clamp(S.san+v,0,100);
+  }
+  if(eff.score){
+    const stp=eff.score>0?1:-1;
+    bumpBands(stp,Math.abs(eff.score)>=4?2:1);
+    S.study=clamp((S.study||0)+eff.score,-18,18);
+  }
+}
+const HMAP={'160–165':162,'165–170':167,'170–175':172,'175–180':177,'180–185':182,'185 以上':188,
+  '150–155':152,'155–160':157,'160–165':163,'165–170':167,'170–175':172,'175 以上':177};
+function heightOf(band,sex){
+  const b=HMAP[band]||(sex==='女'?162:173);
+  return clamp(Math.round(b+rnd(-2,2)),145,196);
+}
+function weightOf(band,h){
+  const bmi=band==='偏瘦'?18.5:band==='标准'?21.4:band==='微胖'?24.8:29.2;
+  return Math.round(bmi*(h/100)*(h/100));
+}
+
+const MAIN3=['数学','语文','英语'];
+function sixSubjects(){
+  const arr=['语文','数学','英语'];
+  const tr=S.track||'';
+  if(tr.indexOf('3+3')>=0){
+    (S.second||[]).forEach(x=>{if(arr.length<6&&arr.indexOf(x)<0)arr.push(x);});
+    return arr;
+  }
+  if(tr.indexOf('传统')>=0){
+    if((S.direction||'').indexOf('文')>=0)arr.push('历史','政治','地理');
+    else arr.push('物理','化学','生物');
+    return arr;
+  }
+  if(tr.indexOf('固定')>=0){
+    (S.combo||'物理+化学+生物').split('+').forEach(x=>{if(arr.length<6)arr.push(x);});
+    return arr;
+  }
+  arr.push(S.direction==='历史方向'?'历史':'物理');
+  (S.second||[]).forEach(x=>{if(arr.length<6&&arr.indexOf(x)<0)arr.push(x);});
+  while(arr.length<6)arr.push('化学');
+  return arr;
+}
+function mySubjects(){
+  const set=['语文','数学','英语'];
+  const t=S.track||'';
+  if(t.indexOf('3+3')>=0){(S.second||[]).forEach(x=>{if(set.indexOf(x)<0)set.push(x);});}
+  else if(t.indexOf('固定')>=0){(S.combo||'物理+化学+生物').split('+').forEach(x=>{if(set.indexOf(x)<0)set.push(x);});}
+  else if(t.indexOf('传统')>=0){
+    const w=(S.direction||'').indexOf('文')>=0;
+    (w?['历史','政治','地理']:['物理','化学','生物']).forEach(x=>set.push(x));
+  }else{
+    set.push((S.direction||'').indexOf('历史')>=0?'历史':'物理');
+    (S.second||[]).forEach(x=>{if(set.indexOf(x)<0)set.push(x);});
+  }
+  return set;
+}
+function phoneAllowed(){
+  return /严格|军事化/.test(S.manage||'');
+}
+function phoneAllowed(){
+  const m=S.manage||'';
+  return m.indexOf('严格')>=0||m.indexOf('军事化')>=0;
+}
+function optsOf(st){
+  const raw=optsOf0(st);
+  return phoneAllowed()?raw:raw.filter(o=>!/手机/.test(o[0]));
+}
+function optsOf0(st){
+  if(st.batch==='six')return sixSubjects().map(x=>[x,10,{}]);
+  if(/早读|上午课堂|下午课堂|晚自习|宿舍检查|熄灯之后/.test(st.name||'')&&!phoneAllowed()){
+    const arr=st.opts.filter(o=>!/手机/.test(o[0]));
+    if(arr.length)return arr;
+  }
+  if(st.field==='examScore')return examScoreOpts();
+  if(st.field==='reRep'){
+    const mine=mySubjects();
+    const out=T.reRep.opts.filter(o=>mine.indexOf(o[0])>=0);
+    return out.length?out:T.reRep.opts;
+  }
+  if(st.field==='afterGk'){
+    return st.opts.filter(o=>{
+      if(/出国|家里的生意/.test(o[0]))return (S.econ||5)>=8;
+      return true;
+    });
+  }
+  if(st.field==='changeSubj'){
+    const d=S.direction||'';
+    return st.opts.filter(o=>{
+      if(/历史改物理/.test(o[0]))return d.indexOf('历史')>=0;
+      if(/物理改历史/.test(o[0]))return d.indexOf('物理')>=0;
+      return true;
+    });
+  }
+  if(st.field==='selfStudy'){
+    const mine=mySubjects();
+    const out=T.selfStudy.opts.filter(o=>mine.indexOf(o[0])>=0||o[0]==='先睡十分钟');
+    return out.length?out:st.opts;
+  }
+  if(st.multi)return st._opts||(st._opts=st.opts.slice());
+  return st.opts;
+}
+
+function examScoreOpts(){
+  const p=pct9();
+  const base=clamp(Math.round((p===null?0.5:p)*750),80,740);
+  const cuts=[-95,-55,-20,20,55,95];
+  const out=[];
+  for(let i=0;i<6;i++){
+    const lo=clamp(base+cuts[i]-25,0,750),hi=clamp(base+cuts[i]+25,0,750);
+    out.push([lo+'–'+hi+' 分',[8,20,34,30,14,5][i],{ex:i}]);
+  }
+  return out;
+}
+function total750(){
+  const p=pct9();if(p===null)return null;
+  return Math.round(clamp(p,0,1)*750);
+}
+function curStep(){ return S?S.queue[S.qi]:null; }
+function drawMini(cv,opts,angle){
+  const base=angle||0;
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  const box=cv.parentElement.getBoundingClientRect();
+  const side=clamp(Math.min(box.width||150,170),90,170);
+  cv.width=Math.round(side*dpr);cv.height=Math.round(side*dpr);
+  cv.style.width=side+'px';cv.style.height=side+'px';
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const w=side,h=side,cx=side/2,cy=side/2,R=side/2-2;
+  ctx.clearRect(0,0,w,h);
+  const n=opts.length,step=Math.PI*2/n;
+  let a0=-Math.PI/2+base;
+  opts.forEach((o,i)=>{
+    const a1=a0+step;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();
+    ctx.fillStyle=PALETTE[i%PALETTE.length];ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=1.1;ctx.stroke();
+    a0=a1;
+  });
+  {
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    let t0=-Math.PI/2+base;
+    opts.forEach((o,oi)=>{
+      const t1=t0+step, mid=(t0+t1)/2;
+      const txt=n<=9?String(o[0]):String(oi+1);
+      const rr=n<=9?R*0.56:R*0.62;
+      const px=cx+Math.cos(mid)*rr, py=cy+Math.sin(mid)*rr;
+      let size=n<=9?clamp(R*0.14,9,13.5):clamp(R*0.13,8,11.5);
+      let maxW=n<=9?Math.min(R*0.62,2*rr*Math.sin(step/2)*1.08-6):R*0.30;
+      maxW=Math.max(maxW,R*0.24);
+      const F=(sz)=>{ctx.font='700 '+sz+'px "Noto Sans SC","PingFang SC",sans-serif';};
+      const wrap=(t,mw)=>{const out=[];let cur='';for(const ch of t){if(ctx.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch;}else cur+=ch;}if(cur)out.push(cur);return out;};
+      let lines;
+      for(let guard=0;guard<12;guard++){
+        F(size);lines=wrap(txt,maxW);
+        if(lines.length<=3)break;
+        size-=0.6;
+        if(size<7){size=7;F(size);lines=wrap(txt,maxW*1.06);break;}
+      }
+      F(size);
+      const wmax=Math.max(...lines.map(l=>ctx.measureText(l).width));
+      if(wmax>maxW){size=Math.max(7,size*maxW/wmax);F(size);lines=wrap(txt,maxW);}
+      const lh=size*1.08;
+      lines.forEach((ln,k)=>{
+        const oy=py+(k-(lines.length-1)/2)*lh;
+        ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillText(ln,px,oy+1);
+        ctx.fillStyle='#fff';ctx.fillText(ln,px,oy);
+      });
+      t0=t1;
+    });
+  }
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,R*0.13,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  ctx.strokeStyle='#111';ctx.lineWidth=1.6;ctx.stroke();
+}
+
+let batchLock=false;
+function gkSubs(){
+  const d=(S.direction||'').indexOf('历史')>=0?'历史':'物理';
+  const sec=(S.second||[]).slice(0,2);
+  const arr=['语文','数学','英语',d].concat(sec);
+  const fill=['化学','生物','政治','地理'];
+  while(arr.length<6){const x=fill.find(y=>arr.indexOf(y)<0);if(!x)break;arr.push(x);}
+  return arr.slice(0,6);
+}
+function gkFull(sub){return ['语文','数学','英语'].indexOf(sub)>=0?150:100;}
+function gkOpts(sub){
+  const full=gkFull(sub),step=full/10,out=[];
+  for(let i=0;i<10;i++){
+    const lo=Math.round(i*step),hi=Math.round((i+1)*step);
+    out.push([lo+'–'+hi,10,{gkv:Math.round((lo+hi)/2)}]);
+  }
+  return out;
+}
+function gkTarget(sub){
+  const full=gkFull(sub);
+  const p=clamp((pct9()===null?.5:pct9())+(S.gkBonus||0)/750+(S.san-62)*0.003,.02,1);
+  const bm=BAND_MID[S.scores[sub]]||(full*0.6);
+  const r=clamp(bm/full,0,1);
+  return full*clamp(0.45*r+0.55*p,.03,.97);
+}
+function gridItems(st){
+  if(st.batch==='gk')return gkSubs().map(x=>({label:x,field:'gk_'+x,subj:x,opts:gkOpts(x)}));
+  if(st.batch==='nine')return T.subjects.map(x=>({label:x[0],field:'s_'+x[0],subj:x[0],opts:x[2]}));
+  if(st.batch==='six')return sixSubjects().map(x=>{
+    const tb=T.subjects.find(y=>y[0]===x);
+    return {label:x,field:'s_'+x,subj:x,opts:tb?tb[2]:[['35–50',22,{}],['50–62',30,{}],['62–75',30,{}],['75–85',18,{}]]};
+  });
+  return st.items||[];
+}
+function isGrid(st){return !!(st&&(st.batch||st.grid));}
+function gridDone(st){return gridItems(st).every(it=>st._res&&st._res[it.field]);}
+function batchBtn(st){
+  const b=$('#bSpin');if(!b)return;
+  b.disabled=false;b.textContent=gridDone(st)?'下个':'全部抽取';
+}
+function renderBatchChoice(st){
+  const items=gridItems(st);if(!items.length)return;
+  $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
+  const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
+  $('#gameWheelBox').classList.add('gridmode');
+  const g=$('#bGrid');g.classList.remove('hide');g.className='bgrid';
+  g.innerHTML='<div class="sheetbox">'+items.map((it,i)=>{
+    const arr=cellOpts(st,it);
+    const cur=st._res&&st._res[it.field];
+    return '<div class="sheetblk" data-i="'+i+'"><div class="shtitle"><b>'+(i+1)+'.</b> '+it.label+'　'+(cur?cur:'')+'</div>'+
+      arr.map((o,k)=>bubRow(k,o[0],cur===o[0])).join('')+'</div>';
+  }).join('')+'</div>';
+  st._res=st._res||{};st._pick=st._pick||{};
+  g.querySelectorAll('.sheetblk').forEach(blk=>{
+    const i=parseInt(blk.dataset.i);const it=items[i];
+    blk.querySelectorAll('.bubrow').forEach(r=>{
+      r.onclick=()=>{
+        const arr=cellOpts(st,it),k=parseInt(r.dataset.k);
+        blk.querySelectorAll('.bubrow').forEach(x=>x.classList.remove('on'));
+        r.classList.add('on');
+        blk.querySelector('.shtitle').innerHTML='<b>'+(i+1)+'.</b> '+it.label+'　'+arr[k][0];
+        pickCell(st,i,k,arr,blk);
+        if(choiceMode()){const bb=$('#bSpin');if(bb){bb.classList.toggle('hide',!gridDone(st));bb.textContent='下个';bb.onclick=()=>advance();}}
+      };
+    });
+  });
+  const btn=$('#bSpin');btn.classList.remove('hide');
+  btn.textContent='下个';btn.classList.toggle('hide',!gridDone(st));btn.onclick=()=>advance();
+}
+function renderBatch(st){
+  const items=gridItems(st);if(!items.length)return;
+  if(choiceMode())return renderBatchChoice(st);
+  $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
+  const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
+  $('#gameWheelBox').classList.add('gridmode');
+  const g=$('#bGrid');g.classList.remove('hide');
+  const n=items.length;
+  g.className='bgrid '+(n<=2?'g2':n<=3?'g3':n<=6?'g6':'g9');
+  g.innerHTML=items.map((it,i)=>
+    '<div class="bcell" data-i="'+i+'"><div class="pw"></div>'+
+    '<canvas></canvas><div class="bl"><b>'+(/^第 \d+ (个|科)$/.test(it.label)?'':it.label)+'</b><span>—</span></div>'+
+    '<button class="mbtn">抽</button></div>').join('');
+  if(st.batch==='six'&&!st._res)S.six={};
+  if(st.group==='second'&&!st._res)S.second=[];
+  if(st.group==='temper'&&!st._res)S.temper=[];
+  if(st.group==='habit'&&!st._res)S.habit=[];
+  st._res=st._res||{};st._pick={};
+  items.forEach((it,i)=>{
+    const cell=g.children[i];
+    drawMini(cell.querySelector('canvas'),it.opts.map(o=>[o[0],o[1]]));
+    cell._i=i;
+    if(st._res[it.field]){
+      cell.querySelector('.bl span').textContent=st._res[it.field];
+      cell.classList.add('done');cell.dataset.done='1';
+    }
+    const bt=cell.querySelector('.mbtn');
+    if(choiceMode()){
+      const arr=cellOpts(st,it);
+      const sel=document.createElement('select');sel.className='bselect';
+      sel.innerHTML='<option value="">— 选一个 —</option>'+arr.map((o,k)=>'<option value="'+k+'">'+o[0]+'</option>').join('');
+      const old=st._res[it.field];
+      if(old){const j=arr.findIndex(o=>o[0]===old);if(j>=0)sel.value=String(j);}
+      sel.onclick=e=>e.stopPropagation();
+      sel.onchange=()=>{const k=parseInt(sel.value);if(isNaN(k))return;pickCell(st,i,k,arr,cell);};
+      if(bt)bt.replaceWith(sel);
+      cell.onclick=null;
+    }else{
+      if(bt)bt.onclick=e=>{e.stopPropagation();if(batchLock)return;spinCell(st,i,cell.dataset.done==='1');};
+      cell.onclick=()=>{ if(batchLock)return; spinCell(st,i,cell.dataset.done==='1'); };
+    }
+  });
+  const btn0=$('#bSpin');
+  let wrap=document.getElementById('bAct');
+  if(!wrap){wrap=document.createElement('div');wrap.id='bAct';g.parentElement.appendChild(wrap);}
+  wrap.appendChild(btn0);
+  const dense=items.filter(it=>it.opts.length>9);
+  let lg=document.getElementById('bLegend');
+  if(!lg){lg=document.createElement('div');lg.id='bLegend';} 
+  g.parentElement.insertBefore(lg,wrap);
+  const groups=[];
+  dense.forEach(it=>{
+    const sig=it.opts.map(o=>o[0]).join('|');
+    const g0=groups.find(x=>x.sig===sig);
+    if(g0)g0.labels.push(it.label);else groups.push({sig,labels:[it.label],opts:it.opts});
+  });
+  lg.innerHTML=dense.length?groups.map(gp=>{
+    return '<div class="blg"><div class="blgt">'+st.name+'</div><div class="blgc">'+
+      gp.opts.map((o,k)=>'<span><i style="background:'+PALETTE[k%PALETTE.length]+'"></i>'+(k+1)+' '+o[0]+'</span>').join('')+
+      '</div></div>';
+  }).join(''):'';
+  const btn=$('#bSpin');btn.classList.remove('hide');
+  batchBtn(st);
+  if(choiceMode()){
+    const done=gridDone(st);
+    btn.textContent='下个';btn.classList.toggle('hide',!done);
+    btn.onclick=()=>{advance();};
+  }else{
+    btn.onclick=()=>{ if(gridDone(st)){advance();return;} spinAll(st); };
+  }
+
+}
+
+function cellOpts(st,it){
+  let arr=it.opts.slice();
+  if(st.group){
+    const used=gridItems(st).filter(x=>x.field!==it.field).map(x=>((st._pick&&st._pick[x.field])||(st._res&&st._res[x.field]))).filter(Boolean);
+    const f=arr.filter(o=>used.indexOf(o[0])<0);
+    if(f.length)arr=f;
+  }
+  return arr;
+}
+function cellWeights(st,it,arr){
+  const pseudo={name:it.label,field:it.field,subj:it.subj,key:st.key,opts:arr};
+  let w=dispOpts(pseudo);
+  if(it.subj&&st.batch==='six'){
+    const prev=arr.findIndex(o=>o[0]===S.scores[it.subj]);
+    if(prev>=0)w=w.map((o,k)=>[o[0],o[1]*Math.exp(-0.5*(k-prev)*(k-prev)/1.6),o[2],o[3]]);
+  }
+  return w;
+}
+function spinCell(st,i,force){
+  const g=$('#bGrid');const cell=g&&g.children[i];if(!cell)return Promise.resolve();
+  const it=gridItems(st)[i];
+  st._pick=st._pick||{};st._res=st._res||{};
+  if(cell.dataset.done==='1'&&!force)return Promise.resolve();
+  if(force){cell.dataset.done='';cell.classList.remove('done');delete st._res[it.field];delete st._pick[it.field];}
+  if(st._pick[it.field])return Promise.resolve();
+  if(!st._base)st._base=snapNums();
+  if(force){
+    restoreNums(st._base);
+    st._opt=st._opt||{};
+    gridItems(st).forEach(x=>{
+      if(x.field===it.field)return;
+      const v=st._res&&st._res[x.field],o=st._opt[x.field];
+      if(v&&o)applyGrid(x,v,o,st);
+    });
+  }
+  const arr=cellOpts(st,it);
+  const w=cellWeights(st,it,arr);
+  const idx=weightedPick(w);
+  st._pick[it.field]=arr[idx][0];
+  const midOff=((idx+0.5)/w.length)*360;
+  const spin=360*3+(360-midOff);
+  const cv=cell.querySelector('canvas');
+  cv.style.transition='transform '+(mode==='fast'?430:900)+'ms cubic-bezier(.12,.72,.16,1)';
+  cv.style.transform='rotate('+spin+'deg)';
+  return new Promise(res=>setTimeout(()=>{
+    cv.style.transition='none';
+    cv.style.transform='rotate(0deg)';
+    const stp=Math.PI*2/arr.length;
+    drawMini(cv,arr.map(o=>[o[0],o[1]]),-(idx+0.5)*stp);
+    const label=arr[idx][0];
+    cell.querySelector('.bl span').textContent=label;
+    cell.classList.add('done');cell.dataset.done='1';
+    st._res[it.field]=label;
+    st._opt=st._opt||{};st._opt[it.field]=arr[idx];
+    applyGrid(it,label,arr[idx],st);
+    renderProfile();
+    if(gridDone(st)){
+      if(st.group){
+        const vals=gridItems(st).map(x=>st._res[x.field]).filter((v,i,a)=>v&&a.indexOf(v)===i);
+        if(st.group==='second')S.second=vals.slice();
+        if(st.group==='temper')S.temper=vals.slice();
+        if(st.group==='habit')S.habit=vals.slice();
+      }
+      const rows=gridItems(st).map(x=>[/^第 \d+ (个|科)$/.test(x.label)?'':x.label,st._res[x.field]]);
+      let label2=rows.map(([a,b])=>a?(a+' '+b):b).join('，');
+      if(st.batch==='gk'){
+        const mid=v=>{const m=String(v).match(/(\d+)[–-](\d+)/);return m?Math.round((+m[1]+ +m[2])/2):0;};
+        let tot=0;Object.keys(S.gkSix||{}).forEach(k=>{tot+=mid(S.gkSix[k]);});
+        S.gkTotal=tot;S.gkScore=tot+' 分';label2+='；总分 '+tot;
+      }
+      S.recs[st.key]=label2;commitLog(st,label2);
+      syncScore();renderLogs();autoSave();
+      finishGridSan(st);
+    }
+    batchBtn(st);res();
+  },mode==='fast'?440:920));
+}
+async function spinAll(st){
+  if(batchLock)return;
+  batchLock=true;const btn=$('#bSpin');if(btn)btn.disabled=true;
+  const n=gridItems(st).length;
+  await Promise.all(Array.from({length:n},(_,i)=>new Promise(r=>setTimeout(()=>spinCell(st,i).then(r),i*(mode==='fast'?70:110)))));
+  batchLock=false;batchBtn(st);
+}
+
+/* ================= 父母 / 老师 ================= */
+const ADULT_M=['建国','志强','卫东','海涛','立群','国强','晓东','永刚','德明','建平','红兵','守义'];
+const ADULT_F=['秀兰','桂芳','丽华','海燕','玉梅','晓红','文静','春燕','秀英','雅琴','素芬','月娥'];
+function makeParents(){
+  const sur=(S.name||'').slice(0,1)||pickR(SUR);
+  const sur2=Math.random()<.5?sur:pickR(SUR);
+  S.father.name=sur+pickR(ADULT_M);
+  S.mother.name=sur2+pickR(ADULT_F);
+}
+const NUMK=['score','social','repS','fit','lookS','money','gkBonus','san'];
+function snapNums(){const o={};NUMK.forEach(k=>o[k]=S[k]);return o;}
+function restoreNums(o){if(!o)return;NUMK.forEach(k=>{if(o[k]!==undefined)S[k]=o[k];});}
+function applyGrid(it,label,opt,st){
+  const f=it.field;
+  applyEff(opt?opt[2]:null);
+  if(f==='fp_stat'){S.father.status=label;if(label==='已故'&&S.family!=='父母双亡')S.family=S.family;}
+  else if(f==='mp_stat'){S.mother.status=label;}
+  else if(f==='f_edu')S.father.edu=label;
+  else if(f==='m_edu')S.mother.edu=label;
+  else if(f==='f_job')S.father.job=label;
+  else if(f==='m_job')S.mother.job=label;
+  else if(f==='f_trait')S.father.trait=label;
+  else if(f==='m_trait')S.mother.trait=label;
+  else if(f.indexOf('tch_')===0)S.teacherTraits[f.slice(4)]=label;
+  else if(f.indexOf('temper')===0){}
+  else if(f.indexOf('habit')===0){}
+  else if(f.indexOf('second')===0){}
+  else if(f.indexOf('gk_')===0){
+    S.gkSix=S.gkSix||{};S.gkSix[f.slice(3)]=label;
+  }
+  else if(f.indexOf('s_')===0){
+    if(st&&st.batch==='six')S.six[f.slice(2)]=label;
+    else S.scores[f.slice(2)]=label;
+    syncScore();
+  }
+}
+
+function choiceMode(){return S&&S.mode==='choice';}
+function bubRow(i,label,on){
+  return '<div class="bubrow'+(on?' on':'')+'" data-k="'+i+'"><span class="bn">'+(String(i+1))+'</span>'+
+    '<span class="bub"></span><span class="bt">'+label+'</span></div>';
+}
+function renderChoice(st){
+  const box=$('#choiceBox');if(!box)return;
+  if(!choiceMode()||st.type==='name'||isGrid(st)){box.innerHTML='';return;}
+  const opts=dispOpts(st);
+  const cv=$('#gameCanvas');if(cv)cv.classList.add('hide');
+  const pt=document.querySelector('#gameWheelBox .pointer');if(pt)pt.classList.add('hide');
+  box.innerHTML='<div class="sheetbox"><div class="sheetblk"><div class="shtitle">'+st.name+'</div>'+
+    opts.map((o,i)=>bubRow(i,o[0],false)).join('')+'</div></div>';
+  box.querySelectorAll('.bubrow').forEach(r=>{
+    r.onclick=()=>{
+      if(wheel.spinning)return;
+      box.querySelectorAll('.bubrow').forEach(x=>x.classList.remove('on'));
+      r.classList.add('on');
+      setTimeout(()=>resolve(st,opts,parseInt(r.dataset.k)),300);
+    };
+  });
+}
+function pickCell(st,i,k,arr,cell){
+  const it=gridItems(st)[i];
+  st._res=st._res||{};st._opt=st._opt||{};
+  const o=arr[k];
+  st._res[it.field]=o[0];st._opt[it.field]=o;st._pick=st._pick||{};st._pick[it.field]=o[0];
+  cell.classList.add('done');cell.dataset.done='1';
+  const _sp=cell.querySelector('.bl span');if(_sp)_sp.textContent=o[0];
+  applyGrid(it,o[0],o,st);renderProfile();
+  if(gridDone(st)){
+    if(st.group){
+      const vals=gridItems(st).map(x=>st._res[x.field]).filter((v,j,a)=>v&&a.indexOf(v)===j);
+      if(st.group==='second')S.second=vals.slice();
+      if(st.group==='temper')S.temper=vals.slice();
+      if(st.group==='habit')S.habit=vals.slice();
+    }
+    const rows=gridItems(st).map(x=>[/^第 \d+ (个|科)$/.test(x.label)?'':x.label,st._res[x.field]]);
+    const line=rows.map(([a,b])=>a?(a+' '+b):b).join('，');
+    S.recs[st.key]=line;commitLog(st,line);
+    if(st.batch==='gk'){
+      const mids=v=>{const m=String(v).match(/(\d+)[–-](\d+)/);return m?Math.round((+m[1]+ +m[2])/2):0;};
+      let tot=0;Object.keys(S.gkSix||{}).forEach(k=>{tot+=mids(S.gkSix[k]);});
+      S.gkTotal=tot;S.gkScore=tot+' 分';
+      S.recs[st.key]=Object.keys(S.gkSix).map(k=>k+' '+S.gkSix[k]).join('，')+'；总分 '+tot;
+      commitLog(st,S.recs[st.key]);
+    }
+    syncScore();renderLogs();autoSave();finishGridSan(st);
+  }
+  batchBtn(st);
+  if(choiceMode()){const bb=$('#bSpin');if(bb){bb.textContent='下个';bb.classList.toggle('hide',!gridDone(st));bb.onclick=()=>advance();}}
+}
+function drawCurrent(ang){
+  const st=curStep(); if(!st)return;
+  if(st.type==='name'){renderNameStep(st);return;}
+  setTimeout(()=>renderChoice(st),0);
+  $('#nameStep').classList.add('hide');
+  const wb1=$('#gameWheelBox');if(wb1)wb1.classList.remove('compact');
+  if(isGrid(st))return renderBatch(st);
+  $('#gameWheelBox').classList.remove('gridmode');
+  const g=$('#bGrid');if(g){g.classList.add('hide');}
+  $('#bSpin').classList.add('hide');
+  const _lg2=document.getElementById('bLegend');if(_lg2)_lg2.innerHTML='';
+  const _ag2=document.getElementById('bAgain');if(_ag2)_ag2.remove();
+  $('#gameCanvas').classList.remove('hide');$('#gameHub').classList.remove('hide');
+  const pw=document.querySelector('#gameWheelBox .pointer');if(pw)pw.classList.remove('hide');
+  const _opts=dispOpts(st);
+  drawWheel($('#gameCanvas'),_opts,ang||0);
+  drawLegend(_opts);
+}
+
+function drawLegend(opts){
+  let lg=document.getElementById('wLegend');
+  if(!lg){
+    lg=document.createElement('div');lg.id='wLegend';lg.className='wlegend';
+    const wb=document.getElementById('gameWheelBox');wb.parentElement.insertBefore(lg,wb.nextSibling);
+  }
+  if(!opts||!opts.length){lg.innerHTML='';lg.style.display='none';return;}
+  const total=opts.reduce((a,o)=>a+(o[1]||0),0)||1;
+  const rows=[];
+  let acc=0;
+  opts.forEach((o,k)=>{
+    const span=((o[1]||0)/total)*Math.PI*2;
+    acc+=span;
+    if(opts.length>=9||span<0.58){
+      rows.push('<span><i style="background:'+PALETTE[k%PALETTE.length]+'"></i>'+(k+1)+'. '+o[0]+'</span>');
+    }
+  });
+  if(!rows.length){lg.innerHTML='';lg.style.display='none';return;}
+  lg.style.display='grid';
+  lg.innerHTML=rows.join('');
+}
+
+function renderNameStep(st){
+  $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
+  const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
+  $('#bGrid').classList.add('hide');$('#bSpin').classList.add('hide');
+  const _lg=document.getElementById('bLegend');if(_lg)_lg.innerHTML='';
+  const _ag=document.getElementById('bAgain');if(_ag)_ag.remove();
+  $('#gameWheelBox').classList.add('gridmode');
+  $('#gameWheelBox').classList.add('compact');
+  const box=$('#nameStep');box.classList.remove('hide');
+  const inp=$('#nsInput');
+  inp.value=S.name||'';
+  setTimeout(()=>{try{inp.focus();}catch(e){}},120);
+  $('#nsRand').onclick=()=>{inp.value=randomName(S.sex||'男');};
+  $('#nsOk').onclick=()=>{
+    const v=inp.value.trim();
+    if(v){S.name=v;S.nameAuto=false;}
+    else if(!S.name){S.name=randomName(S.sex||'男');S.nameAuto=true;}
+    makeParents();
+    S.recs['name']=S.name;commitLog({key:'name',name:'姓名',field:'name',kicker:''},S.name);
+    box.classList.add('hide');renderProfile();autoSave();
+    advance();
+  };
+}
+
+function startSpin(){
+  const st=curStep();
+  if(!st||wheel.spinning)return;
+  delete st._doneOnce;
+  const rb=$('#resBox');
+  if(rb&&rb.innerHTML.trim()){restoreSnap();rb.innerHTML='';renderProfile();renderLogs();}
+  if(S.recs&&S.recs[st.key]&&!st.multi&&!st.keep){restoreSnap();$('#resBox').innerHTML='';renderProfile();renderLogs();}
+  if(isGrid(st))return spinAll(st);
+  const opts=dispOpts(st);
+  wheel.spinning=true;$('#gameHub').disabled=true;
+  const idx=weightedPick(opts);
+  const ms=(mode==='fast'?520:3000);
+  spinTo($('#gameCanvas'),opts,wheel.angle,idx,ms).then(()=>{
+    wheel.spinning=false;$('#gameHub').disabled=false;
+    resolve(st,opts,idx);
+  });
+}
+
+function resolveBatch(st){
+  const list=st.batch==='six'?sixSubjects():T.subjects.map(x=>x[0]);
+  const rows=[];
+  list.forEach(sub=>{
+    const optList=T.subjects.find(x=>x[0]===sub)[2];
+    const pseudo={subj:sub,name:sub+'分数',field:'s_'+sub,key:st.key,opts:optList};
+    let w=dispOpts(pseudo);
+    if(st.batch==='six'){                    // 分科后成绩与前一次不要跳太多
+      const prev=optList.findIndex(o=>o[0]===S.scores[sub]);
+      if(prev>=0)w=w.map((o,k)=>[o[0],o[1]*Math.exp(-0.5*Math.pow(k-prev,2)/1.6),o[2],o[3]]);
+    }
+    const i=weightedPick(w);
+    rows.push([sub,optList[i][0]]);
+  });
+  if(st.batch==='six'){S.six={};rows.forEach(([a,b])=>{S.six[a]=b;});}
+  else {rows.forEach(([a,b])=>{S.scores[a]=b;});}
+  syncScore();
+  const label=rows.map(([a,b])=>a+' '+b).join('，');
+  S.recs[st.key]=label;
+  commitLog(st,label);
+  showResBatch(st,rows);
+}
+
+function showResBatch(st,rows){
+  $('#resBox').innerHTML=
+    '<div class="res">'+
+      '<div class="rk">'+st.name+'</div>'+
+      '<div class="slist">'+rows.map(([a,b])=>
+        '<div class="srow"><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div>'+
+      '<button class="nextbtn" id="btnNext">下个</button>'+
+    '</div>';
+  $('#btnNext').onclick=()=>advance();
+  renderProfile();renderLogs();autoSave();
+  setTimeout(()=>{const r=document.querySelector('.res');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
+}
+
+function resolve(st,opts,idx){
+  if(isGrid(st))return resolveBatch(st);
+  if(st._doneOnce)return;
+  st._doneOnce=true;
+  const _cb=$('#choiceBox');if(_cb)_cb.innerHTML='';
+  const arr=optsOf(st);
+  const opt=arr[idx]||opts[idx],label=opt[0];
+  applyEff(opt[2]);
+  const total=opts.reduce((a,o)=>a+o[1],0);
+  const prob=(opts[idx]?opts[idx][1]:opt[1])/total*100;
+  S.recs[st.key]=label;
+
+  handleField(st,label);
+
+  if(st.name==='高考'){
+    const k='gs'+S.qi+'_'+Math.floor(Math.random()*1e6);
+    S.queue.splice(S.qi+1,0,
+      {key:k+'a',name:'考完之后去哪儿',kicker:'分数之外的选择',field:'afterGk',opts:T.afterGk.opts},
+      {key:k+'b',name:'高考出分',kicker:'六科一科一科抽',batch:'gk',grid:true});
+  }
+  if(/月考|期中|期末考试|统考|一模|二模|三模/.test(st.name||'')){   // 考试 + 平时积累一起落到分数上
+    const dft=clamp(Math.round((S.study||0)/14),-2,2);S.study=0;
+    let step=0,n=0;
+    if(label==='崩了'){step=-1;n=2+(dft<0?-dft:0);}
+    else if(label==='略低于预期'){step=-1;n=1+(dft<0?-dft:0);}
+    else if(label==='超常发挥'){step=1;n=1+(dft>0?dft:0);}
+    else if(label==='奇迹'){step=1;n=2+(dft>0?dft:0);}
+    else{step=1;n=(dft>0?1:0)+(Math.random()<.35?1:0);}
+    if(dft<0&&step>0){step=-1;n=1-dft;}
+    if(step&&n)bumpBands(step,n);
+    S.examBias={'崩了':-.09,'略低于预期':-.04,'正常发挥':.01,'超常发挥':.07,'奇迹':.12}[label]||0;
+    S.queue.splice(S.qi+1,0,{key:'es'+S.qi+'_'+Math.floor(Math.random()*1e6),name:'这次考了多少分',
+      kicker:st.name+' · 总分',field:'examScore',opts:T.examScore.opts});
+  }
+
+  const _ef=opt[2]||{};const _sc=_ef.score||0,_rp=_ef.rep||0;
+  const MOOD=['军训','月考','期中考试','期末考试','一模','二模','三模','家长会','校运会','艺术节','春游','百日誓师','分班','突发事件','这学期状态','获得名次','到家以后'];
+  if(st.name!=='高考'&&!st.plain&&MOOD.indexOf(st.name)>=0){
+    if(_sc<=-2||_rp<=-2||['崩了','略低于预期','家长被单独留下谈话','和别班起了冲突','自己在决赛跑崩了','不想去学校了'].indexOf(label)>=0)mood(st,'bad',label,1,opt);
+    else if(_sc>=3||_rp>=3||['超常发挥','奇迹','第一名','一等奖','家长被点名表扬'].indexOf(label)>=0)mood(st,'good',label,1,opt);
+    else mood(st,'auto',label,.5,opt);
+  }
+  if(st.field==='examScore'){
+    const ex=(opt[2]&&opt[2].ex);
+    if(ex!==undefined){if(ex<=1)bumpBands(-1,1);else if(ex>=4)bumpBands(1,1);}
+  }
+  if(/月考|期中|期末考试|一模|二模|三模/.test(st.name||'')&&st.name!=='高考'){
+    const nx=S.queue[S.qi+1];
+    if(!nx||nx.field!=='examScore'){
+      S.queue.splice(S.qi+1,0,{key:'es'+S.qi+'_'+Math.floor(Math.random()*1e5),name:'这次考了多少分',
+        kicker:(st.name||'')+' · 总分',field:'examScore',dyn:'exam'});
+    }
+  }
+  if(st.field==='changeSubj'){
+    const t=/美术|艺考/.test(label)?'美术':/体育/.test(label)?'体育':/音乐|播音/.test(label)?'音乐':'';
+    if(t){S.talent='是';S.talentType=t;}
+  }
+  if(st.field==='depress'){
+    if(/休学/.test(label))S.leave='休学一年';
+    if(/休学|打工|在家|职校/.test(label)){
+      S.queue.splice(S.qi+1,0,{key:'al'+S.qi,name:'休学之后',kicker:'那一年',field:'afterLeave',opts:T.afterLeave.opts});
+    }
+  }
+  if(st.field==='checkup'&&label==='不想去学校了'){
+    addSan(-4);S.depressed=true;pushCrisis(st,true);
+  }
+  if(st.plain&&S.san<100){S.san=clamp(S.san+ri(2,5),0,100);}
+  if(['和最好的朋友的关系','毕业后是否修成正果'].indexOf(st.name)>=0)peerMood(st,label);
+  else if(/突发事件|日常|下课|午休|晚自习/.test(st.name||'')&&Math.random()<0.14)peerMood(st,label,.7);
+
+  // 多次抽取
+  if(st.multi){
+    st._got=st._got||[];
+    st._got.push(label);
+    if(st.nodup&&arr.length>1){
+      const j=arr.findIndex(o=>o[0]===label);
+      if(j>=0)arr.splice(j,1);
+    }
+    if(st._got.length<st.multi){
+      st.seq='第 '+(st._got.length+1)+' / '+st.multi+' 次';
+      renderStepInfo();drawCurrent(wheel.angle);
+      st._doneOnce=false;
+      showRes(st,label,opt,prob,true);
+      return;
+    }
+  }
+
+  // 参加几次 → 追加名次转盘
+  if(st.field==='sportTimes'||st.field==='artTimes'){
+    const n=parseInt(label)||1;
+    const rankTpl=st.field==='sportTimes'?T.sportRank:T.artPrize;
+    for(let i=1;i<n;i++){
+      const clone={key:'k'+st.key+'_r'+i,name:rankTpl.name,kicker:rankTpl.kicker,field:rankTpl.field,opts:rankTpl.opts};
+      S.queue.splice(S.qi+i,0,clone);
+    }
+  }
+
+  commitLog(st, st.multi&&st._got?st._got.join(' / '):label);
+  showRes(st,label,opt,prob,false);
+}
+
+function handleField(st,label){
+  const f=st.field;
+  if(f){
+    if(f==='examScore'){
+    S.examScores=S.examScores||[];S.examScores.push(label);S.lastExam=label;
+    S.log.push((S.phase||'')+' · 总分 '+label);
+    return;
+  }
+  if(f==='sex'){
+      const changed=S.sex&&S.sex!==label;
+      S.sex=label;
+      if(!S.name||S.nameAuto)  {S.name=randomName(label);S.nameAuto=true;makeParents();}
+      else if(!S.father.name)makeParents();
+      else if(changed){/* 自定义姓名保留 */}
+    }
+    else if(f==='dorm'){S.dorm=(label==='住校');}
+    else if(['adapt','soc','env','canteen','dormEnv','changeSubj','teacherBond','principal','repeat','adult','marry','preg','kid','afterLeave','love','loveN','selfStudy','offTime','sleepTime','examScore','termScore'].indexOf(f)>=0){S[f]=label;}
+    else if(f==='moneyLv'){
+      S.moneyLv=label;
+      const lv=+(String(label).match(/A(\d+)/)||[0,5])[1];
+      S.econ=lv;
+      const m={1:40,2:90,3:160,4:250,5:380,6:600,7:1100,8:2200,9:5000,10:20000}[lv]||380;
+      S.money=m;
+    }
+    else if(f.startsWith('s_')){S.scores[f.slice(2)]=label;syncScore();}
+    else if(f==='heightBand'){
+      S.heightBand=label;S.height=heightOf(label,S.sex||'男');
+      if(S.weightBand)S.weight=weightOf(S.weightBand,S.height);
+    }
+    else if(f==='weightBand'){
+      S.weightBand=label;S.weight=weightOf(label,S.height||(S.sex==='女'?162:173));
+    }
+    else if(f==='merit'){S.meritN=parseInt(label)||0;}
+    else if(f==='sportRank'){S.sportRanks.push(label);}
+    else if(f==='artPrize'){S.artPrizes.push(label);}
+    else S[f]=label;
+  }
+  if(st.name==='高考')S.gkLabel=label;
+  if(f==='checkup'){
+    if(label.indexOf('不想去')>=0){
+      S.depressed=true;S.san=clamp(S.san-12,0,100);
+      popup('soft','班主任 · '+S.teacher+'老师','先来办公室坐会儿，别一个人待着。',-12);
+      pushCrisis(st,true);            // 每次都要走一遍休学/就医的选择，不许直接翻篇
+    }
+    else if(label.indexOf('晚上睡不着')>=0){S.san=clamp(S.san-6,0,100);}
+  }
+  if(f==='depress'){
+    if(label.indexOf('休学')===0){S.leave='休学一年';S.san=clamp(S.san+16,0,100);}
+    else if(label.indexOf('看医生')===0){S.leave='边治疗边上学';S.san=clamp(S.san+10,0,100);}
+    else if(label.indexOf('硬撑')>=0||label.indexOf('硬撑着听')>=0){S.depressed=true;S.san=clamp(S.san-8,0,100);S.reb=clamp(S.reb+8,0,100);}
+    else {S.reb=clamp(S.reb+14,0,100);S.san=clamp(S.san-4,0,100);}
+  }
+  if(f==='crash'){
+    S.crisis=1;S.leave='休学治疗';
+    popup('good','班主任 · '+S.teacher+'老师','我在楼下，你先下来，别站那儿。',6);
+    addSan(10);
+  }
+  if(st.group==='edu')S.edu.push(label);
+  if(st.group==='temper')S.temper.push(label);
+  if(st.group==='habit')S.habit.push(label);
+  if(st.group==='second')S.second.push(label);
+}
+
+/* ================= 人生记录：同名轮盘只留最新 ================= */
+function commitLog(st,value){
+  const key=st.field||st.name;
+  const i=S.log.findIndex(l=>l.key===key);
+  if(i>=0)S.log.splice(i,1);
+  let t=st.kicker||S.phase||'';
+  if(t.indexOf('抽')>=0)t='';
+  S.log.push({key,K:st.name,v:value,t});
+}
+
+/* ================= 结果卡 ================= */
+function showRes(st,label,opt,prob,keep){
+  $('#resBox').innerHTML=
+    '<div class="res">'+
+      '<div class="rk">'+st.name+(st.seq?' · '+st.seq:'')+'</div>'+
+      '<div class="rbig">'+label+'</div>'+
+      '<button class="nextbtn" id="btnNext">'+(keep?'再抽一次':'下个')+'</button>'+
+
+    '</div>';
+  $('#btnNext').onclick=()=>{
+    if(keep){$('#resBox').innerHTML='';drawCurrent(wheel.angle);}
+    else advance();
+  };
+
+  renderProfile();renderLogs();autoSave();
+  setTimeout(()=>{const r=document.querySelector('.res');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
+}
+
+let SNAP=null;
+function takeSnap(){
+  try{const c=JSON.parse(JSON.stringify(S));delete c.queue;delete c._res;delete c._pick;SNAP=c;}catch(e){SNAP=null;}
+}
+function restoreSnap(){
+  if(!SNAP)return false;
+  const q=S.queue,qi=S.qi,dn=S.done,ph=S.phase;
+  Object.keys(S).forEach(k=>{if(!(k in SNAP))delete S[k];});
+  Object.keys(SNAP).forEach(k=>{S[k]=JSON.parse(JSON.stringify(SNAP[k]));});
+  ['scores','six','recs','log','sanLog','sportRanks','artPrizes','subjMod','second'].forEach(k=>{
+    if(SNAP[k]===undefined)delete S[k];
+  });
+  S.queue=q;S.qi=qi;S.done=dn;
+  return true;
+}
+function advance(){
+  const st=curStep();
+  if(st&&st.multi){delete st._got;delete st._opts;delete st.seq;}
+  S.qi++;
+  // 跳过不适用的盘
+  let guard=0;
+  while(S.qi<S.queue.length&&!valid(S.queue[S.qi])&&guard++<500)S.qi++;
+  if(S.qi>=S.queue.length){finish();return;}
+  const nx=S.queue[S.qi];
+  if(nx.kicker&&/高一|高二|高三/.test(nx.kicker)){S.phase=nx.kicker;S.month=nx.kicker;}
+  if(nx.term)S.phase=nx.term;
+  if(nx.plain)S.phase=nx.kicker;
+  if(nx.kicker==='开学第一关')S.phase='高一上 · 军训';
+  $('#resBox').innerHTML='';
+  takeSnap();
+  wheel.angle=INIT();
+  renderStepInfo();drawCurrent(wheel.angle);
+  renderProfile();renderLogs();autoSave();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderStepInfo(){
+  const st=curStep();if(!st)return;
+  const done=S.qi,tot=S.queue.length;
+  $('#progFill').style.width=(done/Math.max(tot,1)*100).toFixed(1)+'%';
+  const tt=total750();
+  $('#progLeft').textContent=(S.phase||'创建人生')+(S.month?' · '+S.month:'');
+  $('#progRight').textContent=tt===null?'':'预估总分 '+tt+' / 750';
+  const pf=$('#progFill');
+  if(pf&&tt!==null){pf.style.width=clamp(tt/750*100,0,100).toFixed(1)+'%';pf.classList.add('score');}
+  $('#progWrap').classList.remove('hide');
+  $('#wKicker').textContent='';
+  $('#wName').textContent=st.name;
+}
+
+/* ================= 心态 / 语录 / 弹窗 ================= */
+const PTRAIT_H={'温和讲理':.12,'幽默开明':.15,'沉默寡言':.45,'爱唠叨':.55,'望子成龙':.72,'强势控制':.82,
+  '爱比较':.78,'暴躁易怒':.95,'不管不问':.4,'溺爱':.2,'重男轻女':.7,'常年在外':.35};
+const TTRAIT_H={'温柔耐心':.1,'幽默接地气':.2,'刚毕业的热血新人':.28,'佛系不管':.35,'教学超强但冷淡':.45,
+  '唠叨型':.55,'严厉但负责':.62,'毒舌':.82,'偏心成绩好的':.75,'情绪化':.9};
+function harshP(){
+  const arr=[];
+  if(S.father.status!=='已故'&&S.father.trait)arr.push(PTRAIT_H[S.father.trait]||.45);
+  if(S.mother.status!=='已故'&&S.mother.trait)arr.push(PTRAIT_H[S.mother.trait]||.45);
+  if(!arr.length)return .5;
+  return arr.reduce((a,b)=>a+b,0)/arr.length;
+}
+function harshT(){return clamp((TTRAIT_H[S.teacherTraits[S.teacher]]||.5)+(S.tchAnger?0.18:0),0,1);}
+function harshAll(){return .58*harshP()+.42*harshT();}
+function sanSens(){
+  let k=1;
+  ['敏感','玻璃心','容易焦虑','多愁善感','有点自卑','讨好型'].forEach(x=>{if((S.temper||[]).indexOf(x)>=0)k+=.18;});
+  ['心大','钝感力强','情绪稳定','爱笑'].forEach(x=>{if((S.temper||[]).indexOf(x)>=0)k-=.14;});
+  if(S.relation==='和睦')k-=.12;
+  if(S.relation==='争吵不断')k+=.25;
+  if(S.family==='单亲家庭'||S.family==='留守 / 隔代抚养')k+=.15;
+  const pt=[S.father&&S.father.trait,S.mother&&S.mother.trait].join('|');
+  const tm=[S.adapt,S.soc].join('|')+(S.temper||[]).join('|');
+  if(/暴躁易怒|强势控制/.test(pt)&&/敏感|玻璃心|很难适应/.test(tm))k+=.22;   // 组合不合
+  if(/温和讲理|幽默开明/.test(pt)&&/敏感|玻璃心/.test(tm))k-=.14;           // 组合合适
+  if(/很强，到哪儿都能混熟/.test(S.adapt||''))k-=.1;
+  if(/很难适应，换环境就想逃/.test(S.adapt||''))k+=.18;
+  if(/基本不会社交，能躲就躲/.test(S.soc||''))k+=.08;
+  return clamp(k,.55,2.1);
+}
+const QT_T_H=['你的分数可以和你的话一样多吗？','上课支支吾吾，老师教你的知识就这么见不得人吗？',
+  '你俩书都没翻到一页，哪来的共同话题？','来，给你颁奖，诺贝尔一直讲。','你的书是做过医美吗，好白。',
+  '语数英三门加起来还没我血压高。','好安静，我以为我们永远有话说。','你们屁股上是有喇叭吗？一坐下去就叫！',
+  '这一节课能织几件衣服。','你要是能把找借口的精力用在学习上，诺贝尔奖都得提前给你预留位置。',
+  '你的字迹，让老师批改作业的时候感觉自己是在破译甲骨文。','你这速度，乌龟见你都得叫你一声"大哥"。',
+  '感谢大家为我平淡的生活增添了几分怒火。','吃消炎药了吗？都不发言。','你们听不见上课铃，我听不见下课铃。',
+  '再不学，你那分数都没有我的鞋码大。','嘴巴痒，去墙上磨一下。','你让你的嘴巴歇一会儿，牙都晒黑了。',
+  '我要打电话给圆明园说兽首找到了。','晃一下你可爱的小脑袋，然后听听有水声没？',
+  '这题讲这么多遍，教室的老苍蝇都能趴到正确答案上去了。','我一走你就说，你嘴栓我屁股上了？',
+  '你们很厉害，十窍九窍都通了。','临近考试了，有些同学很是浮躁。','马上放假了，有些同学很浮躁啊。',
+  '刚放完假，有些同学很浮躁。','你讲还是我讲？要不你上来讲？','下课来我办公室一趟。',
+  '这么简单的题，闭着眼睛都能做对，你偏偏睁着眼睛做错。','行，你厉害，你比老师都懂。'];
+const QT_T_EXAM=QT_T_H.filter(x=>!/你讲还是我讲|感谢大家|吃消炎药|上课铃|圆明园|屁股上是有喇叭|安静，我以为/.test(x));
+const QT_T_PICKY=['这次题简单吧？','考好了就翘尾巴，下次就知道了。','别光看名次，看看你错的是些什么题。',
+  '一次考好不算什么，我见多了。','进步是进步，离我还差得远。','这几道题你蒙对的吧？'];
+const QT_P_PICKY=['这次考得好，是不是题简单？','就这点分也值得高兴？','别得意，下次不一定。',
+  '考好一次就翘尾巴，我说的。','你哥当年可没你这么费劲。'];
+const QT_T_S=['这题错了没事，下次别在这儿错。','坐直了，看着我。','你基础不差，就是懒。',
+  '先把会的做完，别在一道题上耗。','有问题下课来找我，别攒着。','字再写清楚点，我看着累。'];
+const QT_P_CARE=['锅里还有汤，凉了自己热。','给你带了点吃的，放桌上了。','钱在桌上，自己拿。',
+  '天冷了，多穿一件。','吃完再写，别空着肚子。','这周回来想吃什么，提前说。','校服我给你洗了，晾阳台。'];
+const QT_MEET_T=['他在学校这个状态，你们家里一点没察觉？','成绩单你带回去好好看看，别光签个字。',
+  '孩子的问题，一半在家里。','我不是针对他，我是替你们急。','你们做家长的，比他还不着急。'];
+const QT_MEET_S=['脑子不笨，就是心思没全放这儿，回去多盯盯作业。','这学期没什么大事，就是话少。','还行，再抓一抓能上去。','你们别一见面就问分数，孩子容易逆着来。'];
+const QT_MEET_P=['会开完了，我一路没说话。你让我今天坐那儿都抬不起头。','老师说的每句我都记本子上了，你自己看。',
+  '我在办公室站了半个钟头，你倒自在。','你要是不想读，早点说，别拖着我一起丢人。'];
+const QT_MEET_GOOD=['会开得挺好，老师还夸你了，我脸上有光。','老师说你最近挺稳，我就放心了。',
+  '你妈在电话里问我开得怎么样，我说挺好。','老师提你名字了，我坐那儿腰都直了。',
+  '老师说你话少但作业没缺过，这就行。','这趟没白来，回去给你买杯奶茶。'];
+const QT_SPORT_T=['刚才那一圈节奏不错。','摔了还爬起来跑完，可以。','下次早点热身，别硬上。','名次不重要，别伤着。'];
+const QT_SPORT_BAD=['跑成这样，平时训练都干嘛去了？','上场就腿软，我都不好意思看。','为这个耽误了多少课，自己算算。'];
+const QT_P_H=['你长大了，翅膀硬了。','你哭什么？哭能解决问题吗？','你看看别人家孩子，再看看你。',
+  '我因为你，付出了那么多。','你只要在这个家一天，就得听我的。','你一个小孩子，懂什么，插什么嘴。',
+  '养了十几年，养出个白眼狼。','我们做的这一切还不是为了你好。','有本事你别花我钱呀。',
+  '我们做父母的，说你两句怎么了？','哑巴了是吧？','我说一句你要顶十句。','要不是为了你，我早就离婚了。',
+  '你跟你爸一个德行。','天天就知道玩手机。','你这个样子，谁会要你？','你连这点小事都做不好。',
+  '考这么点分，你还有脸回来？','我说话你没听见吗？你聋了吗？','读这么多年书都读到狗肚子里去了。',
+  '解释就是顶嘴，沉默就是耍性子。','就你压力大，别人压力就不大？','你看人家小孩，再看看你。',
+  '叫你休息就是玩手机是吧？','我跟你说过多少遍了？'];
+const QT_P_STRICT=['这点分就高兴？你们班比你高的好几个。','进步了？进步到哪儿去了，自己算算还差多少。',
+  '别以为考一回好就稳了，下次照样掉下来。','我不看分数，我看你态度，你态度一直不行。',
+  '你要是有你表哥一半，我都不说你。','考好了也不能玩，玩心一上来就完了。'];
+const QT_P_WARM=['没考好就这样吧，饭得吃，觉得睡。','一次没考好不算什么，我看你比以前用心了。',
+  '分数掉了我也不骂你，你自己心里有数就行。','别跟人比，跟自己比。','哭什么，过来吃饭。','我知道你尽力了，剩下的慢慢来。'];
+const QT_T_WARM=['这次没考好，卷子拿来我看看，哪儿卡住了。','别急，一次说明不了什么。','分数先放着，把错题弄懂。',
+  '我看你这段时间挺用心的，这次是没发挥出来。','没事，下次注意。','你要是不舒服，先歇两天。'];
+const QT_P_S=['没考好就没考好，先吃饭。','钱够不够花？','别熬太晚，明天还要早起。','有事跟家里说。'];
+const QT_T_GOOD=['这回像样了啊，接着这么干。','这道题你比我讲得清楚，下节课你上来讲。',
+  '我看了你这次卷子，错的那几道都是马虎，不冤。','进步了，别急着高兴，下次还得这样。',
+  '你这几天状态对，看得出来。','行啊，这次没让我在办公室提你名字。',
+  '不懂就来问，别自己憋着瞎琢磨。','不错，我记你一笔。'];
+const QT_P_GOOD=['这次考得不错，晚上想吃啥？','你爸嘴上不说，饭桌上多夹了两筷子菜。',
+  '钱够不够？不够跟我说。','学习你自己看着办，别熬太晚就行。','我买了你爱吃的，在锅里。',
+  '考多少我都给你做饭，别绷那么紧。','行了，早点睡，明天还早起。','这回挺好，别松劲。'];
+const QT_NEUTRAL=['下节什么课？','你作业写完没，借我看看。','今天食堂有排骨，去不去。',
+  '老班刚才在后门站了半天。','你脸怎么这么红，跑上来的？','外面下雨了，你带伞没。',
+  '第三节课要换教室，别忘了。','我先去占个位。','你这支笔挺好写，哪买的。','刚打铃，快走。'];
+const QT_GOSSIP=['听说三班那俩被叫家长了。','隔壁班班主任好像要调走。','食堂换了承包人，菜变好吃了。',
+  '有人在表白墙匿名骂年级主任。','高二有个学姐拿了省一。','小道消息，下个月要考试。',
+  '听说学校要装空调了，一装装了三年。','体育老师跟英语老师结婚了，真的。','有人把手机藏在讲台后面被发现了。',
+  '厕所门又坏了，报修三次没人管。'];
+const QT_PEER_GOOD=['可以啊你，刚才那下真帅','行啊，平时没看出来','我拍下来了，回头发你',
+  '我在底下喊你名字了，你听见没','牛啊，这回服你','这波不亏，晚上请我喝奶茶'];
+const QT_PEER_SPORT_BAD=['你就这点水平啊，还报名','刚才那一下，全场都看见了','练了那么久就这？',
+  '别往心里去，他们说完就忘了','我旁边那几个笑得不行','明年别报了吧，省得丢人'];
+const QT_PEER={
+  love:['你俩是不是有点什么？说说呗','你对象今天没来接你啊？','你俩走那么近，不怕老师看见？',
+        '全班都在传你俩的事，就你还不知道','有人把你俩的事写成纸条交给班主任了','你俩那点事，早上下楼都在讲'],
+  study:['这么努力，也没见你考多好','哟，学霸来了，让让让让','她天天熬到十二点，图什么啊',
+         '考这么好，是不是又偷偷补课了','人家是学霸，我们算什么','这次第几啊？哦，第一啊'],
+  cadre:['就知道在老师面前表现','你天天打小报告，不累吗','班干部嘛，谁不会当',
+         '她记名字倒是记得清楚','有事找班干部啊，别找我'],
+  show:['你就会出风头','不就跑个步吗，至于吗','那奖含金量高吗',
+        '天天练那个，作业写完了吗','她好像很享受被看'],
+  general:['作业借我抄一下怎么了，这么小气','你这次第几啊？哦。','他挺装的，别理他',
+           '听说他跟人闹翻了','这事我可没掺和','你衣服哪儿买的？淘宝九块九吧']
+};
+
+let popTimer=null;
+function hidePop(){const p=$('#pop');if(p)p.classList.add('hide');}
+function bubbleShape(){
+  const p=$('#pop');if(!p)return;
+  const W=Math.round(p.offsetWidth),H=Math.round(p.offsetHeight);if(!W||!H)return;
+  const r=16,d=15,ty1=H-50,ty2=H-22,ap=H-36;
+  const right=p.classList.contains('sideR');
+  const path=right
+    ? `M${r},0 H${W-r} A${r},${r} 0 0 1 ${W},${r} V${ty1} L${W+d},${ap} L${W},${ty2} V${H-r} A${r},${r} 0 0 1 ${W-r},${H} H${r} A${r},${r} 0 0 1 0,${H-r} V${r} A${r},${r} 0 0 1 ${r},0 Z`
+    : `M0,${r} A${r},${r} 0 0 1 ${r},0 H${W-r} A${r},${r} 0 0 1 ${W},${r} V${H-r} A${r},${r} 0 0 1 ${W-r},${H} H${r} A${r},${r} 0 0 1 0,${H-r} V${ty2} L${-d},${ap} L0,${ty1} Z`;
+  let svg=p.querySelector('svg.pshape');
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','pshape');p.insertBefore(svg,p.firstChild);}
+  svg.setAttribute('width',W);svg.setAttribute('height',H);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<path d="${path}" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function popup(kind,who,txt,delta){
+  const p=$('#pop');if(!p)return;
+  p.className='pop '+(kind==='good'?'good':kind==='soft'?'soft':'')+' '+(Math.random()<.45?'sideR':'sideL');
+  p.querySelector('.ptag').textContent=who;
+  p.querySelector('.ptxt').textContent='“'+txt+'”';
+  const sd=p.querySelector('.psan');
+  sd.textContent=delta?(delta>0?'心态 +'+delta:'心态 '+delta):'';
+  const em=p.querySelector('.pemoji');
+  em.innerHTML='';
+  let st=p.querySelector('.pstamp');
+  if(kind==='good'){
+    if(!st){st=document.createElement('div');st.className='pstamp';p.appendChild(st);}
+    st.textContent='优';
+    st.style.display='block';
+  }else if(st){st.style.display='none';}
+  if(kind!=='good'&&kind!=='soft'){p.classList.add('shake');setTimeout(()=>p.classList.remove('shake'),560);}
+  p.classList.remove('hide');
+  bubbleShape();
+  clearTimeout(popTimer);
+  popTimer=setTimeout(hidePop,mode==='fast'?7000:10000);
+}
+function addSan(d){
+  const b=S.san;S.san=clamp(S.san+d,0,100);
+  return Math.round(S.san-b);
+}
+function ctxOf(st,label){
+  const l=(label||'')+'|'+(st&&st.name||'');
+  if(/家长会|单独留下谈话|点名表扬/.test(l))return 'meet';
+  if(/苹果|夜宵|加餐|红烧肉|汤|牛奶|零食|带吃的|削好的|留给|买了你爱吃|接你回家/.test(l)&&!/食堂/.test(l))return 'food';
+  if(/名次|第一名|决赛|跑|跳|球|运动会|接力|拔河|文艺|一等奖|二等奖|演出/.test(l))return 'sport';
+  if(/表白|情书|恋爱|暧昧|在一起|分手|对象/.test(l))return 'love';
+  return 'study';
+}
+function traitWarm(t){return /温和讲理|幽默开明|溺爱|老实本分|话少|随和|疼孩子/.test(t||'');}
+function traitStrict(t){return /望子成龙|强势控制|爱比较|暴躁易怒|爱唠叨|重男轻女|要面子/.test(t||'');}
+function parentLabel(want){
+  const cands=[];
+  if(S.father&&S.father.status!=='已故')cands.push({who:'爸爸 · '+(S.father.name||'父亲'),t:S.father.trait||''});
+  if(S.mother&&S.mother.status!=='已故')cands.push({who:'妈妈 · '+(S.mother.name||'母亲'),t:S.mother.trait||''});
+  if(!cands.length)return '家里';
+  const hit=cands.filter(c=>want==='good'?traitWarm(c.t):traitStrict(c.t));
+  const pool=hit.length?hit:cands;
+  return pool[Math.floor(Math.random()*pool.length)].who;
+}
+function mood(st,kind,label,scale,opt){
+  scale=scale||1;
+  const sens=sanSens(),hT=harshT(),hP=harshP();
+  const e=(opt&&opt[2])||{};
+  let tag=ctxOf(st,label);
+  const care=/带吃的|带了点吃的|给你带了|留了汤|留了饭|买了你爱吃|削好的|接你回家|锅里还有/.test(label||'');
+  const act=/校运会|文艺|演出|运动会|艺术节|春游|比赛/.test((st&&st.name)||'');
+  const warm=/带吃的来|给你带了|留了汤|留了饭|买了你爱吃|削好的苹果|接你回家|夸你|表扬|进步|考得不错|获奖|帮了你|替你说话|给你转/.test((label||'')+'|'+((st&&st.name)||''));
+  if(kind==='bad'&&warm)kind='good';                    // 明显是好意的事，不许弹成批评
+
+  /* —— 家长给你带东西 / 接你 / 留饭：一律高兴，不批评 —— */
+  if(care&&kind!=='peer'){
+    const d=addSan(Math.round(ri(2,4)*scale));
+    popup('good','家里',pickQ(QT_P_CARE),d);
+    if(S.san<26&&!S.depressed)pushCrisis(st);
+    return;
+  }
+  /* —— 学生活动：只出同学的话，不谈学习 —— */
+  if(act&&kind!=='peer'){
+    if(kind==='bad'||kind==='auto'&&Math.random()<.45){
+      const d=addSan(-ri(1,2));
+      popup('bad','同学',pickQ(QT_PEER_SPORT_BAD),d);
+    }else{
+      const d=addSan(ri(1,3));
+      popup('good','同学',pickQ(QT_PEER_GOOD),d);
+    }
+    if(S.san<26&&!S.depressed)pushCrisis(st);
+    return;
+  }
+  if(kind==='auto'){
+    const pos=(e.san>0)||(e.score||0)>=2||(e.rep||0)>=1;
+    const neg=(e.san<0)||(e.score||0)<=-1||(e.rep||0)<=-1;
+    if(pos&&!neg)kind='good';else if(neg&&!pos)kind='bad';else kind=Math.random()<.6?'good':'bad';
+  }
+  /* —— 场合界定：家长/老师只在考试、家长会、家里出现，平时都是同学 —— */
+  const scn=(st&&st.name)||'';
+  const isExam=/月考|期中|期末|统考|一模|二模|三模|高考/.test(scn);
+  const isFamily=tag==='family'||/到家以后|回家路上|家里/.test(scn);
+  if(kind==='bad'){
+    const harsh=harshP()>=.6||harshT()>=.6;
+    if(tag==='meet'){                       // 家长会：班主任说 + 回家路上家长说
+      const hTv=harshT(),harshT2=hTv>=.6;
+      const d=addSan(Math.round((harshT2?-ri(2,4):-ri(1,2))*(.9+hTv*.5)*sens*scale));
+      S.reb=clamp(S.reb+(harshT2?2:1),0,100);
+      popup(harshT2?'bad':'soft','家长会 · 班主任',pickQ(harshT2?QT_MEET_T:QT_MEET_S),d);
+      const hPv=harshP(),harshP2=hPv>=.6;
+      const ft0=(S.father||{}).trait,mt0=(S.mother||{}).trait;
+      const hasW=traitWarm(ft0)||traitWarm(mt0),hasS=traitStrict(ft0)||traitStrict(mt0);
+      if(hasW&&hasS){
+        const sp=parentLabel('bad'),wp=parentLabel('good');
+        setTimeout(()=>popup(harshP2?'bad':'soft',sp,pickQ(harshP2?QT_MEET_P:QT_P_S),
+          addSan(Math.round((harshP2?-ri(1,3):-ri(0,1))*(.9+hPv*.5)*sens))),1400);
+        setTimeout(()=>popup('soft',wp,pickQ(QT_P_WARM),addSan(2)),2900);
+      }else{
+        setTimeout(()=>popup(harshP2?'bad':'soft',parentLabel(harshP2?'bad':'good'),pickQ(harshP2?QT_MEET_P:QT_P_S),
+          addSan(Math.round((harshP2?-ri(1,3):-ri(0,1))*(.9+hPv*.5)*sens))),1500);
+      }
+    }else if(isExam){                       // 考试：分数 + 老师家长的性格一起决定
+      const p=perf();
+      const trT=(S.teacherTraits&&S.teacherTraits[S.teacher])||'';
+      const ptxt=(S.father&&S.father.trait||'')+'|'+(S.mother&&S.mother.trait||'');
+      const warmP=/温和讲理|幽默开明|溺爱/.test(ptxt), strictP=/望子成龙|强势控制|爱比较|暴躁易怒/.test(ptxt);
+      const warmT=/温柔耐心|幽默接地气|佛系不管|刚毕业/.test(trT), strictT=/严厉|毒舌|偏心|情绪化|唠叨/.test(trT);
+      const useTeacher=Math.random()<clamp(.5+(harshT()-harshP())*.35,.2,.8);
+      const h=useTeacher?harshT():harshP();
+      let k;                                  // good / soft / bad
+      if(p>=66) k=(strictP&&Math.random()<.6)||(strictT&&Math.random()<.4)?'bad':'good';
+      else if(p<52) k=((warmP||warmT)&&Math.random()<.62)?'soft':'bad';
+      else k=Math.random()<clamp(.2+h*.6,.2,.8)?'bad':(warmP||warmT?'soft':'good');
+      let d,n;
+      if(k==='bad'){d=addSan(Math.round((strictP?-ri(2,5):-ri(1,3))*(.8+h*.8)*sens*scale));S.reb=clamp(S.reb+2,0,100);}
+      else if(k==='soft'){d=addSan(Math.round(ri(1,3)*scale));S.reb=clamp(S.reb-1,0,100);}
+      else{d=addSan(Math.round(ri(1,4)*(1.4-.6*h)*scale));S.reb=clamp(S.reb-1,0,100);}
+      const useStrictP=strictP&&Math.random()<.65;
+      if(useTeacher){
+        const line=k==='bad'?pickQ(strictT?QT_T_EXAM:QT_T_EXAM):(k==='soft'?pickQ(QT_T_WARM):pickQ(QT_T_GOOD));
+        popup(k==='bad'?'bad':k==='soft'?'soft':'good','班主任 · '+S.teacher+'老师',line,d);
+      }else{
+        const ft=(S.father||{}).trait,mt=(S.mother||{}).trait;
+        const warmP2=traitWarm(ft)||traitWarm(mt), strictP2=traitStrict(ft)||traitStrict(mt);
+        if(warmP2&&strictP2){                 // 一个好一个坏：好的表扬，坏的挑刺
+          const wp=parentLabel('good'),sp=parentLabel('bad');
+          if(k==='bad'){
+            popup('bad',sp,pickQ(QT_P_STRICT),d);
+            setTimeout(()=>popup('soft',wp,pickQ(QT_P_WARM),addSan(2)),1500);
+          }else{
+            popup('good',wp,pickQ(QT_P_GOOD),d);
+            setTimeout(()=>popup('soft',sp,pickQ(QT_P_S),addSan(-1)),1500);
+          }
+        }else{
+          const who=parentLabel(k==='bad'?'bad':'good');
+          const line=k==='bad'?pickQ(useStrictP?QT_P_STRICT:QT_P_H):(k==='soft'?pickQ(QT_P_WARM):pickQ(QT_P_GOOD));
+          popup(k==='bad'?'bad':k==='soft'?'soft':'good',who,line,d);
+        }
+      }
+    }else if(isFamily){                     // 家里、宿舍、走读路上：家长
+      const hPv=harshP(),hr=hPv>=.6;
+      const d=addSan(Math.round((hr?-ri(2,4):-ri(0,1))*(.7+hPv*.9)*sens*scale));
+      S.reb=clamp(S.reb+(hr?2:1),0,100);
+      const ft1=(S.father||{}).trait,mt1=(S.mother||{}).trait;
+      const hasW1=traitWarm(ft1)||traitWarm(mt1),hasS1=traitStrict(ft1)||traitStrict(mt1);
+      if(hasW1&&hasS1&&Math.random()<.6){
+        const sp=parentLabel('bad'),wp=parentLabel('good');
+        popup(hr?'bad':'soft',sp,pickQ(hr?QT_P_H:QT_P_S),d);
+        setTimeout(()=>popup('soft',wp,pickQ(QT_P_WARM),addSan(2)),1500);
+      }else{
+        popup(hr?'bad':'soft',parentLabel(hr?'bad':'good'),pickQ(hr?QT_P_H:QT_P_S),d);
+      }
+    }else{                                  // 平时课堂、课间、突发事件：同学
+      if(Math.random()<.24){
+        popup('soft','同学',pickQ(QT_GOSSIP),addSan(1));
+        return;
+      }
+      const pk=peerSay();
+      const line2=pickQ(QT_PEER[pk]||QT_PEER.general);
+      const k2=peerKind(line2);
+      const d2=k2==='bad'?addSan(Math.round(-ri(1,2)*sens*scale)):addSan(k2==='good'?ri(1,2):0);
+      if(k2==='bad')S.reb=clamp(S.reb+1,0,100);
+      popup(k2,Math.random()<.5?'同学 · 当面':'同学 · 背后议论',line2,d2);
+    }
+  }else if(kind==='peer'){
+    const d=addSan(Math.round(-ri(1,2)*sens*scale));
+    popup('bad','同学 · 背后议论',pickQ(QT_PEER[peerSay()]||QT_PEER.general),d);
+    S.reb=clamp(S.reb+1,0,100);
+  }else{                                    // 好事
+    const h=harshAll();
+    const d=addSan(Math.round(ri(1,3)*(1.4-.6*h)*scale));
+    S.reb=clamp(S.reb-1,0,100);
+    if(tag==='food'){popup('soft',parentLabel('good'),pickQ(QT_P_CARE),d);return;}
+    if(tag==='meet'){popup('good',parentLabel('good'),pickQ(QT_MEET_GOOD),d);return;}
+    if(!(isExam||isFamily||tag==='meet')&&Math.random()<.3){popup('soft','同学',pickQ(QT_NEUTRAL),d);return;}
+    if(Math.random()<0.42)return;           // 表扬少一点
+    if(isExam){
+      const tp=harshT()>=.66,pp=harshP()>=.66;
+      if(tp&&Math.random()<.55)popup('bad','班主任 · '+S.teacher+'老师',pickQ(QT_T_PICKY),Math.round(d*.4));
+      else if(pp&&Math.random()<.5)popup('bad','家里',pickQ(QT_P_PICKY),Math.round(d*.4));
+      else popup('good','班主任 · '+S.teacher+'老师',pickQ(QT_T_GOOD),d);
+    }
+    else if(isFamily)popup('good',parentLabel('good'),pickQ(QT_P_GOOD),d);
+    else popup('good','同学',pickQ(QT_PEER_GOOD),d);
+  }
+  if(S.san<26&&!S.depressed)pushCrisis(st);
+  if(S.san<=10&&!S.crisis&&!S.crisisMark){S.crisisMark=1;S.crisis=1;
+    popup('good','班主任 · '+S.teacher+'老师','我在楼下，你先下来，别站那儿。',6);
+    addSan(8);
+    S.queue.splice(S.qi+1,0,{key:'cr'+S.qi,name:'那天晚上',kicker:'心里的事',field:'depress',opts:[
+      ['休学一年回家',40,{san:22}],['看医生，边治边读',32,{san:14}],
+      ['瞒着所有人硬撑',18,{san:-10}],['和爸妈吵完摔门',10,{san:-6}]]});}
+}
+function pickQ(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function peerKind(txt){
+  const t=txt||'';
+  if(/听说|据说|知道吗|你猜|传出来|隔壁班|看见|偷偷|据说/.test(t))return 'soft';
+  if(/滚|蠢|傻|丑|穷|恶心|孤立|退学|烦人|烂|土|胖|没人|别来|笑死/.test(t))return 'bad';
+  if(/厉害|真行|不错|佩服|羡慕|好看|牛|稳|可以啊|没想到/.test(t))return 'good';
+  return 'soft';
+}
+/* 同学闲话：关系差、恋爱纠纷，分当面/背后 */
+function peerSay(st){
+  const h=(S.habit||[]).join('|')+(S.temper||[]).join('|');
+  const love=(S.ship&&S.ship!=='没在一起')||/早恋|恋爱|暗恋/.test(h);
+  if(love)return 'love';
+  if((S.score||0)>=72)return 'study';
+  if(S.cadre==='是'||S.repRole==='是'||S.reCadre==='是')return 'cadre';
+  if(S.sportJoin==='是'||S.artJoin==='是')return 'show';
+  return 'general';
+}
+function peerMood(st,label,p){
+  const bad=['渐渐疏远','狠心决裂','连联系方式都没留','边缘人'];
+  let q=p||0;
+  if(bad.indexOf(label)>=0)q=Math.max(q,.55);
+  else if((S.social||50)<35)q=Math.max(q,.3);
+  if(Math.random()>=q)return;
+  const key=peerSay();
+  const arr=QT_PEER[key]||QT_PEER.general;
+  const line=arr[Math.floor(Math.random()*arr.length)];
+  const k=peerKind(line);
+  const back=Math.random()<.55;
+  const who=back?'同学 · 背后议论':'同学 · 当面';
+  const d=k==='bad'?(back?-ri(1,3):-ri(1,2)):k==='good'?ri(1,2):0;
+  popup(k,who,line,d,'peer');
+}
+function pushCrisis(st,force){
+  S.depressed=true;
+  const i=Math.min(S.qi+1,S.queue.length);
+  if(force){
+    const nx=S.queue[i];
+    if(nx&&nx.field==='depress')return;   // 已经排上了就不重复插
+  }
+  S.queue.splice(i,0,{key:'dep'+S.qi+'_'+Math.floor(Math.random()*1e6),name:'最近的状态',kicker:'心里的事',field:'depress',opts:[
+    ['休学一年回家',34,{san:22}],['看医生，边治边读',30,{san:14}],
+    ['瞒着所有人硬撑',26,{san:-10}],['和爸妈吵完摔门',10,{san:-6}]]});
+}
+function finishGridSan(st){
+  if(st.batch==='nine'){
+    const t=S.teacher||'数学';
+    const mid=BAND_MID[S.scores[t]]||60;
+    const full=['数学','语文','英语'].includes(t)?150:100;
+    const r=mid/full;
+    if(r<.52&&Math.random()<.75){
+      S.tchAnger=1;
+      const d=addSan(-ri(2,4));
+      popup('bad','班主任 · '+t+'老师',
+        pickQ(['你'+t+'这分数，都没有我的鞋码大。',
+               '这题我讲这么多遍，教室的老苍蝇都能趴到正确答案上去了。',
+               '你的书是做过医美吗，白成这个样子。',
+               '别的科我不管，'+t+'你考成这样，我这张脸往哪搁。']),d);
+    }else S.tchAnger=0;
+  }
+}
+
+/* ================= 档案渲染 ================= */
+function selText(){
+  const d=S.direction||'', sec=(S.second||[]);
+  const t=S.track||'';
+  if(t.indexOf('固定')>=0) return (S.combo||'')?S.combo+'（学校给定）':'';
+  if(t.indexOf('3+3')>=0) return (sec.length?sec.join('+')+'（六选三）':'');
+  if(t.indexOf('3+1+2')>=0) return (d?((d.replace('方向','')+'/'+sec.join('/'))):'');
+  if(t.indexOf('传统')>=0) return (d?d+(sec.length?('（'+sec.join('')+'）'):''):'');
+  if(d) return d;
+  return sec.join('+');
+}
+
+function renderProfile(){
+  if(!S)return;
+  $('#pName').textContent=S.name||'未命名';
+  const _ph=document.getElementById('phName');if(_ph)_ph.textContent=S.name||'—';
+  if(!S.no){
+    let n0='';for(let i=0;i<10;i++)n0+=String(Math.floor(Math.random()*10));S.no=n0;
+  }
+  const pno=document.getElementById('pNo');if(pno)pno.textContent='No. '+S.no;
+  const dots=document.getElementById('phDots');
+  if(dots&&dots.dataset.n!==S.no){
+    dots.dataset.n=S.no;
+    dots.innerHTML=String(S.no).split('').map(d=>'<i>'+d+'</i>').join('');
+  }
+  const bc=document.getElementById('barcode');
+  if(bc){
+    const seed=S.no||'2026123456';
+    let html='';
+    for(let i=0;i<70;i++){
+      const c=seed.charCodeAt(i%seed.length);
+      const w=((c*7+i*13)%3===0)?3:(((c+i)%2)?1:2);
+      const dark=((c+i*3)%4)!==0;
+      html+='<i style="width:'+w+'px;background:'+(dark?'#111':'#fff')+'"></i>';
+    }
+    bc.innerHTML=html;
+  }
+
+  const meta=[];
+  if(S.sex)meta.push(S.sex);
+  if(S.height)meta.push(S.height+'cm');
+  if(S.weight)meta.push(S.weight+'kg');
+  if(S.school)meta.push(S.school);
+  if(S.dorm===true)meta.push('住校');
+  if(S.dorm===false)meta.push('走读');
+  $('#pMeta').textContent=meta.join(' · ');
+
+  const stats=[['成绩',(pct9()!==null&&(Object.keys(S.scores).length>=9||(S.six&&Object.keys(S.six).length>=6)))?Math.round(pct9()*100):S.score],['心态',S.san],['人缘',S.social],['风评',S.repS],['体质',S.fit],['颜值',S.lookS]];
+  $('#statGrid').innerHTML=stats.map(([n,v])=>
+    '<div class="st"><div class="l"><span>'+n+'</span><b>'+Math.round(v)+'</b></div><div class="bar"><i style="width:'+clamp(v,0,100)+'%"></i></div></div>'
+  ).join('');
+
+  const kv=[],add=(k,v)=>{if(v&&!(Array.isArray(v)&&!v.length))kv.push([k,Array.isArray(v)?v.join(' / '):v])};
+  const pn=p=>p&&p.name?(p.name+(p.status&&p.status!=='健在'?'（'+p.status+'）':'')+(p.job?' · '+p.job:'')+(p.trait?' · '+p.trait:'')):'';
+  add('所在地',S.place);add('家庭',S.family);add('经济',S.moneyLv);add('关系',S.relation);
+  add('父亲',pn(S.father));add('母亲',pn(S.mother));
+  add('情绪',S.temper);add('习惯',S.habit);add('社交',S.socialType);
+  add('学校',S.school);add('管理',S.manage);add('重点班',S.keyclass);add('班主任',S.teacher?S.teacher+'老师 · '+(S.teacherTraits[S.teacher]||''):'');
+  add('特长',S.talent==='是'?(S.talentType||'是'):'');add('班干部',S.cadre==='是'?S.cadreWhat:'');
+  add('课代表',S.repRole==='是'?S.repWhat:'');
+  add('选科',selText());
+  add('作息',S.offTime?('放学 '+S.offTime+' · 睡 '+S.sleepTime):'');
+  add('零花钱',S.money?('¥'+Math.round(S.money)):'');
+  $('#kvGrid').innerHTML=kv.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+}
+
+function renderLogs(){
+  const box=$('#logs');
+  if(!S.log.length){box.innerHTML='';return;}
+  box.innerHTML=S.log.slice(-70).reverse().map(l=>
+    '<div class="li"><em>'+l.t+'</em><span>'+l.K+' · <b style="font-weight:500">'+l.v+'</b></span></div>'
+  ).join('');
+}
+
+/* ================= 姓名 ================= */
+const SUR='王李张刘陈杨赵黄周吴徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈'.split('');
+const M_NAME=['子豪','浩然','宇轩','嘉诚','一鸣','思远','昊天','俊杰','梓铭','博文','明轩','天佑','子涵','睿哲','承宇','锦程','嘉树','奕辰','景行','予安','牧之','亦舟'];
+const F_NAME=['欣怡','子涵','雨桐','思琪','语嫣','若曦','佳怡','诗涵','一诺','梦瑶','雅静','婉宁','心怡','可欣','嘉宁','清越','知夏','锦书','亦柔','念安','予棠'];
+function randomName(sex){
+  const arr=sex==='女'?F_NAME:M_NAME;
+  return SUR[ri(0,SUR.length-1)]+arr[ri(0,arr.length-1)];
+}
+
+/* ================= 结局 ================= */
+function pickR(a){return a[Math.floor(Math.random()*a.length)];}
+const GK_NOTE={
+  '崩了':['考前一周发烧，理综考场上手抖','数学大题卡住，后面全乱了','答题卡涂错行，理综白丢三十分',
+         '前一晚失眠，语文作文写跑题','考前和家里大吵一架，英语听力全程走神'],
+  '略低于平时':['理综时间没分好，最后两题空着','作文立意偏了，语文被压分','模考太顺，高考反而手紧'],
+  '正常发挥':['发挥和平时差不多','有几道题没把握，整体还行','状态一般，分数中规中矩'],
+  '超常发挥':['考前押中两道大题','考场状态特别好，越做越顺','选填题蒙对了好几道'],
+  '奇迹':['那年卷子正好全是自己熟的题型','背的英语范文一字不差用上了','最后一门超水平，把前面的坑填平了']
+};
+const GK_DISASTER=['睡过头，英语缺考','忘带准考证，数学没能进场','答题卡大面积漏涂',
+  '考场上晕倒，理综只写了一半','家里出事，第二天两科弃考'];
+function gkScore(){
+  const mid={'0–30':15,'30–45':38,'45–60':52,'60–75':68,'75–90':82,'90–105':98,'105–120':112,'120–135':128,'135–150':143,
+    '0–20':10,'20–35':28,'35–50':42,'50–62':56,'62–75':68,'75–85':80,'85–92':88,'92–97':95,'97–100':99};
+  const src=scoreSrc();
+  const keys=Object.keys(src);
+  const main=['数学','语文','英语'];
+  let sum=0;keys.forEach(k=>sum+=(mid[src[k]]||60)/(main.includes(k)?150:100));
+  const pct=keys.length?sum/keys.length:.45;
+  const base=750*pct+(S.score-60)*1.2+(S.repS-50)*0.18+clamp((S.san-62)*0.35,-22,22)+S.gkBonus;
+
+  // 当年卷面难度：影响所有人
+  const y=Math.random();let yf=1,yNote='';
+  if(y<0.16){yf=0.93;yNote='今年卷子偏难';}
+  else if(y>0.84){yf=1.07;yNote='今年题目偏简单';}
+
+  const label=S.gkLabel||'正常发挥';
+  let f=1;
+  if(label==='崩了'){
+    const r=Math.random();
+    if(r<0.02){                                // 极低概率：缺考级事故
+      const v=clamp(Math.round(base*yf*0.09+rnd(-25,25)),0,150);
+      S.gkNote='重大事故：'+pickR(GK_DISASTER)+(yNote?'（'+yNote+'）':'');
+      return v;
+    }
+    if(r<0.10)f=0.45+rnd(0,17)/100;            // 罕见的大崩盘，学霸也可能掉到专科
+    else f=0.72+rnd(0,18)/100;
+  }
+  else if(label==='略低于平时')f=0.93+rnd(0,6)/100;
+  else if(label==='正常发挥')f=0.99+rnd(0,4)/100;
+  else if(label==='超常发挥')f=1.03+rnd(0,9)/100;
+  else if(label==='奇迹')f=1.12+rnd(0,19)/100;  // 最高约 +31%
+
+  let raw=base*yf*f+rnd(-8,8);
+  if(raw>650)raw=650+(raw-650)*0.5;          // 高分端压缩：700+ 极难
+  if(raw>700)raw=700+(raw-700)*0.4;
+  const gk=clamp(Math.round(raw),0,750);
+  const LOW=['三年基础没打牢，大题几乎全空','平时作业多是抄的，考场上不会做',
+    '英语单词量差太多，阅读基本靠蒙','理综公式没记住，能写的都写了'];
+  const r=(gk<380&&(label==='正常发挥'||label==='略低于平时'))?pickR(LOW):pickR(GK_NOTE[label]||['发挥正常']);
+  S.gkNote=[yNote,r].filter(Boolean).join(' · ');
+  return gk;
+}
+function gradeOf(gk){
+  if(gk>=690)return['省排名前列 · 顶尖 985','全省前列'];
+  if(gk>=650)return['985','985'];
+  if(gk>=605)return['211','211'];
+  if(gk>=552)return['一本','一本'];
+  if(gk>=488)return['二本','二本'];
+  if(gk>=425)return['民办本科 / 压线本科','本科线边缘'];
+  if(gk>=335)return[pickR(['专科','专科（民办）']),'专科'];
+  return[pickR(['落榜 / 复读','落榜 · 去职校学技术','落榜 · 先打工一年']),'没过本科线'];
+}
+function talentPath(gk){                 // 低分上名校的唯一现实通道：单招 / 艺考
+  const type=S.talentType;
+  if(!['体育','舞蹈','美术','音乐'].includes(type)||gk>=605)return '';
+  let p=type==='体育'?0.06:0.045;
+  if((S.sportRanks||[]).includes('第一名')||(S.artPrizes||[]).includes('一等奖'))p=0.13;
+  if(Math.random()>=p)return '';
+  const sport=type==='体育';
+  const note=sport?'省运会名次 + 单招专业分靠前，走了体育单招':'艺考专业分省内靠前，文化课要求低';
+  if(gk<425)return(sport?'985（体育单招）':'211（艺术类）')+'|'+note;
+  return(sport?'211（体育单招）':'一本（艺术类）')+'|'+note;
+}
+function rebOf(){
+  let r=S.reb||0;
+  ['杠精','记仇','爱顶嘴','爱抄作业','沉迷手机','爱装病请假'].forEach(x=>{if((S.habit||[]).indexOf(x)>=0)r+=9;});
+  if(S.san<30)r+=10;
+  if(S.relation==='争吵不断')r+=6;
+  if(harshP()>.75)r+=8;
+  if(S.repS<35)r+=10;
+  if((S.temper||[]).indexOf('一点就炸')>=0)r+=6;
+  return clamp(r,0,100);
+}
+function finish(){
+  let gk=gkScore();
+  if(S.gkTotal)gk=clamp(S.gkTotal,0,750);
+  else if(S.gkScore){const mm=String(S.gkScore).match(/(\d+)[–-](\d+)/);if(mm)gk=Math.round((+mm[1]+ +mm[2])/2);}
+  if(S.repeat==='复读一年，再拼一次')gk=Math.min(750,gk+ri(35,75));
+  else if(S.repeat==='复读两年，非走不可')gk=Math.min(750,gk+ri(55,105));
+  if(S.afterLeave==='转去职校学门技术'&&gk<400)gk=Math.min(750,gk+ri(10,30));
+  S.gk=gk;S.done=true;
+  let [grade,note]=gradeOf(gk);
+  if(S.afterGk==='申请出国读本科'){grade='出国读本科';note='分数照样查了，志愿一个没填。暑假在跑材料，秋天去了另一个国家。';}
+  else if(S.afterGk==='回家接家里的生意'){grade='回家接生意';note='分数够不够已经不重要了。毕业那年你进了自家公司，从最底下的岗位开始。';}
+  const tp=talentPath(gk);
+  if(tp){const [g,n]=tp.split('|');grade=g;S.gkNote=n;}
+  const reb=rebOf();
+  if(/中专|技校/.test(S.school||'')){
+    grade=S.zhiGk||'中职毕业';
+    note='三年中职读完。'+(S.zhiGk==='直接就业，学了门手艺'?'学的是手上的活，毕业就进了厂里的车间。':'后来还是去考了一次，走的是另一条道。');
+    S.gkNote=note;
+  }
+
+  /* —— 现实向分支：心态、叛逆、学历三者共同决定命运 —— */
+  if(S.crisis){
+    grade='休学 · 在家治疗';
+    note='那天晚上，班主任和几个同学在天台上把你劝了下来。第二天办了休学，家里带你去看了医生。高考的事先放下，把人养好最要紧。';
+    S.gkNote=note;
+    $('#finHotline').textContent='如果你也撑不住，可以打 12356（全国心理援助热线），或者告诉身边任何一个大人。';
+    $('#finHotline').classList.remove('hide');
+  }else if(S.leave==='休学一年'){
+    const al=S.afterLeave||'';
+    if(/回学校/.test(al)){grade='休学一年 · 回学校';note='休了一年，第二年回到教室，比同届晚了一年。课本还是那些，人换了一批。';}
+    else if(/打工/.test(al)){grade='休学一年 · 打工';note='休学之后进了厂，两班倒。后来没再回去念书。';}
+    else if(/职校/.test(al)){grade='休学 · 之后去了职校';note='转到职校学了一门技术，日子比原来松快些。';}
+    else{grade='休学 · 在家';note='那一年几乎没怎么出门，窗帘白天也拉着。';}
+    S.gkNote=note;
+  }else if(reb>78&&gk<430){
+    const r=Math.random();
+    if(r<.42){grade='进厂';note='高中毕业就进了电子厂，两班倒，一个月四千多，宿舍八个人。';}
+    else if(r<.72){grade='跟人混社会';note='没再念书，跟着社会上的人跑，家里管不住，也没人再管。';}
+    else {grade='进了少管所 / 判了缓刑';note='和人在校外打了一架，对方进了医院，家里赔了钱，最后判了缓刑。';}
+    S.gkNote=note;
+  }else if(gk<335&&((S.econ||5)<=3)&&Math.random()<.45){
+    grade='打工 / 进厂';
+    note='分数没过线，家里也拿不出复读的钱，收拾行李去了南方。';
+    S.gkNote=note;
+  }else if(S.san<32&&gk>=425){
+    note='人是撑到高考的，但高中三年一直不太开心，考完先去医院看了看。';
+    S.gkNote=note;
+  }
+
+  /* —— 结局标签：跟平时水平比 —— */
+  const base=pct9();
+  let tag='结局 · 平稳收场';
+  if(S.crisis)tag='结局 · 那天被劝下来了';
+  else if(S.leave==='休学一年')tag='结局 · 换条路走';
+  else if(grade.indexOf('进厂')>=0||grade.indexOf('混社会')>=0||grade.indexOf('少管所')>=0||grade.indexOf('打工')>=0)tag='结局 · 提前离场';
+  else if(base!==null){
+    const gap=(gk/750-base)*100;
+    if(gap>=13)tag='结局 · 逆袭';
+    else if(gap>=7)tag='结局 · 超常发挥';
+    else if(gap<=-16)tag='结局 · 崩盘';
+    else if(gap<=-8)tag='结局 · 考砸了';
+    else tag='结局 · 平稳收场';
+  }
+  const ft=$('#finTag');if(ft)ft.textContent=tag;
+  if(S.marry||S.kid||S.preg){
+    const bits=[];
+    if(S.marry)bits.push(S.marry);
+    if(S.preg&&/有了/.test(S.preg))bits.push(S.preg);
+    if(S.kid)bits.push('孩子：'+S.kid);
+    if(bits.length)S.gkNote=((S.gkNote||'')+'　后来：'+bits.join('，')+'。');
+  }
+  S.gkGrade=grade;
+  $('#finGk').innerHTML=gk+'<i>/750</i>';
+  $('#finGrade').textContent=grade;
+  const fn=$('#finNote');if(fn)fn.textContent=S.gkNote||'';
+  $('#finKv').innerHTML=[
+    ['姓名',S.name],['学校',S.school||'—'],['班级',S.keyclass==='是'?'重点班':'普通班'],
+    ['班主任',S.teacher?S.teacher+'老师 · '+(S.teacherTraits[S.teacher]||''):'—'],
+    ['父亲',S.father.name?S.father.name+(S.father.trait?' · '+S.father.trait:''):'—'],
+    ['母亲',S.mother.name?S.mother.name+(S.mother.trait?' · '+S.mother.trait:''):'—'],
+    ['选科',selText()||'—'],['心态',S.san+' / 100'],
+    ['三好学生',S.meritN+' 次'],['零花钱余额','¥'+Math.round(S.money)]
+  ].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  try{
+    const k='gk_endings_v1';const a=JSON.parse(localStorage.getItem(k)||'[]');
+    const add=t=>{if(t&&a.indexOf(t)<0)a.push(t);};
+    add(grade);
+    if(tag&&tag.indexOf('结局 · ')===0)add(tag.slice(5));
+    localStorage.setItem(k,JSON.stringify(a));
+  }catch(e){}
+  setScreen('over');
+  autoSave();
+  window.scrollTo({top:0});
+}
+
+/* ================= 存档 ================= */
+const LS_SLOTS='gk_wheel_slots_v7',LS_AUTO='gk_wheel_auto_v7';
+function autoSave(){try{localStorage.setItem(LS_AUTO,JSON.stringify({ts:Date.now(),S}));}catch(e){}}
+function loadAuto(){try{const d=JSON.parse(localStorage.getItem(LS_AUTO)||'null');if(d&&d.S&&d.S.v===7)return d;}catch(e){}return null;}
+function slots(){try{return JSON.parse(localStorage.getItem(LS_SLOTS)||'[]');}catch(e){return [];}}
+function saveSlot(i){
+  const arr=slots();
+  arr[i]={ts:Date.now(),name:S.name,step:S.qi,total:S.queue.length,phase:S.phase,S};
+  try{localStorage.setItem(LS_SLOTS,JSON.stringify(arr));}catch(e){}
+  openSheet(slotsHTML());
+}
+function slotLine(s,i,mode){
+  if(!s)return '<div class="slot"><div class="i"><b>空存档 '+(i+1)+'</b></div>'+
+    (mode==='save'?'<button onclick="doSave('+i+')">存这</button>':'')+'</div>';
+  return '<div class="slot"><div class="i"><b>'+s.name+' · '+(s.phase||'创建人生')+'</b>'+
+    '<small>'+new Date(s.ts).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small></div>'+
+    (mode==='save'?'<button onclick="doSave('+i+')">覆盖</button>':'<button onclick="doLoad('+i+')">读取</button><button class="del" onclick="delSlot('+i+')">删</button>')+'</div>';
+}
+function slotsHTML(){
+  const arr=slots();
+  let h='<h3>存档</h3>';
+  for(let i=0;i<SLOT_N;i++)h+=slotLine(arr[i],i,'load');
+  h+='<button class="close" onclick="closeSheet()">关闭</button>';
+  return h;
+}
+const SLOT_N=10;
+function slotsSaveHTML(){
+  const arr=slots();
+  let h='<h3>存档</h3>';
+  for(let i=0;i<SLOT_N;i++)h+=slotLine(arr[i],i,'save');
+  h+='<button class="close" onclick="closeSheet()">取消</button>';
+  return h;
+}
+window.doSave=i=>{if(S&&!S.done)saveSlot(i);};
+window.delSlot=i=>{const a=slots();a[i]=null;try{localStorage.setItem(LS_SLOTS,JSON.stringify(a));}catch(e){}openSheet(slotsHTML());};
+window.doLoad=i=>{const s=slots()[i];if(!s)return;S=s.S;closeSheet();restore();};
+
+function restore(){
+  if(S.done){setScreen('over');return;}
+  setScreen('game');
+  setPlayMode(S.mode||playMode);
+  wheel.angle=INIT();
+  const nx=S.queue[S.qi];
+  if(nx&&(nx.plain||/高一|高二|高三/.test(nx.kicker||'')))S.phase=nx.kicker;
+  renderStepInfo();drawCurrent(0);renderProfile();renderLogs();
+  $('#resBox').innerHTML='';
+}
+
+/* ================= 界面 ================= */
+let mode='normal';
+let playMode='wheel';
+function setPlayMode(m){
+  playMode=m;
+  if(S)S.mode=m;
+  $('#modeWheel').classList.toggle('on',m==='wheel');
+  $('#modeChoice').classList.toggle('on',m==='choice');
+  document.body.classList.toggle('choice',m==='choice');
+  const g=$('#gameHub');if(g)g.style.display=m==='choice'?'none':'';
+  if(m==='wheel'){const cv=$('#gameCanvas');if(cv)cv.classList.remove('hide');}
+  const bn=$('#brandName');if(bn)bn.textContent=m==='choice'?'高中大选择':'高中生大转盘';
+  if(S&&!S.done&&$('#game')&&!$('#game').classList.contains('hide')){renderStepInfo();drawCurrent(wheel.angle);}
+}
+$('#modeWheel').onclick=()=>setPlayMode('wheel');
+$('#modeChoice').onclick=()=>setPlayMode('choice');
+function setScreen(id){
+  ['home','game','over'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));
+  const ph=document.querySelector('.paperhead');if(ph)ph.style.display=(id==='home')?'none':'';
+  $('#progWrap').classList.add('hide');
+  $('#btnSave').classList.toggle('hide',id!=='game');
+}
+function openSheet(html){$('#sheet').innerHTML=html;$('#mask').classList.remove('hide');document.body.style.overflow='hidden';}
+function closeSheet(){$('#mask').classList.add('hide');document.body.style.overflow='';}
+
+function drawHome(){
+  if(!document.getElementById('homeCanvas'))return;
+  const opts=[['出身',24,{}],['天赋',22,{}],['九科',18,{}],['选科',12,{}],['日常',16,{}],['高考',8,{}]];
+  drawWheel($('#homeCanvas'),opts,-Math.PI/2+0.35);
+}
+
+function startNew(){
+  const ni=document.getElementById('nameInput');
+  const want=ni?ni.value.trim():'';
+  S=newState();
+  S.sex='';
+  S.name='';
+  if(want){S.name=want;S.nameAuto=false;}
+  S.queue=plan();
+  S.mode=playMode;S.qi=0;S.phase='创建人生';wheel.angle=INIT();takeSnap();
+  if(S.name){makeParents();}
+  setScreen('game');
+  renderStepInfo();drawCurrent(wheel.angle);renderProfile();renderLogs();
+  $('#resBox').innerHTML='';
+  autoSave();
+  window.scrollTo({top:0});
+  $('#progLeft').textContent='创建人生';
+}
+
+function editName(){
+  const el=$('#pName');if(!el||el.dataset.edit)return;
+  const cur=(S&&S.name)||'';
+  el.dataset.edit='1';
+  el.innerHTML='<input class="nameEdit" maxlength="8" value="'+cur.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">';
+  const inp=el.querySelector('input');
+  setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}inp.dataset.ready='1';},40);
+  inp.onblur=()=>{if(inp.dataset.ready!=='1')return;
+    const v=inp.value.trim();if(v&&S){S.name=v;S.nameAuto=false;autoSave();}delete el.dataset.edit;renderProfile();};
+  inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};
+}
+$('#pName').onclick=editName;
+const _hh=$('#homeHub');if(_hh)_hh.onclick=startNew;
+$('#btnNew').onclick=startNew;
+$('#btnAgain').onclick=startNew;
+$('#btnHome').onclick=()=>{setScreen('home');drawHome();};
+const ENDINGS=['省排名前列 · 顶尖 985','985','211','一本','二本','民办本科 / 压线本科','专科','专科（民办）',
+  '落榜 / 复读','落榜 · 去职校学技术','落榜 · 先打工一年','休学一年 · 回学校','休学一年 · 打工','休学 · 之后去了职校','休学 · 在家',
+  '休学 · 在家治疗','进厂','打工 / 进厂','跟人混社会','进了少管所 / 判了缓刑','单招进了大专','职教高考上了本科','直接就业，学了门手艺',
+  '平稳收场','超常发挥','逆袭','考砸了','崩盘','提前离场','那天被劝下来了','换条路走'];
+$('#btnEndings').onclick=()=>{
+  let got=[];try{got=JSON.parse(localStorage.getItem('gk_endings_v1')||'[]');}catch(e){}
+  const h='<h3>结局表</h3><div class="ends">'+ENDINGS.map(e=>
+    '<div class="'+(got.indexOf(e)>=0?'on':'')+'">'+(got.indexOf(e)>=0?'★ '+e:'？？？')+'</div>').join('')+
+    '</div><div class="endcnt">已解锁 '+ENDINGS.filter(e=>got.indexOf(e)>=0).length+' / '+ENDINGS.length+'</div>'+
+    '<button class="close" onclick="closeSheet()">关闭</button>';
+  openSheet(h);
+};
+$('#gameHub').onclick=startSpin;
+$('#btnSlots').onclick=()=>openSheet(slotsHTML());
+$('#btnSlots2').onclick=()=>openSheet(slotsHTML());
+$('#btnSave').onclick=()=>openSheet(slotsSaveHTML());
+$('#mask').onclick=e=>{if(e.target.id==='mask')closeSheet();};
+$('#btnSpeed').onclick=()=>{
+  mode=mode==='normal'?'fast':'normal';
+  $('#btnSpeed').textContent='速度 · '+(mode==='normal'?'正常':'快');
+  $('#btnSpeed').classList.toggle('on',mode==='fast');
+};
+$('#btnContinue').onclick=()=>{
+  const d=loadAuto();
+  if(!d){openSheet('<h3>没有进度</h3><button class="close" onclick="closeSheet()">好</button>');return;}
+  S=d.S;restore();
+};
+window.addEventListener('resize',()=>{
+  if(!$('#home').classList.contains('hide'))drawHome();
+  if(!$('#game').classList.contains('hide'))drawCurrent(wheel.angle);
+  if(!$('#over').classList.contains('hide')){}
+});
+
+/* 启动 */
+drawHome();
+(function(){
+  const d=loadAuto();
+  if(d&&d.S&&!d.S.done&&d.S.queue&&d.S.queue.length){
+    $('#btnContinue').textContent='继续 · '+(d.S.name||'无名');
+  }
+})();
+window.G={get S(){return S},startNew,advance,startSpin,finish,gkScore,plan,resolve};
+</script>
+</body>
+</html>
