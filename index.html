@@ -138,7 +138,7 @@ body{font-size:14px}
 .logs{padding:6px 14px 12px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .logs .li{display:flex;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px dotted rgba(231,223,204,.85)}
 .logs .li:last-child{border-bottom:none}
-.logs .li em{font-style:normal;color:var(--ink3);font-size:10.5px;flex:none;width:54px;padding-top:1px}
+.logs .li em{font-style:normal;color:var(--ink3);font-size:10.5px;flex:none;width:78px;padding-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logs .empty{font-size:12px;color:var(--ink3);padding:10px 0}
 #nameStep{padding:18px 16px 22px;border:1.5px solid #111;margin-top:16px;background:#fff}
 .nsHint{font-size:13px;color:#6a6a66;letter-spacing:.04em;line-height:1.6}
@@ -164,12 +164,15 @@ body{font-size:14px}
 .bcell .mbtn:active{background:#111;color:#fff}
 .bcell.done .mbtn{opacity:.25;pointer-events:none}
 .bgrid{position:relative;left:auto;top:auto;bottom:auto;display:grid;gap:10px 8px;place-content:center;padding:8px 2px 6px}
+.shempty{padding:26px 10px;text-align:center;font-size:13px;color:#8a8378;letter-spacing:.04em}
 .wheelbox.gridmode{aspect-ratio:auto;max-width:540px;padding-bottom:0}
 .gridmode .bspin{position:static;transform:none;display:block;margin:14px auto 4px;padding:11px 46px}
-.gnav{display:flex;gap:10px;justify-content:center;align-items:center;margin:20px auto 6px;max-width:440px}
-.gnav .bspin{position:static;transform:none;flex:1;max-width:190px;height:44px;margin:0;padding:0 18px}
-.gnav .prevspin{flex:1;max-width:190px;height:44px;padding:0;border:1.5px solid #111;border-radius:0;box-sizing:border-box;
+.gnav{display:flex;gap:8px;align-items:center;margin:20px 0 2px}
+.gnav .bspin{position:static;transform:none;flex:1;max-width:none;height:44px;margin:0;padding:0;
+  display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:.18em}
+.gnav .prevspin{flex:1;max-width:none;height:44px;padding:0;border:none;border-radius:0;box-sizing:border-box;
   background:#fff;color:#111;font:700 14px/1 "Noto Serif SC",serif;letter-spacing:.14em;cursor:pointer}
+.gnav #bRnd{flex:0 0 auto;max-width:none;height:38px;padding:0 10px;border:none;border-radius:0;background:#fff;color:#8a8378;font:500 13px/1 "Noto Sans SC",sans-serif;letter-spacing:.04em;cursor:pointer}
 .gnav .prevspin:active{background:#eee}
 .wheelbox.compact{aspect-ratio:auto;min-height:0;padding:0;display:none}
 .bgrid.g9{grid-template-columns:repeat(2,1fr);gap:12px 10px}
@@ -461,6 +464,15 @@ body::before{display:none}
 .sheetblk{margin-bottom:16px}
 .sheetblk:last-child{margin-bottom:0}
 .shtitle{font:700 13px/1.4 "Noto Sans SC",sans-serif;letter-spacing:.12em;color:#111;border-bottom:1px solid #111;padding-bottom:6px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .bubrow{border:none;background:#f5f0e4;padding:6px 9px 6px 7px;gap:6px}
+.chips .bubrow.on{background:#111;border-color:#111}
+.chips .bubrow.on .bt{color:#fff}
+.chips .bn{width:auto;flex:0 0 auto;color:#8a8378;font-size:11px}
+.chips .bubrow.on .bn{color:#e8c9a0}
+.chips .bub{width:15px;height:10px;flex:0 0 15px;border-width:1.2px}
+.chips .bubrow.on .bub{border-color:#fff}
+.chips .bt{font-size:13px;letter-spacing:0}
 .shtitle b{color:#b03a2e}
 .bubrow{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px dotted #ded8c8;cursor:pointer}
 .bubrow:last-child{border-bottom:none}
@@ -654,7 +666,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const T={};
 T.sex={name:'性别',kicker:'故事的开始',field:'sex',opts:[['男',50,{}],['女',50,{}]]};
 T.place={name:'成长所在地',kicker:'你从哪里来',field:'place',opts:[
-  ['省会城市',26,{},{}],['地级市',26,{},{}],['县城',24,{},{}],['乡镇',14,{},{}],['农村',10,{fit:1},{}]]};
+  ['省会 / 直辖市',26,{},{}],['地级市',26,{},{}],['县城',24,{},{}],['乡镇',14,{},{}],['农村',10,{fit:1},{}]]};
 T.family={name:'家庭背景',kicker:'你的起点',field:'family',opts:[
   ['完整家庭',62,{}],['单亲家庭',18,{social:-3}],['重组家庭',12,{social:-2}],['留守 / 隔代抚养',8,{social:-4,score:-2}]]};
 T.edu={name:'父母学历',kicker:'抽两次',multi:2,nodup:true,group:'edu',label:'学历',opts:[
@@ -1589,41 +1601,21 @@ function weightOf(band,h){
 
 const MAIN3=['数学','语文','英语'];
 function sixSubjects(){
-  const arr=['语文','数学','英语'];
+  const out=['语文','数学','英语'];
   const tr=S.track||'';
-  if(tr.indexOf('3+3')>=0){
-    (S.second||[]).forEach(x=>{if(arr.length<6&&arr.indexOf(x)<0)arr.push(x);});
-    return arr;
-  }
-  if(tr.indexOf('传统')>=0){
-    if((S.direction||'').indexOf('文')>=0)arr.push('历史','政治','地理');
-    else arr.push('物理','化学','生物');
-    return arr;
-  }
-  if(tr.indexOf('固定')>=0){
-    (S.combo||'物理+化学+生物').split('+').forEach(x=>{if(arr.length<6)arr.push(x);});
-    return arr;
-  }
-  arr.push(S.direction==='历史方向'?'历史':'物理');
-  (S.second||[]).forEach(x=>{if(arr.length<6&&arr.indexOf(x)<0)arr.push(x);});
-  const fill=['化学','生物','政治','地理'];
-  while(arr.length<6){const x=fill.find(y=>arr.indexOf(y)<0);if(!x)break;arr.push(x);}
-  return arr;
+  let sel=[];
+  if(tr.indexOf('3+3')>=0)sel=(S.second||[]).slice();
+  else if(tr.indexOf('传统')>=0)sel=((S.direction||'').indexOf('历史')>=0||(S.direction||'').indexOf('文')>=0?['历史','政治','地理']:['物理','化学','生物']);
+  else if(tr.indexOf('固定')>=0)sel=String(S.combo||'物理+化学+生物').split('+').filter(Boolean);
+  else sel=[(S.direction||'').indexOf('历史')>=0?'历史':'物理'].concat(S.second||[]);
+  sel.forEach(x=>{if(x&&out.indexOf(x)<0&&out.length<6)out.push(x);});
+  const fill=['化学','生物','政治','地理','历史','物理'];
+  while(out.length<6){const x=fill.find(y=>out.indexOf(y)<0);if(!x)break;out.push(x);}
+  return out.slice(0,6);
 }
-function mySubjects(){
-  const set=['语文','数学','英语'];
-  const t=S.track||'';
-  if(t.indexOf('3+3')>=0){(S.second||[]).forEach(x=>{if(set.indexOf(x)<0)set.push(x);});}
-  else if(t.indexOf('固定')>=0){(S.combo||'物理+化学+生物').split('+').forEach(x=>{if(set.indexOf(x)<0)set.push(x);});}
-  else if(t.indexOf('传统')>=0){
-    const w=(S.direction||'').indexOf('文')>=0;
-    (w?['历史','政治','地理']:['物理','化学','生物']).forEach(x=>set.push(x));
-  }else{
-    set.push((S.direction||'').indexOf('历史')>=0?'历史':'物理');
-    (S.second||[]).forEach(x=>{if(set.indexOf(x)<0)set.push(x);});
-  }
-  return set;
-}
+
+function mySubjects(){return sixSubjects();}
+
 function phoneAllowed(){
   const m=S.manage||'';
   return m.indexOf('严格')>=0||m.indexOf('军事化')>=0;
@@ -1741,14 +1733,8 @@ function drawMini(cv,opts,angle){
 }
 
 let batchLock=false;
-function gkSubs(){
-  const d=(S.direction||'').indexOf('历史')>=0?'历史':'物理';
-  const sec=(S.second||[]).slice(0,2);
-  const arr=['语文','数学','英语',d].concat(sec);
-  const fill=['化学','生物','政治','地理'];
-  while(arr.length<6){const x=fill.find(y=>arr.indexOf(y)<0);if(!x)break;arr.push(x);}
-  return arr.slice(0,6);
-}
+function gkSubs(){return sixSubjects();}
+
 const FUFEN=[[0,30],[5,30],[10,32],[15,34],[20,37],[25,40],[30,43],[35,46],[40,49],[45,52],
   [50,55],[55,59],[60,64],[65,69],[70,74],[75,79],[80,84],[85,89],[90,93],[95,97],[100,100]];
 function fufen(raw){                       // 再选科目等级赋分：30 分起，满分 100
@@ -1761,7 +1747,13 @@ function fufen(raw){                       // 再选科目等级赋分：30 分�
   }
   return 100;
 }
-function gkSecSubs(){const sec=(S.second||[]).slice(0,2);return sec;}
+function gkSecSubs(){
+  const tr=S.track||'';
+  const tail=sixSubjects().slice(3);
+  if(tr.indexOf('3+3')>=0)return tail.slice(0,3);
+  if(tr.indexOf('传统')>=0)return [];
+  return tail.filter(x=>x!=='物理'&&x!=='历史').slice(0,2);
+}
 function gkTotalOf(six){
   const sec=gkSecSubs();
   const mid=v=>{const m=String(v).match(/(\d+)[–-](\d+)/);return m?Math.round((+m[1]+ +m[2])/2):0;};
@@ -1774,6 +1766,7 @@ function gkTotalOf(six){
   S.gkDetail=detail;
   return tot;
 }
+
 function gkFull(sub){return ['语文','数学','英语'].indexOf(sub)>=0?150:100;}
 function gkOpts(sub){
   const full=gkFull(sub),step=full/10,out=[];
@@ -1804,10 +1797,15 @@ function gridItems(st){
   return st.items||[];
 }
 function isGrid(st){return !!(st&&(st.batch||st.grid));}
+function gcache(st,data){
+  S.gridCache=S.gridCache||{};
+  if(data)S.gridCache[st.key]=data;
+  return S.gridCache[st.key]||{};
+}
 function gridDone(st){return gridItems(st).every(it=>st._res&&st._res[it.field]);}
 function batchBtn(st){
   const b=$('#bSpin');if(!b)return;
-  b.disabled=false;b.textContent=gridDone(st)?'下个':'全部抽取';
+  b.disabled=false;b.textContent=gridDone(st)?'下一个':'全部抽取';
 }
 function gridNav(st,done){
   const b=$('#bSpin');if(!b)return;
@@ -1827,6 +1825,24 @@ function gridNav(st,done){
     p.onclick=prevStep;row.insertBefore(p,b.parentElement===row?b:row.firstChild);
   }
   if(!want&&p)p.remove();
+  let q=$('#bRnd');
+  if(choiceMode()&&!done){
+    if(!q){q=document.createElement('button');q.id='bRnd';q.className='prevspin';q.textContent='随机填完';
+      q.onclick=()=>{const g=document.getElementById('bGrid');if(!g)return;
+        g.querySelectorAll('.sheetblk').forEach(blk=>{
+          if(blk.querySelector('.bubrow.on'))return;
+          const i=parseInt(blk.dataset.i);const it=gridItems(st)[i];if(!it)return;
+          const arr=cellOpts(st,it);if(!arr.length)return;
+          const ws=cellWeights(st,it,arr);
+          const lab=weightedPick(ws.map(o=>[o[0],o[1]]));
+          let k=arr.findIndex(o=>o[0]===lab);if(k<0)k=0;
+          const rows=blk.querySelectorAll('.bubrow');if(rows[k])rows[k].click();
+        });
+        const bb=document.getElementById('bSpin');if(bb){bb.classList.remove('hide');bb.textContent='下一个';bb.onclick=()=>advance();}
+        gridNav(st,true);
+      };}
+    if(q.parentElement!==row)row.appendChild(q);
+  } else if(q) q.remove();
 }
 function clearGridNav(){
   const p=$('#bPrev');if(p)p.remove();
@@ -1834,7 +1850,14 @@ function clearGridNav(){
 }
 
 function renderBatchChoice(st){hideLegend();
-  const items=gridItems(st);if(!items.length)return;
+  st._res=Object.assign({},gcache(st),st._res||{});
+  const items=gridItems(st);
+  if(!items.length){
+    const g=$('#bGrid');g.classList.remove('hide');g.className='bgrid';
+    g.innerHTML='<div class="shempty">这一格没有可选内容，点“下一个”继续。</div>';
+    const b=$('#bSpin');b.classList.remove('hide');b.textContent='下一个';b.disabled=false;
+    b.onclick=()=>advance();gridNav(st,true);return;
+  }
   $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
   const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
   $('#gameWheelBox').classList.add('gridmode');
@@ -1844,7 +1867,7 @@ function renderBatchChoice(st){hideLegend();
     if(!arr.length)arr=it.opts.slice();
     const cur=st._res&&st._res[it.field];
     return '<div class="sheetblk" data-i="'+i+'"><div class="shtitle"><b>'+(i+1)+'.</b> '+it.label+'　'+(cur?cur:'')+'</div>'+
-      arr.map((o,k)=>bubRow(k,o[0],cur===o[0])).join('')+'</div>';
+      '<div class="chips">'+arr.map((o,k)=>bubRow(k,o[0],cur===o[0])).join('')+'</div></div>';
   }).join('')+'</div>';
   st._res=st._res||{};st._pick=st._pick||{};
   g.querySelectorAll('.sheetblk').forEach(blk=>{
@@ -1856,18 +1879,25 @@ function renderBatchChoice(st){hideLegend();
         r.classList.add('on');
         blk.querySelector('.shtitle').innerHTML='<b>'+(i+1)+'.</b> '+it.label+'　'+arr[k][0];
         pickCell(st,i,k,arr,blk);
-        if(choiceMode()){const dn=gridDone(st);const bb=$('#bSpin');if(bb){bb.classList.toggle('hide',!dn);bb.textContent='下个';bb.onclick=()=>advance();}gridNav(st,dn);}
+        if(choiceMode()){const dn=gridDone(st);const bb=$('#bSpin');if(bb){bb.classList.toggle('hide',!dn);bb.textContent='下一个';bb.onclick=()=>advance();}gridNav(st,dn);}
       };
     });
   });
   const btn=$('#bSpin');btn.classList.remove('hide');
   const dn0=gridDone(st);
-  btn.textContent='下个';btn.classList.toggle('hide',!dn0);btn.onclick=()=>advance();
+  btn.textContent='下一个';btn.classList.toggle('hide',!dn0);btn.onclick=()=>advance();
   gridNav(st,dn0);
 }
 function renderBatch(st){
   hideLegend();
-  const items=gridItems(st);if(!items.length)return;
+  st._res=Object.assign({},gcache(st),st._res||{});
+  const items=gridItems(st);
+  if(!items.length){
+    const g=$('#bGrid');g.classList.remove('hide');g.className='bgrid';
+    g.innerHTML='<div class="shempty">这一格没有可选内容，点“下一个”继续。</div>';
+    const b=$('#bSpin');b.classList.remove('hide');b.textContent='下一个';b.disabled=false;
+    b.onclick=()=>advance();gridNav(st,true);return;
+  }
   if(choiceMode())return renderBatchChoice(st);
   $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
   const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
@@ -1933,7 +1963,7 @@ function renderBatch(st){
   batchBtn(st);
   if(choiceMode()){
     const done=gridDone(st);
-    btn.textContent='下个';btn.classList.toggle('hide',!done);
+    btn.textContent='下一个';btn.classList.toggle('hide',!done);
     btn.onclick=()=>{advance();};
     gridNav(st,done);
   }else{
@@ -1996,6 +2026,7 @@ function spinCell(st,i,force){
     cell.querySelector('.bl span').textContent=label;
     cell.classList.add('done');cell.dataset.done='1';
     st._res[it.field]=label;
+    gcache(st,Object.assign({},st._res));
     st._opt=st._opt||{};st._opt[it.field]=arr[idx];
     applyGrid(it,label,arr[idx],st);
     renderProfile();
@@ -2088,7 +2119,9 @@ function renderChoice(st){
   const cv=$('#gameCanvas');if(cv)cv.classList.add('hide');
   const pt=document.querySelector('#gameWheelBox .pointer');if(pt)pt.classList.add('hide');
   box.innerHTML='<div class="sheetbox"><div class="sheetblk"><div class="shtitle">'+st.name+'</div>'+
-    opts.map((o,i)=>bubRow(i,o[0],false)).join('')+'</div></div>';
+    opts.map((o,i)=>bubRow(i,o[0],false)).join('')+'</div>'+
+    (canPrev()?'<div class="gnav" style="margin:14px 0 0"><button class="prevspin" id="cPrev">上一个</button></div>':'')+'</div>';
+  const cp=box.querySelector('#cPrev');if(cp)cp.onclick=prevStep;
   box.querySelectorAll('.bubrow').forEach(r=>{
     r.onclick=()=>{
       if(wheel.spinning)return;
@@ -2104,6 +2137,7 @@ function pickCell(st,i,k,arr,cell){
   st._res=st._res||{};st._opt=st._opt||{};
   const o=arr[k];
   st._res[it.field]=o[0];st._opt[it.field]=o;st._pick=st._pick||{};st._pick[it.field]=o[0];
+  gcache(st,Object.assign({},st._res));
   cell.classList.add('done');cell.dataset.done='1';
   const _sp=cell.querySelector('.bl span');if(_sp)_sp.textContent=o[0];
   applyGrid(it,o[0],o,st);renderProfile();
@@ -2126,7 +2160,7 @@ function pickCell(st,i,k,arr,cell){
     syncScore();renderLogs();autoSave();finishGridSan(st);
   }
   batchBtn(st);
-  if(choiceMode()){const bb=$('#bSpin');if(bb){bb.textContent='下个';bb.classList.toggle('hide',!gridDone(st));bb.onclick=()=>advance();}}
+  if(choiceMode()){const bb=$('#bSpin');if(bb){bb.textContent='下一个';bb.classList.toggle('hide',!gridDone(st));bb.onclick=()=>advance();}}
 }
 function drawCurrent(ang){
   const st=curStep(); if(!st)return;
@@ -2442,7 +2476,7 @@ function commitLog(st,value){
   const key=st.field||st.name;
   const i=S.log.findIndex(l=>l.key===key);
   if(i>=0)S.log.splice(i,1);
-  let t=st.kicker||S.phase||'';
+  let t=st.kicker||'';
   if(t.indexOf('抽')>=0)t='';
   S.log.push({key,K:st.name,v:value,t});
 }
@@ -2486,6 +2520,7 @@ function prevStep(){
   S=c;S.queue=q;
   const st=curStep();
   if(st){
+    if(S.gridCache)delete S.gridCache[st.key];
     delete st._doneOnce;delete st.seq;delete st._res;delete st._pick;delete st._opt;
     delete st._got;delete st._opts;
   }
