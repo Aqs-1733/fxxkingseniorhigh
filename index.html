@@ -145,6 +145,8 @@ body{font-size:14px}
 .nsInput{width:100%;margin-top:12px;border:1.5px solid #111;background:#fff;padding:12px 12px;
   font-family:"Noto Serif SC",serif;font-size:20px;font-weight:700;letter-spacing:.08em;color:#111;box-sizing:border-box}
 .nsInput:focus{outline:none;border-color:#d0211c}
+.nsPair{display:flex;gap:8px;margin-top:8px}
+.nsInput.sm{margin-top:0;padding:9px 10px;font-size:13px;letter-spacing:.02em}
 .nsRow{display:flex;gap:10px;margin-top:12px}
 .nsBtn{flex:1;border:1.5px solid #111;background:#fff;color:#111;padding:11px;font-size:14px;
   letter-spacing:.1em;cursor:pointer}
@@ -154,7 +156,13 @@ body{font-size:14px}
 .bcell .mbtn:active{background:#111;color:#fff}
 .bcell.done .mbtn{opacity:.25;pointer-events:none}
 .bgrid{position:relative;left:auto;top:auto;bottom:auto;display:grid;gap:10px 8px;place-content:center;padding:8px 2px 6px}
-.wheelbox.gridmode{aspect-ratio:auto;max-width:540px;padding-bottom:52px}
+.wheelbox.gridmode{aspect-ratio:auto;max-width:540px;padding-bottom:0}
+.gridmode .bspin{position:static;transform:none;display:block;margin:14px auto 4px;padding:11px 46px}
+.gnav{display:flex;gap:8px;justify-content:center;align-items:center;margin:14px auto 2px;max-width:420px}
+.gnav .bspin{flex:1;max-width:190px;margin:0}
+.gnav .prevspin{flex:1;max-width:190px;height:44px;padding:0;border:1.5px solid #111;border-radius:0;box-sizing:border-box;
+  background:#fff;color:#111;font:700 14px/1 "Noto Serif SC",serif;letter-spacing:.14em;cursor:pointer}
+.gnav .prevspin:active{background:#eee}
 .wheelbox.compact{aspect-ratio:auto;min-height:0;padding:0;display:none}
 .bgrid.g9{grid-template-columns:repeat(2,1fr);gap:12px 10px}
 .bgrid.g6{grid-template-columns:repeat(2,1fr);gap:12px 10px}
@@ -318,6 +326,11 @@ body::before{display:none}
 .resnav .prevbtn:active{background:#eee}
 .resnav .nextbtn{background:#d0211c;color:#fff}
 .resnav .nextbtn:active{background:#b01a16}
+.resnav .againbtn{flex:1;margin:0;height:44px;padding:0;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid #111;border-radius:0;box-sizing:border-box;background:#fff;color:#d0211c;
+  font:700 15px/1 "Noto Serif SC",serif;letter-spacing:.12em;cursor:pointer}
+.resnav .againbtn:active{background:#f6f6f6}
+.resnav.three .nextbtn,.resnav.three .prevbtn,.resnav.three .againbtn{letter-spacing:.06em;font-size:14px}
 .nextbtn:active{background:#b01a16}
 .sechd b{letter-spacing:3px;color:#111}
 .sechd .ln{background:#c9c9c4}
@@ -551,6 +564,10 @@ body.choice #choiceBox{margin-top:10px}
     <div id="nameStep" class="hide">
       
       <input class="nsInput" id="nsInput" maxlength="8" placeholder="姓名" autocomplete="off">
+      <div class="nsPair">
+        <input class="nsInput sm" id="nsDad" maxlength="8" placeholder="爸爸（留空自动）" autocomplete="off">
+        <input class="nsInput sm" id="nsMom" maxlength="8" placeholder="妈妈（留空自动）" autocomplete="off">
+      </div>
       <div class="nsRow">
         <button class="nsBtn" id="nsRand">随机一个</button>
         <button class="nsBtn main" id="nsOk">就用这个</button>
@@ -865,6 +882,71 @@ T.afterGk={name:'考完之后去哪儿',kicker:'分数之外的选择',field:'af
 T.repeat={name:'要不要复读',kicker:'成绩出来之后',field:'repeat',opts:[
   ['不复读，走哪儿算哪儿',52,{}],['复读一年，再拼一次',28,{san:-4}],['复读两年，非走不可',6,{san:-8}],
   ['去读专科，再专升本',14,{}]]};
+T.repeatWhere={name:'复读在哪儿读',kicker:'公办高中已经不收复读生了',field:'repeatWhere',opts:[
+  ['民办复读学校，全封闭',28,{san:-3}],['复读机构，一年三五万',24,{san:-2}],
+  ['以社会考生身份在家自学',18,{san:-4}],['托关系回原校借读',16,{san:-1}],['边打工边复习',14,{san:-6,fit:-2}]]};
+T.repeatYear={name:'复读这一年',kicker:'高四',field:'repeatYear',opts:[
+  ['每天六点起，卷子做到手酸',26,{score:6,san:-4}],['换了学校，慢慢跟上了',22,{score:3}],
+  ['认识了一群一样重来的人',20,{score:2,san:2}],['前半年轻敌，后半年慌了',18,{score:-2,san:-6}],
+  ['状态反反复复，靠药撑着',14,{score:-3,san:-10}]]};
+T.repeatGk={name:'第二次高考出分',kicker:'又一年，同一张卷',field:'repeatGk',opts:[
+  ['300–380',6,{}],['380–450',14,{}],['450–510',22,{}],['510–560',22,{}],
+  ['560–610',18,{}],['610–650',12,{}],['650–700',6,{}]]};
+T.drillArt={name:'画室里的日常',kicker:'美术生',opts:[
+  ['素描石膏像，一坐四小时',26,{score:1,san:-2}],['速写本随身，课间也画',24,{score:2}],
+  ['去外地写生，晒得脱皮',18,{fit:2,san:1}],['老师说造型不行，改了三个月',18,{score:3,san:-4}],
+  ['文化课作业是抄的',14,{score:-3}]]};
+T.drillSport={name:'训练队的日常',kicker:'体育生',opts:[
+  ['早训五点五十，操场还黑着',26,{fit:5,san:-2}],['力量房加练，手上全是茧',20,{fit:6,san:-3}],
+  ['专项课，一遍遍纠正动作',22,{fit:4}],['拉伤，歇了一个月',16,{fit:-4,san:-3}],
+  ['训练完趴桌上睡着，作业没写',16,{score:-3}]]};
+T.drillMusic={name:'琴房与形体房',kicker:'音乐 / 舞蹈 / 传媒',opts:[
+  ['练到手指发麻',26,{score:1,san:-2}],['形体课压腿，疼得掉眼泪',20,{fit:4,san:-3}],
+  ['早上六点在走廊练声',20,{social:3}],['排练占掉晚自习',18,{score:-2,social:2}],
+  ['老师说条件一般，只能靠练',16,{score:2,san:-2}]]};
+T.drillComp={name:'竞赛课的日常',kicker:'学科竞赛',opts:[
+  ['一周三次竞赛课，晚自习全搭进去',26,{score:5,san:-3}],['刷完一本又一本习题集',22,{score:6,san:-2}],
+  ['教练说你还差一截',18,{score:2,san:-4}],['集训队选拔，没进',16,{san:-4}],
+  ['停课搞竞赛，文化课落下',18,{score:-2}]]};
+T.artLife={name:'艺考集训的日常',kicker:'画室 / 琴房 / 舞蹈房',field:'artLife',opts:[
+  ['每天早上六点起，练到晚上十一点',20,{san:-3,fit:2}],['集训之外还硬撑着文化课',18,{score:2,san:-4}],
+  ['集训就够累了，文化课先放一放',26,{score:-4,san:-2}],['老师带得细，进步看得见',22,{san:3}],['混日子，去了也不练',14,{score:-3,san:-1}]]};
+T.artJudge={name:'专业老师怎么评价你',kicker:'一句评语，可能定三年',field:'artJudge',opts:[
+  ['有灵气，是这块料',22,{san:6}],['基本功扎实，稳',26,{san:3}],['一般，得靠文化课',28,{}],
+  ['条件不够，趁早想别的',14,{san:-6}],['被夸造型能力好',10,{san:4}]]};
+T.sportLife={name:'体育队的训练',kicker:'早训、晚训、周末加练',field:'sportLife',opts:[
+  ['五点半起床，天没亮就在操场',24,{fit:6,san:-3}],['训练和学习两头跑',26,{fit:4,score:-2}],
+  ['练专项，文化课落下不少',18,{fit:5,score:-4}],['拉伤过，休息了两个星期',18,{fit:1,san:-3}],
+  ['经常请假不去训练',14,{fit:-3,san:1}]]};
+T.compCamp={name:'竞赛集训',kicker:'停课还是不停课',field:'compCamp',opts:[
+  ['停课三个月，全封闭集训',22,{score:-5,san:-3,rep:3}],['周末和假期集训，平时照常上课',30,{score:1,san:-2}],
+  ['只做题，不参加集训',26,{score:-2}],['教练单独带，讲得细',22,{score:3}]]};
+T.earlyGk={name:'要不要提前高考',kicker:'中科大少年班 / 少创班',field:'earlyGk',opts:[
+  ['报名，高二就去考',26,{san:-3}],['再看看，稳一点',44,{san:2}],['不报，按正常节奏走',30,{}]]};
+T.compTrack={name:'进不进竞赛班',kicker:'教练来班里挑人',field:'compTrack',opts:[
+  ['进，主攻数学',18,{score:5}],['进，主攻物理',18,{score:5}],['进，主攻化学',16,{score:4}],
+  ['进，主攻生物',16,{score:4}],['进，主攻信息学',16,{score:5}],['不进，安心高考',16,{san:2}]]};
+T.compLeague={name:'联赛（复赛）',kicker:'九月，全省一起考',field:'compLeague',opts:[
+  ['省一等奖',18,{score:6,rep:4}],['省二等奖',22,{score:4}],['省三等奖',26,{score:2}],
+  ['进省队',10,{score:8,rep:6}],['连省三都没拿到',24,{san:-5}]]};
+T.compFinal={name:'全国决赛',kicker:'省队集训之后',field:'compFinal',opts:[
+  ['金牌 · 前 50 名（进国集）',6,{score:10}],['金牌 · 50 名外',12,{score:8}],['银牌',18,{score:6}],
+  ['铜牌',26,{score:3}],['没拿到牌',38,{san:-4}]]};
+T.artTrain={name:'集训去哪儿',kicker:'高二暑假开始',field:'artTrain',opts:[
+  ['去北京 / 杭州的画室，一年八万',22,{san:-3}],['本地集训机构',30,{}],
+  ['学校的美术班，跟着老师练',30,{san:2}],['自己在家练，省钱',18,{san:-2}]]};
+T.artProv={name:'省统考（专业统考）',kicker:'十二月，满分 300',field:'artProv',opts:[
+  ['285 以上',9,{}],['270–285',18,{}],['255–270',24,{}],['240–255（合格）',30,{}],
+  ['225–240（压线）',12,{san:-3}],['225 以下（不合格）',7,{san:-8}]]};
+T.artSchool={name:'校考报不报',kicker:'一月到二月，往外地跑',field:'artSchool',opts:[
+  ['报了三所，拿到两张合格证',18,{}],['报了两所，拿一张',22,{}],
+  ['只报了本地一所，没拿证',20,{san:-2}],['不报校考，只走统考',40,{san:1}]]};
+T.sportExam={name:'体育专业统考',kicker:'一百米 / 立定跳 / 铅球 / 八百米',field:'sportExam',opts:[
+  ['95 分以上',8,{fit:6}],['90–95',14,{fit:4}],['85–90',20,{fit:2}],['80–85',24,{}],
+  ['75–80',20,{}],['75 以下',14,{san:-4}]]};
+T.artCulture={name:'回文化课',kicker:'三月，坐回教室',field:'artCulture',opts:[
+  ['拼命补，文化课追上来不少',24,{score:6}],['勉强跟上',34,{score:1}],
+  ['落下的太多，补不动',24,{score:-5,san:-2}],['干脆放弃文化课',18,{score:-8,san:-3}]]};
 T.adult={name:'二十几岁在干什么',kicker:'高考之后',field:'adult',opts:[
   ['读大学，正常毕业',34,{}],['大学没读完就出来了',10,{san:-3}],['进厂/打工',16,{fit:-2}],
   ['考公/考编，考了几年',12,{san:-3}],['做小生意',10,{}],['在家待着，没出去',8,{san:-5}],
@@ -1032,12 +1114,18 @@ function plan(){
     if(idx===2){push(T.artFest);push(T.changeSubj);}
     if(idx===3)push(T.spring);
     push(T.parents);
-
+    if(idx===2){push(T.compTrack);push(T.artLife);push(T.sportLife);push(T.compCamp);}
+    if(idx===3){push(T.earlyGk);push(T.artTrain);push(T.artJudge);}
+    if(idx===4){push(T.compLeague);push(T.compFinal);push(T.artProv);push(T.artSchool);push(T.sportExam);}
+    if(idx===5)push(T.artCulture);
+    push(T.drillArt);push(T.drillSport);push(T.drillMusic);push(T.drillComp);
 
   });
   push(T.zhiGk);
   push(T.gk);
-  push(T.repeat);push(T.adult);push(T.marry);push(T.preg);push(T.kid);
+  push(T.repeat);
+  push(T.repeatWhere);push(T.repeatYear);push(T.repeatGk);
+  push(T.adult);push(T.marry);push(T.preg);push(T.kid);
   return q;
 }
 
@@ -1045,6 +1133,23 @@ const SKIP=[
   {test:st=>st.name==='身高 cm（男）'&&S.sex==='女'},
   {test:st=>st.name==='身高 cm（女）'&&S.sex==='男'},
   {test:st=>st.field==='talentType'&&S.talent!=='是'},
+  {test:st=>st.field==='compTrack'&&S.talentType!=='学科竞赛'},
+  {test:st=>st.field==='compLeague'&&(!S.compTrack||S.compTrack==='不进，安心高考')},
+  {test:st=>st.field==='compFinal'&&S.compLeague!=='进省队'},
+  {test:st=>st.field==='artTrain'&&['美术','音乐','舞蹈','传媒'].indexOf(S.talentType)<0},
+  {test:st=>st.field==='artProv'&&!S.artTrain},
+  {test:st=>st.field==='artSchool'&&(!S.artTrain||S.artProv==='没合格')},
+  {test:st=>st.field==='artCulture'&&!S.artTrain},
+  {test:st=>st.field==='sportExam'&&S.talentType!=='体育'},
+  {test:st=>/^(artLife|artJudge|artTrain|artProv|artSchool|artCulture)$/.test(st.field||'')&&['美术','音乐','舞蹈','传媒'].indexOf(S.talentType)<0},
+  {test:st=>st.field==='sportLife'&&S.talentType!=='体育'},
+  {test:st=>st.field==='compCamp'&&(S.talentType!=='学科竞赛'||S.compTrack==='不进，安心高考')},
+  {test:st=>st.name==='画室里的日常'&&S.talentType!=='美术'},
+  {test:st=>st.name==='训练队的日常'&&S.talentType!=='体育'},
+  {test:st=>st.name==='琴房与形体房'&&['音乐','舞蹈','传媒'].indexOf(S.talentType)<0},
+  {test:st=>st.name==='竞赛课的日常'&&S.talentType!=='学科竞赛'},
+  {test:st=>st.field==='earlyGk'&&(estGk()<650||/中专|技校/.test(S.school||''))},
+  {test:st=>/^(repeatWhere|repeatYear|repeatGk)$/.test(st.field||'')&&String(S.repeat||'').indexOf('复读')!==0},
   {test:st=>st.field==='cadreWhat'&&S.cadre!=='是'},
   {test:st=>st.field==='repWhat'&&S.repRole!=='是'},
   {test:st=>st.field==='reCadreWhat'&&S.reCadre!=='是'},
@@ -1490,7 +1595,8 @@ function sixSubjects(){
   }
   arr.push(S.direction==='历史方向'?'历史':'物理');
   (S.second||[]).forEach(x=>{if(arr.length<6&&arr.indexOf(x)<0)arr.push(x);});
-  while(arr.length<6)arr.push('化学');
+  const fill=['化学','生物','政治','地理'];
+  while(arr.length<6){const x=fill.find(y=>arr.indexOf(y)<0);if(!x)break;arr.push(x);}
   return arr;
 }
 function mySubjects(){
@@ -1506,9 +1612,6 @@ function mySubjects(){
     (S.second||[]).forEach(x=>{if(set.indexOf(x)<0)set.push(x);});
   }
   return set;
-}
-function phoneAllowed(){
-  return /严格|军事化/.test(S.manage||'');
 }
 function phoneAllowed(){
   const m=S.manage||'';
@@ -1635,12 +1738,41 @@ function gkSubs(){
   while(arr.length<6){const x=fill.find(y=>arr.indexOf(y)<0);if(!x)break;arr.push(x);}
   return arr.slice(0,6);
 }
+const FUFEN=[[0,30],[5,30],[10,32],[15,34],[20,37],[25,40],[30,43],[35,46],[40,49],[45,52],
+  [50,55],[55,59],[60,64],[65,69],[70,74],[75,79],[80,84],[85,89],[90,93],[95,97],[100,100]];
+function fufen(raw){                       // 再选科目等级赋分：30 分起，满分 100
+  raw=clamp(raw,0,100);
+  for(let i=1;i<FUFEN.length;i++){
+    if(raw<=FUFEN[i][0]){
+      const x0=FUFEN[i-1][0],y0=FUFEN[i-1][1],x1=FUFEN[i][0],y1=FUFEN[i][1];
+      return clamp(Math.round(y0+(y1-y0)*((raw-x0)/((x1-x0)||1))),30,100);
+    }
+  }
+  return 100;
+}
+function gkSecSubs(){const sec=(S.second||[]).slice(0,2);return sec;}
+function gkTotalOf(six){
+  const sec=gkSecSubs();
+  const mid=v=>{const m=String(v).match(/(\d+)[–-](\d+)/);return m?Math.round((+m[1]+ +m[2])/2):0;};
+  let tot=0;const detail=[];
+  Object.keys(six||{}).forEach(k=>{
+    const raw=mid(six[k]);const fu=sec.indexOf(k)>=0;
+    const v=fu?fufen(raw):raw;
+    tot+=v;detail.push({k,raw,v,fu});
+  });
+  S.gkDetail=detail;
+  return tot;
+}
 function gkFull(sub){return ['语文','数学','英语'].indexOf(sub)>=0?150:100;}
 function gkOpts(sub){
   const full=gkFull(sub),step=full/10,out=[];
+  let tgt=full*0.6;
+  try{tgt=gkTarget(sub);}catch(e){}
+  const sd=full*0.13;
   for(let i=0;i<10;i++){
-    const lo=Math.round(i*step),hi=Math.round((i+1)*step);
-    out.push([lo+'–'+hi,10,{gkv:Math.round((lo+hi)/2)}]);
+    const lo=Math.round(i*step),hi=Math.round((i+1)*step),mid=(lo+hi)/2;
+    const w=Math.round(6+120*Math.exp(-0.5*Math.pow((mid-tgt)/sd,2)));
+    out.push([lo+'–'+hi,w,{gkv:mid}]);
   }
   return out;
 }
@@ -1666,14 +1798,37 @@ function batchBtn(st){
   const b=$('#bSpin');if(!b)return;
   b.disabled=false;b.textContent=gridDone(st)?'下个':'全部抽取';
 }
-function renderBatchChoice(st){
+function gridNav(st,done){
+  const b=$('#bSpin');if(!b)return;
+  let row=document.getElementById('bNavRow');
+  if(!row){
+    row=document.createElement('div');row.id='bNavRow';row.className='gnav';
+    const host=document.getElementById('gameWheelBox')||b.parentElement;
+    host.appendChild(row);row.appendChild(b);
+  }
+  row.style.display='';
+  let p=$('#bPrev');
+  const want=!!(choiceMode()&&done&&canPrev());
+  if(want&&!p){
+    p=document.createElement('button');p.id='bPrev';p.className='prevspin';p.textContent='上一个';
+    p.onclick=prevStep;row.insertBefore(p,b);
+  }
+  if(!want&&p)p.remove();
+}
+function clearGridNav(){
+  const p=$('#bPrev');if(p)p.remove();
+  const row=$('#bNavRow');if(row)row.style.display='none';
+}
+
+function renderBatchChoice(st){hideLegend();
   const items=gridItems(st);if(!items.length)return;
   $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
   const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
   $('#gameWheelBox').classList.add('gridmode');
   const g=$('#bGrid');g.classList.remove('hide');g.className='bgrid';
   g.innerHTML='<div class="sheetbox">'+items.map((it,i)=>{
-    const arr=cellOpts(st,it);
+    let arr=cellOpts(st,it);
+    if(!arr.length)arr=it.opts.slice();
     const cur=st._res&&st._res[it.field];
     return '<div class="sheetblk" data-i="'+i+'"><div class="shtitle"><b>'+(i+1)+'.</b> '+it.label+'　'+(cur?cur:'')+'</div>'+
       arr.map((o,k)=>bubRow(k,o[0],cur===o[0])).join('')+'</div>';
@@ -1688,14 +1843,17 @@ function renderBatchChoice(st){
         r.classList.add('on');
         blk.querySelector('.shtitle').innerHTML='<b>'+(i+1)+'.</b> '+it.label+'　'+arr[k][0];
         pickCell(st,i,k,arr,blk);
-        if(choiceMode()){const bb=$('#bSpin');if(bb){bb.classList.toggle('hide',!gridDone(st));bb.textContent='下个';bb.onclick=()=>advance();}}
+        if(choiceMode()){const dn=gridDone(st);const bb=$('#bSpin');if(bb){bb.classList.toggle('hide',!dn);bb.textContent='下个';bb.onclick=()=>advance();}gridNav(st,dn);}
       };
     });
   });
   const btn=$('#bSpin');btn.classList.remove('hide');
-  btn.textContent='下个';btn.classList.toggle('hide',!gridDone(st));btn.onclick=()=>advance();
+  const dn0=gridDone(st);
+  btn.textContent='下个';btn.classList.toggle('hide',!dn0);btn.onclick=()=>advance();
+  gridNav(st,dn0);
 }
 function renderBatch(st){
+  hideLegend();
   const items=gridItems(st);if(!items.length)return;
   if(choiceMode())return renderBatchChoice(st);
   $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
@@ -1743,7 +1901,8 @@ function renderBatch(st){
   wrap.appendChild(btn0);
   const dense=items.filter(it=>it.opts.length>9);
   let lg=document.getElementById('bLegend');
-  if(!lg){lg=document.createElement('div');lg.id='bLegend';} 
+  if(!lg){lg=document.createElement('div');lg.id='bLegend';}
+  lg.style.display='';
   g.parentElement.insertBefore(lg,wrap);
   const groups=[];
   dense.forEach(it=>{
@@ -1751,6 +1910,7 @@ function renderBatch(st){
     const g0=groups.find(x=>x.sig===sig);
     if(g0)g0.labels.push(it.label);else groups.push({sig,labels:[it.label],opts:it.opts});
   });
+  lg.style.display=dense.length?'':'none';
   lg.innerHTML=dense.length?groups.map(gp=>{
     return '<div class="blg"><div class="blgt">'+st.name+'</div><div class="blgc">'+
       gp.opts.map((o,k)=>'<span><i style="background:'+PALETTE[k%PALETTE.length]+'"></i>'+(k+1)+' '+o[0]+'</span>').join('')+
@@ -1762,7 +1922,9 @@ function renderBatch(st){
     const done=gridDone(st);
     btn.textContent='下个';btn.classList.toggle('hide',!done);
     btn.onclick=()=>{advance();};
+    gridNav(st,done);
   }else{
+    gridNav(st,false);
     btn.onclick=()=>{ if(gridDone(st)){advance();return;} spinAll(st); };
   }
 
@@ -1834,8 +1996,7 @@ function spinCell(st,i,force){
       const rows=gridItems(st).map(x=>[/^第 \d+ (个|科)$/.test(x.label)?'':x.label,st._res[x.field]]);
       let label2=rows.map(([a,b])=>a?(a+' '+b):b).join('，');
       if(st.batch==='gk'){
-        const mid=v=>{const m=String(v).match(/(\d+)[–-](\d+)/);return m?Math.round((+m[1]+ +m[2])/2):0;};
-        let tot=0;Object.keys(S.gkSix||{}).forEach(k=>{tot+=mid(S.gkSix[k]);});
+        const tot=gkTotalOf(S.gkSix);
         S.gkTotal=tot;S.gkScore=tot+' 分';label2+='；总分 '+tot;
       }
       S.recs[st.key]=label2;commitLog(st,label2);
@@ -1857,8 +2018,12 @@ async function spinAll(st){
 const ADULT_M=['建国','志强','卫东','海涛','立群','国强','晓东','永刚','德明','建平','红兵','守义'];
 const ADULT_F=['秀兰','桂芳','丽华','海燕','玉梅','晓红','文静','春燕','秀英','雅琴','素芬','月娥'];
 function makeParents(){
-  const sur=(S.name||'').slice(0,1)||pickR(SUR);
-  const sur2=Math.random()<.5?sur:pickR(SUR);
+  const sur=surnameOf(S.name)||pickR(SUR);
+  let sur2='';
+  for(let i=0;i<20;i++){
+    sur2=(Math.random()<.08?pickR(SUR2):pickR(SUR));
+    if(sur2!==sur)break;
+  }
   S.father.name=sur+pickR(ADULT_M);
   S.mother.name=sur2+pickR(ADULT_F);
 }
@@ -1891,6 +2056,12 @@ function applyGrid(it,label,opt,st){
 }
 
 function choiceMode(){return S&&S.mode==='choice';}
+function hideLegend(){
+  ['wLegend','bLegend'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.innerHTML='';el.style.display='none';}
+  });
+}
 function bubRow(i,label,on){
   return '<div class="bubrow'+(on?' on':'')+'" data-k="'+i+'"><span class="bn">'+(String(i+1))+'</span>'+
     '<span class="bub"></span><span class="bt">'+label+'</span></div>';
@@ -1898,7 +2069,9 @@ function bubRow(i,label,on){
 function renderChoice(st){
   const box=$('#choiceBox');if(!box)return;
   if(!choiceMode()||st.type==='name'||isGrid(st)){box.innerHTML='';return;}
-  const opts=dispOpts(st);
+  hideLegend();
+  let opts=dispOpts(st);
+  if(!opts.length&&st.opts&&st.opts.length)opts=st.opts.slice();
   const cv=$('#gameCanvas');if(cv)cv.classList.add('hide');
   const pt=document.querySelector('#gameWheelBox .pointer');if(pt)pt.classList.add('hide');
   box.innerHTML='<div class="sheetbox"><div class="sheetblk"><div class="shtitle">'+st.name+'</div>'+
@@ -1908,7 +2081,8 @@ function renderChoice(st){
       if(wheel.spinning)return;
       box.querySelectorAll('.bubrow').forEach(x=>x.classList.remove('on'));
       r.classList.add('on');
-      setTimeout(()=>resolve(st,opts,parseInt(r.dataset.k)),300);
+      delete st._doneOnce;
+      setTimeout(()=>{delete st._doneOnce;resolve(st,opts,parseInt(r.dataset.k));},300);
     };
   });
 }
@@ -1931,8 +2105,7 @@ function pickCell(st,i,k,arr,cell){
     const line=rows.map(([a,b])=>a?(a+' '+b):b).join('，');
     S.recs[st.key]=line;commitLog(st,line);
     if(st.batch==='gk'){
-      const mids=v=>{const m=String(v).match(/(\d+)[–-](\d+)/);return m?Math.round((+m[1]+ +m[2])/2):0;};
-      let tot=0;Object.keys(S.gkSix||{}).forEach(k=>{tot+=mids(S.gkSix[k]);});
+      const tot=gkTotalOf(S.gkSix);
       S.gkTotal=tot;S.gkScore=tot+' 分';
       S.recs[st.key]=Object.keys(S.gkSix).map(k=>k+' '+S.gkSix[k]).join('，')+'；总分 '+tot;
       commitLog(st,S.recs[st.key]);
@@ -1944,6 +2117,7 @@ function pickCell(st,i,k,arr,cell){
 }
 function drawCurrent(ang){
   const st=curStep(); if(!st)return;
+  hideLegend();
   if(st.type==='name'){renderNameStep(st);return;}
   setTimeout(()=>renderChoice(st),0);
   $('#nameStep').classList.add('hide');
@@ -1951,14 +2125,14 @@ function drawCurrent(ang){
   if(isGrid(st))return renderBatch(st);
   $('#gameWheelBox').classList.remove('gridmode');
   const g=$('#bGrid');if(g){g.classList.add('hide');}
-  $('#bSpin').classList.add('hide');
+  $('#bSpin').classList.add('hide');clearGridNav();
   const _lg2=document.getElementById('bLegend');if(_lg2)_lg2.innerHTML='';
   const _ag2=document.getElementById('bAgain');if(_ag2)_ag2.remove();
   $('#gameCanvas').classList.remove('hide');$('#gameHub').classList.remove('hide');
   const pw=document.querySelector('#gameWheelBox .pointer');if(pw)pw.classList.remove('hide');
   const _opts=dispOpts(st);
   drawWheel($('#gameCanvas'),_opts,ang||0);
-  drawLegend(_opts);
+  if(choiceMode())hideLegend();else drawLegend(_opts);
 }
 
 function drawLegend(opts){
@@ -1986,7 +2160,7 @@ function drawLegend(opts){
 function renderNameStep(st){
   $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
   const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
-  $('#bGrid').classList.add('hide');$('#bSpin').classList.add('hide');
+  $('#bGrid').classList.add('hide');$('#bSpin').classList.add('hide');clearGridNav();
   const _lg=document.getElementById('bLegend');if(_lg)_lg.innerHTML='';
   const _ag=document.getElementById('bAgain');if(_ag)_ag.remove();
   $('#gameWheelBox').classList.add('gridmode');
@@ -1994,13 +2168,24 @@ function renderNameStep(st){
   const box=$('#nameStep');box.classList.remove('hide');
   const inp=$('#nsInput');
   inp.value=S.name||'';
+  const dadI=$('#nsDad'),momI=$('#nsMom');
+  if(dadI)dadI.value=(S.father&&S.father.custom)?S.father.name:'';
+  if(momI)momI.value=(S.mother&&S.mother.custom)?S.mother.name:'';
   setTimeout(()=>{try{inp.focus();}catch(e){}},120);
-  $('#nsRand').onclick=()=>{inp.value=randomName(S.sex||'男');};
+  $('#nsRand').onclick=()=>{
+    inp.value=randomName(S.sex||'男');
+    const sur=surnameOf(inp.value);
+    if(dadI)dadI.value=sur+pickR(ADULT_M);
+    if(momI)momI.value=(Math.random()<.08?pickR(SUR2):pickR(SUR))+pickR(ADULT_F);
+  };
   $('#nsOk').onclick=()=>{
     const v=inp.value.trim();
     if(v){S.name=v;S.nameAuto=false;}
     else if(!S.name){S.name=randomName(S.sex||'男');S.nameAuto=true;}
     makeParents();
+    const dv=dadI?dadI.value.trim():'',mv=momI?momI.value.trim():'';
+    if(dv){S.father.name=dv;S.father.custom=true;}
+    if(mv){S.mother.name=mv;S.mother.custom=true;}
     S.recs['name']=S.name;commitLog({key:'name',name:'姓名',field:'name',kicker:''},S.name);
     box.classList.add('hide');renderProfile();autoSave();
     advance();
@@ -2178,7 +2363,9 @@ function handleField(st,label){
       else if(changed){/* 自定义姓名保留 */}
     }
     else if(f==='dorm'){S.dorm=(label==='住校');}
-    else if(['adapt','soc','env','canteen','dormEnv','changeSubj','teacherBond','principal','repeat','adult','marry','preg','kid','afterLeave','love','loveN','selfStudy','offTime','sleepTime','examScore','termScore'].indexOf(f)>=0){S[f]=label;}
+    else if(f==='earlyGk'){S.earlyGk=label;if(String(label).indexOf('报名')===0)S.earlyJump=true;}
+    else if(['adapt','soc','env','canteen','dormEnv','changeSubj','teacherBond','principal','repeat','earlyGk','repeatWhere','repeatYear','repeatGk','compTrack','compLeague','compFinal',
+      'artTrain','artProv','artSchool','artCulture','artLife','artJudge','sportExam','sportLife','compCamp','earlyGk','adult','marry','preg','kid','afterLeave','love','loveN','selfStudy','offTime','sleepTime','examScore','termScore'].indexOf(f)>=0){S[f]=label;}
     else if(f==='moneyLv'){
       S.moneyLv=label;
       const lv=+(String(label).match(/A(\d+)/)||[0,5])[1];
@@ -2241,34 +2428,58 @@ function showRes(st,label,opt,prob,keep){
     '<div class="res">'+
       '<div class="rk">'+st.name+(st.seq?' · '+st.seq:'')+'</div>'+
       '<div class="rbig">'+label+'</div>'+
-      (keep?'<div class="resnav"><button class="nextbtn" id="btnNext">再抽一次</button></div>':resNavHTML())+
+      (keep?('<div class="resnav'+(canPrev()?' three':' two')+'">'+
+        (canPrev()?'<button class="prevbtn" id="btnPrev">上一个</button>':'')+
+        '<button class="againbtn" id="btnAgain">再抽一次</button>'+
+        '<button class="nextbtn" id="btnNext">下一个</button></div>'):resNavHTML())+
 
     '</div>';
   if(keep){
-    const n0=$('#btnNext');if(n0)n0.onclick=()=>{$('#resBox').innerHTML='';drawCurrent(wheel.angle);};
-  }else{
-    wireNav(false,advance);
+    const ag=$('#btnAgain');
+    if(ag)ag.onclick=()=>{$('#resBox').innerHTML='';drawCurrent(wheel.angle);};
   }
+  wireNav(false,advance);
 
   renderProfile();renderLogs();autoSave();
   setTimeout(()=>{const r=document.querySelector('.res');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
 }
 
 let SNAP=null, STEPHIST=[];
+function cloneState(){
+  try{const c=JSON.parse(JSON.stringify(S));delete c.queue;return c;}catch(e){return null;}
+}
 function pushHist(){
-  try{const c=JSON.parse(JSON.stringify(S));STEPHIST.push(c);if(STEPHIST.length>80)STEPHIST.shift();}catch(e){}
+  const c=cloneState();if(!c)return;
+  STEPHIST.push(c);if(STEPHIST.length>40)STEPHIST.shift();
 }
 function prevStep(){
-  if(!STEPHIST.length)return;
-  const c=STEPHIST.pop();
-  S=c;
+  if(STEPHIST.length<2)return;
+  const q=S&&S.queue;
+  STEPHIST.pop();                 // 当前这一步
+  const c=STEPHIST.pop();         // 上一步开头
+  if(!c)return;
+  S=c;S.queue=q;
+  const st=curStep();
+  if(st){
+    delete st._doneOnce;delete st.seq;delete st._res;delete st._pick;delete st._opt;
+    delete st._got;delete st._opts;
+  }
+  pushHist();
   $('#resBox').innerHTML='';
   wheel.angle=INIT();
   renderStepInfo();drawCurrent(wheel.angle);renderProfile();renderLogs();autoSave();
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function canPrev(){return S&&S.qi>0&&STEPHIST.length>0;}
+function canPrev(){return S&&S.qi>0&&STEPHIST.length>1;}
+function ensureHist(){
+  if(!STEPHIST.length)pushHist();
+  if(STEPHIST.length===1&&S&&S.qi>0){       // 读档/直接跳步后补一条“上一步开头”
+    const c=cloneState();
+    if(c){c.qi=Math.max(0,S.qi-1);STEPHIST.unshift(c);}
+  }
+}
 function resNavHTML(){
+  ensureHist();
   const p=canPrev();
   return '<div class="resnav'+(p?' two':'')+'">'+
     (p?'<button class="prevbtn" id="btnPrev">上一个</button>':'')+
@@ -2293,7 +2504,11 @@ function restoreSnap(){
   return true;
 }
 function advance(){
-  pushHist();
+  if(S&&S.earlyJump){
+    const i=S.queue.findIndex(x=>x.name==='高考');
+    if(i>0){S.qi=i-1;S.phase='高二下 · 提前高考';}
+    S.earlyJump=false;
+  }
   const st=curStep();
   if(st&&st.multi){delete st._got;delete st._opts;delete st.seq;}
   S.qi++;
@@ -2309,6 +2524,7 @@ function advance(){
   $('#resBox').innerHTML='';
   takeSnap();
   wheel.angle=INIT();
+  pushHist();
   renderStepInfo();drawCurrent(wheel.angle);
   renderProfile();renderLogs();autoSave();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -2440,6 +2656,10 @@ let popTimer=null;
 function hidePop(){const p=$('#pop');if(p)p.classList.add('hide');}
 function bubbleShape(){
   const p=$('#pop');if(!p)return;
+  if(!p.classList.contains('good')&&!p.classList.contains('soft')){   // 批评：全屏黑底，不画白气泡
+    const old=p.querySelector('svg.pshape');if(old)old.remove();
+    return;
+  }
   const W=Math.round(p.offsetWidth),H=Math.round(p.offsetHeight);if(!W||!H)return;
   const r=16,d=15,ty1=H-50,ty2=H-22,ap=H-36;
   const right=p.classList.contains('sideR');
@@ -2455,7 +2675,8 @@ function bubbleShape(){
 }
 function popup(kind,who,txt,delta){
   const p=$('#pop');if(!p)return;
-  p.className='pop '+(kind==='good'?'good':kind==='soft'?'soft':'')+' '+(Math.random()<.45?'sideR':'sideL');
+  const bubble=(kind==='good'||kind==='soft');
+  p.className='pop '+(kind==='good'?'good':kind==='soft'?'soft':'')+(bubble?' '+(Math.random()<.45?'sideR':'sideL'):'');
   p.querySelector('.ptag').textContent=who;
   p.querySelector('.ptxt').textContent='“'+txt+'”';
   const sd=p.querySelector('.psan');
@@ -2785,11 +3006,18 @@ function renderLogs(){
 
 /* ================= 姓名 ================= */
 const SUR='王李张刘陈杨赵黄周吴徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈'.split('');
+const SUR2=['欧阳','司马','上官','诸葛','东方','皇甫','尉迟','公孙','慕容','长孙','宇文','司徒','夏侯','令狐','端木','南宫','独孤','轩辕','钟离','呼延','西门','第五','澹台','公冶','宗政','濮阳','太史','申屠','轩辕'];
+function surnameOf(nm){
+  const n=String(nm||'');
+  for(const c of SUR2){if(n.indexOf(c)===0)return c;}
+  return n.slice(0,1);
+}
 const M_NAME=['子豪','浩然','宇轩','嘉诚','一鸣','思远','昊天','俊杰','梓铭','博文','明轩','天佑','子涵','睿哲','承宇','锦程','嘉树','奕辰','景行','予安','牧之','亦舟'];
 const F_NAME=['欣怡','子涵','雨桐','思琪','语嫣','若曦','佳怡','诗涵','一诺','梦瑶','雅静','婉宁','心怡','可欣','嘉宁','清越','知夏','锦书','亦柔','念安','予棠'];
 function randomName(sex){
   const arr=sex==='女'?F_NAME:M_NAME;
-  return SUR[ri(0,SUR.length-1)]+arr[ri(0,arr.length-1)];
+  const sur=Math.random()<0.09?SUR2[ri(0,SUR2.length-1)]:SUR[ri(0,SUR.length-1)];
+  return sur+arr[ri(0,arr.length-1)];
 }
 
 /* ================= 结局 ================= */
@@ -2812,7 +3040,12 @@ function gkScore(){
   const main=['数学','语文','英语'];
   let sum=0;keys.forEach(k=>sum+=(mid[src[k]]||60)/(main.includes(k)?150:100));
   const pct=keys.length?sum/keys.length:.45;
-  const base=750*pct+(S.score-60)*1.2+(S.repS-50)*0.18+clamp((S.san-62)*0.35,-22,22)+S.gkBonus;
+  let base=750*pct+(S.score-60)*1.2+(S.repS-50)*0.18+clamp((S.san-62)*0.35,-22,22)+S.gkBonus;
+  try{                                    // 再选两科赋分（30 分起）带来的抬升
+    const sec=gkSecSubs();let up=0;
+    sec.forEach(k=>{const raw=BAND_MID[src[k]]||0;up+=fufen(raw)-raw;});
+    base+=up;
+  }catch(e){}
 
   // 当年卷面难度：影响所有人
   const y=Math.random();let yf=1,yNote='';
@@ -2846,6 +3079,31 @@ function gkScore(){
   S.gkNote=[yNote,r].filter(Boolean).join(' · ');
   return gk;
 }
+function estGk(){
+  try{
+    const mid={'0–30':15,'30–45':38,'45–60':52,'60–75':68,'75–90':82,'90–105':98,'105–120':112,'120–135':128,'135–150':143,
+      '0–20':10,'20–35':28,'35–50':42,'50–62':56,'62–75':68,'75–85':80,'85–92':88,'92–97':95,'97–100':99};
+    const src=scoreSrc();const keys=Object.keys(src);if(!keys.length)return 0;
+    const main=['数学','语文','英语'];let sum=0;
+    keys.forEach(k=>sum+=(mid[src[k]]||60)/(main.includes(k)?150:100));
+    const pct=sum/keys.length;
+    let base=750*pct+(S.score-60)*1.2+(S.repS-50)*0.18+clamp((S.san-62)*0.35,-22,22)+(S.gkBonus||0);
+    const sec=(S.second||[]).slice(0,2);let up=0;
+    sec.forEach(k=>{const raw=mid[src[k]]||0;up+=fufen(raw)-raw;});
+    base+=up;
+    return Math.round(clamp(base,0,750));
+  }catch(e){return 0;}
+}
+function artScoreNum(){
+  const t=String(S.artProv||''),m=t.match(/(\d{2,3})/);let v=m?+m[1]:0;
+  if(/以上/.test(t))v=Math.min(300,v+8);else if(/以下/.test(t))v=Math.max(0,v-8);
+  return v;
+}
+function sportScoreNum(){
+  const t=String(S.sportExam||''),m=t.match(/(\d{2})/);let v=m?+m[1]:0;
+  if(/以上/.test(t))v=Math.min(100,v+3);else if(/以下/.test(t))v=Math.max(0,v-6);
+  return v;
+}
 function gradeOf(gk){
   if(gk>=690)return['省排名前列 · 顶尖 985','全省前列'];
   if(gk>=650)return['985','985'];
@@ -2877,12 +3135,69 @@ function rebOf(){
   if((S.temper||[]).indexOf('一点就炸')>=0)r+=6;
   return clamp(r,0,100);
 }
+function specialOutcome(gk){
+  /* 学科竞赛：国集保送，金牌/银牌看年份和学校是否还给破格 */
+  if(S.compFinal==='金牌 · 前 50 名（进国集）')
+    return ['保送 清华 / 北大（竞赛国家集训队）','五大学科竞赛全国决赛，2026 年一共 260 人进国集（五科各 50 上下）。名单一公布，招生组的电话先打到教练手机上，你不用再考一次，专业也只能报对应的基础学科。'];
+  if(S.compFinal==='金牌 · 50 名外'&&gk<552)
+    return ['强基破格（竞赛金牌 · 未进国集）','金牌但没挤进前 50，保送轮不到你。2026 年已有高校把破格门槛从银牌提到金牌，报了还有机会，不保底。'];
+  if(S.compFinal==='银牌'&&gk<552)
+    return ['985 强基破格（竞赛银牌）','银牌原本够破格，2026 年多所高校收紧甚至取消，能报的学校比前几年少了，校测还得自己考。'];
+  if((S.compFinal==='铜牌'||S.compLeague==='省一等奖')&&gk<560)
+    return [gradeOf(gk)[0]+' · 竞赛省一','省一写进档案，强基和综合评价都加了分，裸分不够也往上够了一档。'];
+
+  /* 艺考：专业 300 分 + 文化，综合分 = 专业×750/300×50% + 文化×50% */
+  if(S.artTrain){
+    const p=artScoreNum();
+    if(/不合格/.test(S.artProv||'')||(p&&p<225))return ['艺考失利 · 回文化课','专业统考连 225 都没到，统考不合格，专业课这半年白发，只能拿文化分去填志愿。'];
+    const comp=Math.round(p*2.5*0.5+gk*0.5);
+    S.artComp=comp;
+    const cert=/合格证/.test(S.artSchool||'');
+    if(gk<343)return ['艺术类专科 / 文化课没过线','专业 '+p+' 分，综合分 '+comp+'，但艺术类本科文化线一般不低于普通本科线的 75%，你文化没过线，只能走专科。'];
+    if(comp>=560&&cert)return ['顶尖艺术院校（校考合格）','专业 '+p+' 分，综合分 '+comp+'，校考还拿了合格证，排进了小圈。'];
+    if(comp>=500)return ['211 / 艺术类本科（统考）','专业 '+p+' 分，综合分 '+comp+'，按专业 50% + 文化 50% 投档，录了省外一所还不错的学校。'];
+    if(comp>=430)return ['艺术类本科','专业 '+p+' 分，综合分 '+comp+'，录了省内一所艺术类本科。'];
+    return ['艺术类专科','专业 '+p+' 分，综合分 '+comp+'，本科没够上。'];
+  }
+
+  /* 体育：专业 100 分 + 文化，综合分 = 专业×750/100×70% + 文化×30% */
+  if(S.sportExam){
+    const p=sportScoreNum();
+    const comp=Math.round(p*7.5*0.7+gk*0.3);
+    S.sportComp=comp;
+    if(gk<297)return ['体育类专科 / 文化课没过线','体育专业 '+p+' 分，综合分 '+comp+'，但体育类本科文化线是普通一段线的 65%，你没够。'];
+    if(comp>=560)return ['985 / 211（体育类）','专业 '+p+' 分，综合分 '+comp+'，体育类里的好学校能挑。'];
+    if(comp>=500)return ['体育类本科','专业 '+p+' 分，综合分 '+comp+'，录了省内一所体育类本科。'];
+    if(comp>=430)return ['体育类本科（民办）','专业 '+p+' 分，综合分 '+comp+'，公办的没够，走了民办。'];
+    return ['体育类专科','专业 '+p+' 分，综合分 '+comp+'，本科线差一点。'];
+  }
+
+  /* 高二提前高考：中科大少年班 / 少创班 */
+  if(S.earlyGk==='报名，高二就去考'){
+    if(gk>=547)return ['中科大少年班（高二录取）','高二就进了考场，分够了特殊类型线，少年班一年全国录 50 人上下，你占了一个。'];
+    return ['少年班没过 · 回高三','高二去考了一趟，分数没到少年班的线，回来接着读高三，比同届多考了一次。'];
+  }
+  return null;
+}
 function finish(){
   let gk=gkScore();
   if(S.gkTotal)gk=clamp(S.gkTotal,0,750);
   else if(S.gkScore){const mm=String(S.gkScore).match(/(\d+)[–-](\d+)/);if(mm)gk=Math.round((+mm[1]+ +mm[2])/2);}
-  if(S.repeat==='复读一年，再拼一次')gk=Math.min(750,gk+ri(35,75));
-  else if(S.repeat==='复读两年，非走不可')gk=Math.min(750,gk+ri(55,105));
+  let gkFirst=gk;
+  if(String(S.repeat||'').indexOf('复读')===0&&S.repeatGk){
+    const mm=String(S.repeatGk).match(/(\d+)[–-](\d+)/);
+    let g2=mm?Math.round((+mm[1]+ +mm[2])/2):gk;
+    const y=S.repeatYear||'';
+    if(/六点起/.test(y))g2+=ri(8,30);
+    else if(/跟上/.test(y))g2+=ri(3,18);
+    else if(/重来的人/.test(y))g2+=ri(2,14);
+    else if(/轻敌/.test(y))g2-=ri(0,22);
+    else if(/药/.test(y))g2-=ri(5,28);
+    if(S.repeatWhere==='民办复读学校，全封闭')g2+=ri(5,20);
+    else if(S.repeatWhere==='边打工边复习')g2-=ri(5,25);
+    gk=clamp(Math.round(g2+ri(-12,12)),0,750);
+    S.gkFirst=gkFirst;S.repeatDelta=gk-gkFirst;
+  }
   if(S.afterLeave==='转去职校学门技术'&&gk<400)gk=Math.min(750,gk+ri(10,30));
   S.gk=gk;S.done=true;
   let [grade,note]=gradeOf(gk);
@@ -2890,6 +3205,7 @@ function finish(){
   else if(S.afterGk==='回家接家里的生意'){grade='回家接生意';note='分数够不够已经不重要了。毕业那年你进了自家公司，从最底下的岗位开始。';}
   const tp=talentPath(gk);
   if(tp){const [g,n]=tp.split('|');grade=g;S.gkNote=n;}
+  const spRes=specialOutcome(gk);
   const reb=rebOf();
   if(/中专|技校/.test(S.school||'')){
     grade=S.zhiGk||'中职毕业';
@@ -2940,6 +3256,17 @@ function finish(){
     else if(gap<=-8)tag='结局 · 考砸了';
     else tag='结局 · 平稳收场';
   }
+  if(spRes&&!S.crisis&&!S.leave){grade=spRes[0];note=spRes[1];S.gkNote=note;}
+  if(/保送|强基破格|艺术类|顶尖艺术院校|体育类|少年班/.test(grade))tag='结局 · 走了特长这条路';
+  let repTag='';
+  if(String(S.repeat||'').indexOf('复读')===0&&S.repeatGk){
+    const d=S.repeatDelta||0;
+    repTag=d>=40?'复读上岸':d>=8?'复读 · 小步提升':'复读还是没上去';
+    note=(d>=40?'多读的那一年没白读，涨了 '+d+' 分。':d>=8?'一年下来涨了 '+d+' 分。':'又一年过去，只动了 '+d+' 分。')+
+      '从 '+S.gkFirst+' 走到 '+gk+(S.repeatWhere==='边打工边复习'?'，还是边打工边复习的那一年。':'。');
+    S.gkNote=note;
+    tag='结局 · '+repTag;
+  }
   const ft=$('#finTag');if(ft)ft.textContent=tag;
   if(S.marry||S.kid||S.preg){
     const bits=[];
@@ -2957,7 +3284,10 @@ function finish(){
     ['班主任',S.teacher?S.teacher+'老师 · '+(S.teacherTraits[S.teacher]||''):'—'],
     ['父亲',S.father.name?S.father.name+(S.father.trait?' · '+S.father.trait:''):'—'],
     ['母亲',S.mother.name?S.mother.name+(S.mother.trait?' · '+S.mother.trait:''):'—'],
-    ['选科',selText()||'—'],['心态',S.san+' / 100'],
+    ['选科',selText()||'—'],
+    ['赋分',(()=>{const d=(S.gkDetail||[]).filter(x=>x.fu);return d.length?d.map(x=>x.k+' '+x.raw+'→'+x.v).join('，'):'—';})()],
+    ['专业分',S.artComp?('统考 '+ (artScoreNum()||'—') +' / 300 · 综合分 '+S.artComp):(S.sportComp?('统考 '+(sportScoreNum()||'—')+' / 100 · 综合分 '+S.sportComp):(S.compFinal||'—'))],
+    ['心态',S.san+' / 100'],
     ['三好学生',S.meritN+' 次'],['零花钱余额','¥'+Math.round(S.money)]
   ].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
   try{
@@ -3137,6 +3467,7 @@ function startNew(){
   S.sid='s'+Date.now().toString(36)+Math.floor(Math.random()*900+100);
   if(S.name){makeParents();}
   setScreen('game');
+  STEPHIST=[];pushHist();
   renderStepInfo();drawCurrent(wheel.angle);renderProfile();renderLogs();
   $('#resBox').innerHTML='';
   autoSave();
@@ -3163,7 +3494,13 @@ $('#btnHome').onclick=()=>{setScreen('home');drawHome();};
 const ENDINGS=['省排名前列 · 顶尖 985','985','211','一本','二本','民办本科 / 压线本科','专科','专科（民办）',
   '落榜 / 复读','落榜 · 去职校学技术','落榜 · 先打工一年','休学一年 · 回学校','休学一年 · 打工','休学 · 之后去了职校','休学 · 在家',
   '休学 · 在家治疗','进厂','打工 / 进厂','跟人混社会','进了少管所 / 判了缓刑','单招进了大专','职教高考上了本科','直接就业，学了门手艺',
-  '平稳收场','超常发挥','逆袭','考砸了','崩盘','提前离场','那天被劝下来了','换条路走'];
+  '平稳收场','超常发挥','逆袭','考砸了','崩盘','提前离场','那天被劝下来了','换条路走',
+  '保送 清华 / 北大（竞赛国家集训队）','清北强基破格（竞赛金牌）','985 强基破格（竞赛银牌）',
+  '顶尖艺术院校（校考合格）','211 / 艺术类本科（统考）','艺术类本科','艺术类专科','艺考失利 · 回文化课',
+  '复读上岸','复读 · 小步提升','复读还是没上去','走了特长这条路',
+  '强基破格（竞赛金牌 · 未进国集）','体育类本科','体育类本科（民办）','体育类专科',
+  '体育类专科 / 文化课没过线','985 / 211（体育类）','中科大少年班（高二录取）','少年班没过 · 回高三',
+  '艺术类专科 / 文化课没过线'];
 $('#btnEndings').onclick=()=>{
   let got=[];try{got=JSON.parse(localStorage.getItem('gk_endings_v1')||'[]');}catch(e){}
   const h='<h3>结局表</h3><div class="ends">'+ENDINGS.map(e=>
