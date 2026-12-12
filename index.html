@@ -147,6 +147,14 @@ body{font-size:14px}
 .nsInput:focus{outline:none;border-color:#d0211c}
 .nsPair{display:flex;gap:8px;margin-top:8px}
 .nsInput.sm{margin-top:0;padding:9px 10px;font-size:13px;letter-spacing:.02em}
+.nsLine{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.nsLine .nsInput{flex:1 1 auto;width:auto;min-width:0;margin-top:0}
+.nsPair{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.nsPair .nsLine{flex:1 1 0;min-width:0;margin-top:0}
+.nsMini{flex:0 0 44px;border:1.5px solid #111;background:#fff;color:#111;font-size:13px;font-weight:700;
+  letter-spacing:.04em;cursor:pointer;padding:0;font-family:inherit}
+.nsMini:active{background:#111;color:#fff}
+.nsHint{margin-top:8px;font-size:11px;line-height:1.5;color:#8a8378;letter-spacing:.02em}
 .nsRow{display:flex;gap:10px;margin-top:12px}
 .nsBtn{flex:1;border:1.5px solid #111;background:#fff;color:#111;padding:11px;font-size:14px;
   letter-spacing:.1em;cursor:pointer}
@@ -563,13 +571,16 @@ body.choice #choiceBox{margin-top:10px}
 
     <div id="nameStep" class="hide">
       
-      <input class="nsInput" id="nsInput" maxlength="8" placeholder="姓名" autocomplete="off">
-      <div class="nsPair">
-        <input class="nsInput sm" id="nsDad" maxlength="8" placeholder="爸爸（留空自动）" autocomplete="off">
-        <input class="nsInput sm" id="nsMom" maxlength="8" placeholder="妈妈（留空自动）" autocomplete="off">
+      <div class="nsLine">
+        <input class="nsInput" id="nsInput" maxlength="8" placeholder="姓名" autocomplete="off">
+        <button class="nsMini" id="nsRand">抽</button>
       </div>
+      <div class="nsPair">
+        <div class="nsLine"><input class="nsInput sm" id="nsDad" maxlength="8" placeholder="爸爸" autocomplete="off"><button class="nsMini" id="nsRandDad">抽</button></div>
+        <div class="nsLine"><input class="nsInput sm" id="nsMom" maxlength="8" placeholder="妈妈" autocomplete="off"><button class="nsMini" id="nsRandMom">抽</button></div>
+      </div>
+      <div class="nsHint">爸妈留空就自动起名：爸爸同你的姓，妈妈随另一个姓。三个「抽」各管各的。</div>
       <div class="nsRow">
-        <button class="nsBtn" id="nsRand">随机一个</button>
         <button class="nsBtn main" id="nsOk">就用这个</button>
       </div>
     </div>
@@ -2174,9 +2185,21 @@ function renderNameStep(st){
   setTimeout(()=>{try{inp.focus();}catch(e){}},120);
   $('#nsRand').onclick=()=>{
     inp.value=randomName(S.sex||'男');
-    const sur=surnameOf(inp.value);
+  };
+  const rDad=$('#nsRandDad');
+  if(rDad)rDad.onclick=()=>{
+    const sur=surnameOf(inp.value.trim())||(Math.random()<.08?pickR(SUR2):pickR(SUR));
     if(dadI)dadI.value=sur+pickR(ADULT_M);
-    if(momI)momI.value=(Math.random()<.08?pickR(SUR2):pickR(SUR))+pickR(ADULT_F);
+  };
+  const rMom=$('#nsRandMom');
+  if(rMom)rMom.onclick=()=>{
+    const dsur=dadI?surnameOf(dadI.value.trim()):'';
+    let sur='';
+    for(let i=0;i<20;i++){
+      sur=(Math.random()<.08?pickR(SUR2):pickR(SUR));
+      if(sur!==dsur)break;
+    }
+    if(momI)momI.value=sur+pickR(ADULT_F);
   };
   $('#nsOk').onclick=()=>{
     const v=inp.value.trim();
