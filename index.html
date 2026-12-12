@@ -251,6 +251,13 @@ body{font-size:14px}
 .slot .i{flex:1;min-width:0}
 .slot .i b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .i small{font-size:10.5px;color:var(--ink3)}
+.slotcap{font:700 11px/1 "Noto Sans SC",sans-serif;letter-spacing:.18em;color:#8a8a8a;margin:6px 0 8px}
+.slotinfo{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}
+.slotinfo>div{display:flex;gap:10px;font-size:12.5px;line-height:1.7;border-bottom:1px dashed #e6e6e6;padding-bottom:2px}
+.slotinfo span{color:#8a8a8a;flex:0 0 62px}
+.slotinfo b{font-weight:600;color:#111;flex:1}
+.slotrow{display:flex;gap:8px;margin-top:6px}
+.slotrow button{flex:1;padding:10px;border:1.2px solid #111;background:#fff;font:700 13px/1 "Noto Serif SC",serif}
 .slot button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:11.5px;color:var(--blue);cursor:pointer;white-space:nowrap}
 .slot button.del{color:var(--red)}
 .sheet .close{width:100%;margin-top:6px;border:none;border-radius:12px;padding:12px;background:rgba(31,58,104,.08);color:var(--blue);font-size:13px;cursor:pointer}
@@ -302,7 +309,15 @@ body::before{display:none}
 .res .rk{letter-spacing:.24em;color:#d0211c}
 .res .rbig{color:#111;letter-spacing:1px}
 .res .rdesc{color:#4d4d4a}
-.nextbtn{background:#d0211c;border-radius:0;letter-spacing:.22em;box-shadow:none}
+.nextbtn{background:#d0211c;border-radius:0;letter-spacing:.22em;box-shadow:none;
+  border:1.5px solid #111;padding:12px 0;margin:0;box-sizing:border-box}
+.resnav{display:flex;gap:8px;margin-top:12px}
+.resnav .nextbtn,.resnav .prevbtn{flex:1;margin:0;height:44px;padding:0;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid #111;border-radius:0;box-sizing:border-box;font:700 15px/1 "Noto Serif SC",serif;letter-spacing:.18em;cursor:pointer}
+.resnav .prevbtn{background:#fff;color:#111}
+.resnav .prevbtn:active{background:#eee}
+.resnav .nextbtn{background:#d0211c;color:#fff}
+.resnav .nextbtn:active{background:#b01a16}
 .nextbtn:active{background:#b01a16}
 .sechd b{letter-spacing:3px;color:#111}
 .sechd .ln{background:#c9c9c4}
@@ -372,7 +387,7 @@ body::before{display:none}
 .cover .cvsub{font:700 13px/1.6 "Noto Serif SC",serif;letter-spacing:.28em;color:#d0211c}
 .cover .cvmeta{margin-top:18px;font:12px/1.9 "Noto Sans SC",sans-serif;letter-spacing:.14em;color:#555}
 .cover .cvnote{margin-top:10px;font:12px/1.8 "Noto Sans SC",sans-serif;color:#8a8a8a}
-.modes{display:flex;gap:10px;margin:0 0 14px}
+.modes{display:flex;gap:10px;margin:16px 0}
 .modebtn{flex:1;padding:12px 0;background:#fff;border:1.5px solid #111;font:700 15px/1 "Noto Serif SC",serif;letter-spacing:.12em;color:#111}
 .modebtn.on{background:#111;color:#fff}
 .progwrap{margin-top:8px}
@@ -2039,9 +2054,9 @@ function showResBatch(st,rows){
       '<div class="rk">'+st.name+'</div>'+
       '<div class="slist">'+rows.map(([a,b])=>
         '<div class="srow"><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div>'+
-      '<button class="nextbtn" id="btnNext">下个</button>'+
+      resNavHTML()+
     '</div>';
-  $('#btnNext').onclick=()=>advance();
+  wireNav(false,advance);
   renderProfile();renderLogs();autoSave();
   setTimeout(()=>{const r=document.querySelector('.res');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
 }
@@ -2226,19 +2241,43 @@ function showRes(st,label,opt,prob,keep){
     '<div class="res">'+
       '<div class="rk">'+st.name+(st.seq?' · '+st.seq:'')+'</div>'+
       '<div class="rbig">'+label+'</div>'+
-      '<button class="nextbtn" id="btnNext">'+(keep?'再抽一次':'下个')+'</button>'+
+      (keep?'<div class="resnav"><button class="nextbtn" id="btnNext">再抽一次</button></div>':resNavHTML())+
 
     '</div>';
-  $('#btnNext').onclick=()=>{
-    if(keep){$('#resBox').innerHTML='';drawCurrent(wheel.angle);}
-    else advance();
-  };
+  if(keep){
+    const n0=$('#btnNext');if(n0)n0.onclick=()=>{$('#resBox').innerHTML='';drawCurrent(wheel.angle);};
+  }else{
+    wireNav(false,advance);
+  }
 
   renderProfile();renderLogs();autoSave();
   setTimeout(()=>{const r=document.querySelector('.res');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
 }
 
-let SNAP=null;
+let SNAP=null, STEPHIST=[];
+function pushHist(){
+  try{const c=JSON.parse(JSON.stringify(S));STEPHIST.push(c);if(STEPHIST.length>80)STEPHIST.shift();}catch(e){}
+}
+function prevStep(){
+  if(!STEPHIST.length)return;
+  const c=STEPHIST.pop();
+  S=c;
+  $('#resBox').innerHTML='';
+  wheel.angle=INIT();
+  renderStepInfo();drawCurrent(wheel.angle);renderProfile();renderLogs();autoSave();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function canPrev(){return S&&S.qi>0&&STEPHIST.length>0;}
+function resNavHTML(){
+  const p=canPrev();
+  return '<div class="resnav'+(p?' two':'')+'">'+
+    (p?'<button class="prevbtn" id="btnPrev">上一个</button>':'')+
+    '<button class="nextbtn" id="btnNext">下一个</button></div>';
+}
+function wireNav(keep,onNext){
+  const n=$('#btnNext');if(n)n.onclick=onNext||advance;
+  const p=$('#btnPrev');if(p)p.onclick=prevStep;
+}
 function takeSnap(){
   try{const c=JSON.parse(JSON.stringify(S));delete c.queue;delete c._res;delete c._pick;SNAP=c;}catch(e){SNAP=null;}
 }
@@ -2254,6 +2293,7 @@ function restoreSnap(){
   return true;
 }
 function advance(){
+  pushHist();
   const st=curStep();
   if(st&&st.multi){delete st._got;delete st._opts;delete st.seq;}
   S.qi++;
@@ -2669,10 +2709,11 @@ function finishGridSan(st){
 }
 
 /* ================= 档案渲染 ================= */
-function selText(){
-  const d=S.direction||'', sec=(S.second||[]);
-  const t=S.track||'';
-  if(t.indexOf('固定')>=0) return (S.combo||'')?S.combo+'（学校给定）':'';
+function selText(x){
+  const T=x||S;
+  const d=T.direction||'', sec=(T.second||[]);
+  const t=T.track||'';
+  if(t.indexOf('固定')>=0) return (T.combo||'')?T.combo+'（学校给定）':'';
   if(t.indexOf('3+3')>=0) return (sec.length?sec.join('+')+'（六选三）':'');
   if(t.indexOf('3+1+2')>=0) return (d?((d.replace('方向','')+'/'+sec.join('/'))):'');
   if(t.indexOf('传统')>=0) return (d?d+(sec.length?('（'+sec.join('')+'）'):''):'');
@@ -2932,8 +2973,70 @@ function finish(){
 }
 
 /* ================= 存档 ================= */
-const LS_SLOTS='gk_wheel_slots_v7',LS_AUTO='gk_wheel_auto_v7';
-function autoSave(){try{localStorage.setItem(LS_AUTO,JSON.stringify({ts:Date.now(),S}));}catch(e){}}
+const LS_SLOTS='gk_wheel_slots_v7',LS_AUTO='gk_wheel_auto_v7',LS_HIST='gk_wheel_hist_v7';
+const HIST_MAX=10;
+function autoSave(){
+  try{localStorage.setItem(LS_AUTO,JSON.stringify({ts:Date.now(),S}));}catch(e){}
+  histPush();
+}
+function hist(){try{const a=JSON.parse(localStorage.getItem(LS_HIST)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function histWrite(a){try{localStorage.setItem(LS_HIST,JSON.stringify(a));}catch(e){}}
+let pendingHist=null;
+function histRec(){
+  return {sid:S.sid||'x',ts:Date.now(),name:S.name||'未命名',phase:S.phase||'创建人生',
+          step:S.qi||0,total:S.queue?S.queue.length:0,score:Math.round(S.score||0),snap:JSON.parse(JSON.stringify(S))};
+}
+function histPush(){
+  if(!S)return;
+  if(!S.sid)S.sid='s'+Date.now().toString(36);
+  const a=hist();const i=a.findIndex(x=>x.sid===S.sid);
+  if(i>=0){a[i]=histRec();histWrite(a);return;}
+  if(a.length<HIST_MAX){a.push(histRec());histWrite(a);return;}
+  pendingHist=histRec();
+  showHistAsk();
+}
+function showHistAsk(){
+  if(document.getElementById('histAsk'))return;
+  const d=document.createElement('div');
+  d.id='histAsk';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:12px;z-index:95;background:#111;color:#fff;'+
+    'padding:10px 12px;display:flex;align-items:center;gap:10px;font:13px/1.4 "Noto Sans SC",sans-serif;border-radius:8px';
+  d.innerHTML='<span style="flex:1">自动存档已满 10 条，替换最早的那条？</span>'+
+    '<button id="histY" style="background:#fff;color:#111;border:0;padding:6px 10px;font-weight:700">替换</button>'+
+    '<button id="histN" style="background:none;color:#bbb;border:1px solid #555;padding:6px 10px">不用</button>';
+  document.body.appendChild(d);
+  const kill=()=>{const e=document.getElementById('histAsk');if(e)e.remove();pendingHist=null;};
+  document.getElementById('histY').onclick=()=>{
+    const a=hist();if(pendingHist){a.sort((x,y)=>x.ts-y.ts);a.shift();a.push(pendingHist);histWrite(a);}
+    kill();
+  };
+  document.getElementById('histN').onclick=kill;
+  setTimeout(()=>{if(document.getElementById('histAsk'))kill();},12000);
+}
+function infoRows(x){
+  const rows=[],add=(k,v)=>{if(v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length))rows.push([k,Array.isArray(v)?v.join(' / '):v])};
+  const pn=p=>p&&p.name?(p.name+(p.status&&p.status!=='健在'?'（'+p.status+'）':'')+(p.job?' · '+p.job:'')+(p.trait?' · '+p.trait:'')):'';
+  add('进度',(x.phase||'创建人生')+(x.queue?' · '+x.qi+'/'+x.queue.length+' 步':''));
+  add('性别',x.sex);add('学校',x.school);add('选科',(()=>{try{return selText(x)}catch(e){return ''}})());
+  add('成绩',Math.round(x.score||0)+' / 750');add('心态',Math.round(x.san||0));add('智商',x.iq);
+  add('家境',x.moneyLv||x.econ);add('住校',x.dorm===true?'住校':x.dorm===false?'走读':'');
+  add('父亲',pn(x.father));add('母亲',pn(x.mother));
+  add('管理',x.manage);add('班主任',x.teacher?x.teacher+'老师 · '+((x.teacherTraits||{})[x.teacher]||''):'');
+  add('身高体重',(x.height?x.height+'cm':'')+(x.weight?' / '+x.weight+'kg':''));
+  return rows;
+}
+window.__histDetail=(idx)=>{
+  const a=hist();const r=a[idx];if(!r)return;
+  const rows=infoRows(r.snap||{});
+  const h='<h3>'+r.name+'</h3><div class="slotinfo">'+rows.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+
+    '</div><div class="slotrow"><button onclick="__histLoad('+idx+')">读取这局</button>'+
+    '<button class="close" onclick="closeSheet()">返回</button></div>';
+  openSheet(h);
+};
+window.__histLoad=(idx)=>{
+  const a=hist();const r=a[idx];if(!r)return;
+  S=JSON.parse(JSON.stringify(r.snap));closeSheet();restore();
+};
 function loadAuto(){try{const d=JSON.parse(localStorage.getItem(LS_AUTO)||'null');if(d&&d.S&&d.S.v===7)return d;}catch(e){}return null;}
 function slots(){try{return JSON.parse(localStorage.getItem(LS_SLOTS)||'[]');}catch(e){return [];}}
 function saveSlot(i){
@@ -2952,6 +3055,18 @@ function slotLine(s,i,mode){
 function slotsHTML(){
   const arr=slots();
   let h='<h3>存档</h3>';
+  const ha=hist().map((r,i)=>({r,i})).sort((a,b)=>b.r.ts-a.r.ts);
+  if(ha.length){
+    h+='<div class="slotcap">自动存档 · 最近 '+ha.length+' 局</div>';
+    h+=ha.map(({r,i})=>
+      '<div class="slot"><div class="i" onclick="__histDetail('+i+')" style="cursor:pointer">'+
+        '<b>'+r.name+' · '+(r.phase||'创建人生')+'</b>'+
+        '<small>'+new Date(r.ts).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+
+        ' · '+r.step+'/'+r.total+' 步 · '+r.score+' 分</small></div>'+
+        '<button onclick="__histLoad('+i+')">读取</button></div>'
+    ).join('');
+  }
+  h+='<div class="slotcap">手动存档</div>';
   for(let i=0;i<SLOT_N;i++)h+=slotLine(arr[i],i,'load');
   h+='<button class="close" onclick="closeSheet()">关闭</button>';
   return h;
@@ -2990,7 +3105,7 @@ function setPlayMode(m){
   document.body.classList.toggle('choice',m==='choice');
   const g=$('#gameHub');if(g)g.style.display=m==='choice'?'none':'';
   if(m==='wheel'){const cv=$('#gameCanvas');if(cv)cv.classList.remove('hide');}
-  const bn=$('#brandName');if(bn)bn.textContent=m==='choice'?'高中大选择':'高中生大转盘';
+  const bn=$('#brandName');if(bn)bn.textContent=m==='choice'?'高中生大选择':'高中生大转盘';
   if(S&&!S.done&&$('#game')&&!$('#game').classList.contains('hide')){renderStepInfo();drawCurrent(wheel.angle);}
 }
 $('#modeWheel').onclick=()=>setPlayMode('wheel');
@@ -3019,6 +3134,7 @@ function startNew(){
   if(want){S.name=want;S.nameAuto=false;}
   S.queue=plan();
   S.mode=playMode;S.qi=0;S.phase='创建人生';wheel.angle=INIT();takeSnap();
+  S.sid='s'+Date.now().toString(36)+Math.floor(Math.random()*900+100);
   if(S.name){makeParents();}
   setScreen('game');
   renderStepInfo();drawCurrent(wheel.angle);renderProfile();renderLogs();
