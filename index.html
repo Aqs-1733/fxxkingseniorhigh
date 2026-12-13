@@ -3533,10 +3533,10 @@ function finish(){
   else if(grade.indexOf('进厂')>=0||grade.indexOf('混社会')>=0||grade.indexOf('少管所')>=0||grade.indexOf('打工')>=0)tag='结局 · 提前离场';
   else if(base!==null){
     const gap=(gk/750-base)*100;
-    if(gap>=13)tag='结局 · 逆袭';
-    else if(gap>=7)tag='结局 · 超常发挥';
-    else if(gap<=-16)tag='结局 · 崩盘';
-    else if(gap<=-8)tag='结局 · 考砸了';
+    if(gap>=13)tag=base>=0.62?'结局 · 出类拔萃':'结局 · 逆袭';
+    else if(gap>=7)tag=base>=0.62?'结局 · 稳定发挥':'结局 · 超常发挥';
+    else if(gap<=-16)tag=base<=0.38?'结局 · 正常水平':'结局 · 崩盘';
+    else if(gap<=-8)tag=base<=0.38?'结局 · 正常水平':'结局 · 考砸了';
     else tag='结局 · 平稳收场';
   }
   if(spRes&&!S.crisis&&!S.leave){grade=spRes[0];note=spRes[1];S.gkNote=note;}
@@ -3551,13 +3551,6 @@ function finish(){
     tag='结局 · '+repTag;
   }
   const ft=$('#finTag');if(ft)ft.textContent=tag;
-  if(S.marry||S.kid||S.preg){
-    const bits=[];
-    if(S.marry)bits.push(S.marry);
-    if(S.preg&&/有了/.test(S.preg))bits.push(S.preg);
-    if(S.kid)bits.push(S.kid==='没有'?'没有要孩子':(S.kid==='三个以上'?'有了三个以上的孩子':'有了'+S.kid+'孩子'));
-    if(bits.length)S.gkNote=((S.gkNote||'')+'　后来：'+bits.join('，')+'。');
-  }
   S.gkGrade=grade;
   $('#finGk').innerHTML=gk+'<i>/750</i>';
   $('#finGrade').textContent=grade;
@@ -4314,7 +4307,7 @@ $('#btnHome').onclick=()=>{setScreen('home');drawHome();};
 const ENDINGS=['省排名前列 · 顶尖 985','985','211','一本','二本','民办本科 / 压线本科','专科','专科（民办）',
   '落榜 / 复读','落榜 · 去职校学技术','落榜 · 先打工一年','休学一年 · 回学校','休学一年 · 打工','休学 · 之后去了职校','休学 · 在家',
   '休学 · 在家治疗','进厂','打工 / 进厂','跟人混社会','进了少管所 / 判了缓刑','单招进了大专','职教高考上了本科','直接就业，学了门手艺',
-  '平稳收场','超常发挥','逆袭','考砸了','崩盘','提前离场','那天被劝下来了','换条路走',
+  '平稳收场','稳定发挥','超常发挥','出类拔萃','逆袭','考砸了','正常水平','崩盘','提前离场','那天被劝下来了','换条路走',
   '保送 清华 / 北大（竞赛国家集训队）','清北强基破格（竞赛金牌）','985 强基破格（竞赛银牌）',
   '顶尖艺术院校（校考合格）','211 / 艺术类本科（统考）','艺术类本科','艺术类专科','艺考失利 · 回文化课',
   '复读上岸','复读 · 小步提升','复读还是没上去','走了特长这条路',
