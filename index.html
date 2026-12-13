@@ -13,7 +13,7 @@
   --shadow:0 14px 34px -20px rgba(28,36,48,.45);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{background:#f3ecdc;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
   line-height:1.65;min-height:100vh;overscroll-behavior-y:contain;
   background:
@@ -27,7 +27,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   -webkit-mask-image:radial-gradient(105% 78% at 50% 8%,#000 30%,transparent 92%);
   mask-image:radial-gradient(105% 78% at 50% 8%,#000 30%,transparent 92%)}
 #app{position:relative;z-index:1;max-width:520px;margin:8px auto;padding:0 14px calc(30px + env(safe-area-inset-bottom));
-  background:#fff;border:0}
+  background:#fff;border:0;min-height:calc(100vh - 16px)}
 @media(min-width:900px){#app{max-width:500px;box-shadow:0 0 0 1px rgba(31,58,104,.06),0 30px 80px -50px rgba(28,36,48,.6);
   border-radius:26px;margin:26px auto;padding-bottom:26px;min-height:calc(100vh - 52px)}}
 .hide{display:none!important}
@@ -55,7 +55,11 @@ body{font-size:14px}
 .top{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;
   background:linear-gradient(180deg,rgba(248,243,230,.97),rgba(248,243,230,.9) 72%,rgba(248,243,230,0));
   backdrop-filter:blur(8px)}
-.toprow{display:flex;align-items:center;gap:7px}
+.toprow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;row-gap:6px}
+.toprow{justify-content:flex-end}
+.toprow2{flex-wrap:nowrap;margin-top:6px;justify-content:flex-end;gap:6px}
+.toprow .icobtn,.toprow2 .icobtn{flex:0 0 auto;height:30px;padding:0 11px;display:inline-flex;align-items:center;
+  justify-content:center;line-height:1;font-size:11.5px}
 .brand{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;letter-spacing:.5px;color:var(--blue);white-space:nowrap}
 .brand small{display:block;font-family:"Noto Sans SC";font-weight:400;font-size:9px;color:var(--ink3);letter-spacing:.14em}
 .spacer{flex:1}
@@ -169,9 +173,11 @@ body{font-size:14px}
 .gridmode .bspin{position:static;transform:none;display:block;margin:14px auto 4px;padding:11px 46px}
 .gnav{display:flex;gap:8px;align-items:center;margin:20px 0 2px}
 .gnav .bspin{position:static;transform:none;flex:1;max-width:none;height:44px;margin:0;padding:0;
-  display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:.18em}
-.gnav .prevspin{flex:1;max-width:none;height:44px;padding:0;border:none;border-radius:0;box-sizing:border-box;
-  background:#fff;color:#111;font:700 14px/1 "Noto Serif SC",serif;letter-spacing:.14em;cursor:pointer}
+  display:flex;align-items:center;justify-content:center;border:1.5px solid #111;border-radius:0;box-sizing:border-box;
+  background:#d0211c;color:#fff;font:700 15px/1 "Noto Serif SC",serif;letter-spacing:.18em;cursor:pointer}
+.gnav .bspin:active{background:#b01a16}
+.gnav .prevspin{flex:1;max-width:none;height:44px;padding:0;border:1.5px solid #111;border-radius:0;box-sizing:border-box;
+  background:#fff;color:#111;font:700 15px/1 "Noto Serif SC",serif;letter-spacing:.18em;cursor:pointer}
 .gnav #bRnd{flex:0 0 auto;max-width:none;height:38px;padding:0 10px;border:none;border-radius:0;background:#fff;color:#8a8378;font:500 13px/1 "Noto Sans SC",sans-serif;letter-spacing:.04em;cursor:pointer}
 .gnav .prevspin:active{background:#eee}
 .wheelbox.compact{aspect-ratio:auto;min-height:0;padding:0;display:none}
@@ -298,7 +304,7 @@ body{font-size:14px}
   --blue:#111111;--blue2:#333333;--red:#d0211c;--green:#1d6b4a;--gold:#b8471f;
   --shadow:none;
 }
-body{background:#111111}
+body{background:#ffffff}
 body::before{display:none}
 @media(min-width:900px){
   #app{margin:26px auto;box-shadow:none;padding-top:2px}
@@ -414,7 +420,7 @@ body::before{display:none}
 .modes{display:flex;gap:10px;margin:16px 0}
 .modebtn{flex:1;padding:12px 0;background:#fff;border:1.5px solid #111;font:700 15px/1 "Noto Serif SC",serif;letter-spacing:.12em;color:#111}
 .modebtn.on{background:#111;color:#fff}
-.progwrap{margin-top:8px}
+.progwrap{display:none!important}
 .progfill.score{background:linear-gradient(90deg,#d0211c,#e8a03a)}
 .choicebox{margin:14px 0 4px;display:flex;flex-direction:column;gap:8px}
 .cbtn{padding:12px 14px;background:#fff;border:1.5px solid #111;text-align:left;font:500 15px/1.4 "Noto Sans SC",sans-serif;color:#111}
@@ -460,19 +466,12 @@ body::before{display:none}
   color:rgba(176,58,46,.85);display:flex;align-items:center;justify-content:center;font:900 15px/1.2 "Noto Serif SC",serif;
   letter-spacing:.06em;transform:rotate(-14deg)}
 /* 涂卡 */
-.sheetbox{background:#fffdf7;border:1.5px solid #111;padding:14px 12px}
+.sheetbox{background:#fff;border:1.5px solid #111;padding:14px 12px}
 .sheetblk{margin-bottom:16px}
 .sheetblk:last-child{margin-bottom:0}
 .shtitle{font:700 13px/1.4 "Noto Sans SC",sans-serif;letter-spacing:.12em;color:#111;border-bottom:1px solid #111;padding-bottom:6px;margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips .bubrow{border:none;background:#f5f0e4;padding:6px 9px 6px 7px;gap:6px}
-.chips .bubrow.on{background:#111;border-color:#111}
-.chips .bubrow.on .bt{color:#fff}
-.chips .bn{width:auto;flex:0 0 auto;color:#8a8378;font-size:11px}
-.chips .bubrow.on .bn{color:#e8c9a0}
-.chips .bub{width:15px;height:10px;flex:0 0 15px;border-width:1.2px}
-.chips .bubrow.on .bub{border-color:#fff}
-.chips .bt{font-size:13px;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px}
+.chips .bubrow{padding:5px 0;border-bottom:none}
 .shtitle b{color:#b03a2e}
 .bubrow{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px dotted #ded8c8;cursor:pointer}
 .bubrow:last-child{border-bottom:none}
@@ -514,6 +513,92 @@ body.choice #choiceBox{margin-top:10px}
 .wlegend{display:none;grid-template-columns:1fr 1fr;gap:3px 12px;margin:12px 6px 0;font:600 12.5px/1.55 "Noto Sans SC",sans-serif;color:#222}
 .wlegend span{display:flex;align-items:baseline;gap:5px}
 .wlegend i{flex:0 0 9px;width:9px;height:9px;border-radius:2px;transform:translateY(-1px)}
+
+/* ===== 玩法模式 / 滚动 / 回看 ===== */
+.styles{display:flex;gap:8px;margin:14px 0 6px}
+.stylebtn{flex:1;padding:10px 0;border:1.2px solid #111;background:#fff;color:#111;
+  font:700 13px/1 "Noto Sans SC",sans-serif;letter-spacing:.1em;cursor:pointer}
+.stylebtn.on{background:#111;color:#fff}
+.stylehint{font:12px/1.6 "Noto Sans SC",sans-serif;color:#8a8378;margin:0 0 14px;letter-spacing:.02em}
+.icobtn.on{background:#111;color:#fff;border-color:#111}
+#scrollPage{max-width:760px;margin:0 auto;padding:0 14px 90px}
+.scTop{z-index:6;background:rgba(248,245,238,.96);backdrop-filter:blur(6px);
+  border-bottom:1.2px solid #111;padding:12px 2px 10px;margin-bottom:14px}
+.scName{font:700 17px/1.4 "Noto Serif SC",serif;letter-spacing:.06em}
+.scMeta{font:12px/1.5 "Noto Sans SC",sans-serif;color:#6a6a66;margin-top:2px;letter-spacing:.04em}
+.scList{display:flex;flex-direction:column;gap:12px}
+.scCard{position:relative;background:#fff;border:1.5px solid #111;padding:14px 12px 12px}
+.scCard.cur{box-shadow:0 2px 0 #111}
+.scCard.done{background:#fff}
+.scCard>.shtitle{padding-right:46px}
+.hrows{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.hrows .bubrow{padding:5px 0;border-bottom:none}
+.scTopRow{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.scTopRow .scName{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px/1.2 "Noto Serif SC",serif}
+.scTopRow .scMeta{display:none}
+.scTopRow .spacer{flex:1}
+.scTopRow .scTopBtn{padding:7px 9px;font-size:12px;letter-spacing:.04em}
+.scTopBtn{border:1.2px solid #111;background:#fff;color:#111;padding:7px 12px;
+  font:700 12px/1 "Noto Sans SC",sans-serif;letter-spacing:.08em;cursor:pointer}
+.scChip{display:inline-block;padding:7px 10px;background:#f5f0e4;color:#111;
+  font:500 13px/1.2 "Noto Sans SC",sans-serif;cursor:pointer;border:1px solid transparent}
+.scChip:hover{border-color:#111}
+.scChip.on{background:#111;color:#fff}
+.scEdit{position:absolute;right:10px;top:10px;background:none;border:none;padding:0;color:#b03a2e;
+  font:700 12px/1 "Noto Sans SC",sans-serif;letter-spacing:.12em;cursor:pointer}
+.scEdit:active{color:#111}
+.scNameBox{display:flex;gap:8px}
+.scInput{flex:1;min-width:0;border:1.2px solid #111;background:#fff;padding:9px 10px;
+  font:600 15px/1 "Noto Sans SC",sans-serif;letter-spacing:.1em}
+.scGo{border:none;background:#111;color:#fff;padding:0 14px;font:700 13px/1 "Noto Sans SC",sans-serif;letter-spacing:.1em;cursor:pointer}
+.scSide{flex:0 0 30px;width:30px;height:27px;padding:0;border:1.2px solid #111;background:#fff;color:#111;cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+.scSide svg{width:15px;height:15px;display:block}
+.scSide:active{background:#eee}
+.scSide.on{background:#111;color:#fff}
+.scPanel{position:fixed;left:0;top:0;bottom:0;width:78%;max-width:300px;z-index:70;background:#fff;
+  border-right:1.6px solid #111;overflow:auto;box-shadow:4px 0 16px rgba(0,0,0,.12)}
+.scPanelIn{padding:14px 12px 24px}
+.scSpin{right:10px}
+.scWheelBox{position:fixed;inset:0;z-index:90;background:rgba(17,17,17,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+.scWheelBox.hide{display:none}
+.swCard{background:#fff;border:1.6px solid #111;width:100%;max-width:360px;padding:12px 14px 14px}
+.swHead{display:flex;align-items:center;gap:8px;border-bottom:1.2px solid #111;padding-bottom:8px;margin-bottom:10px}
+.swHead b{font:700 13px/1.6 "Noto Sans SC",sans-serif;letter-spacing:.06em;color:#111}
+.swHead .swX{margin-left:auto;border:0;background:none;font:400 20px/1 -apple-system,sans-serif;color:#8d8d88;cursor:pointer;padding:0}
+.swWrap{position:relative;width:100%;aspect-ratio:1;margin:0 auto}
+.swWrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.swPtr{position:absolute;left:50%;top:-1px;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:13px solid #d0211c;z-index:2}
+.swGo{width:100%;margin-top:12px;border:0;background:#d0211c;color:#fff;font:700 14px/1 "Noto Sans SC",sans-serif;letter-spacing:.2em;padding:12px 0;cursor:pointer}
+.swGo:disabled{opacity:.55}
+.scPclose{float:right;margin:-4px -2px 0 0;width:26px;height:26px;border:0;background:none;font:400 20px/1 -apple-system,sans-serif;color:#8d8d88;cursor:pointer;padding:0}
+.scPtitle{font:700 13px/1.5 "Noto Sans SC",sans-serif;letter-spacing:.1em;padding-bottom:8px;border-bottom:1.2px solid #111;margin-bottom:8px}
+.scPitem{display:flex;align-items:baseline;gap:7px;padding:8px 2px;border-bottom:1px dotted #ded8c8;cursor:pointer}
+.scPitem span{font:700 10.5px/1 "Noto Serif SC",serif;color:#b03a2e}
+.scPitem b{font:600 12.5px/1.4 "Noto Sans SC",sans-serif;flex:1}
+.scPitem i{font-style:normal;font:11px/1.4 "Noto Sans SC",sans-serif;color:#8a8378;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scPitem.cur{background:#fff;box-shadow:inset 2px 0 0 #b03a2e;padding-left:8px}
+.scWheelWrap{position:relative;width:100%;max-width:320px;aspect-ratio:1;margin:2px auto 0}
+.scWheelWrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scPtr{position:absolute;left:50%;top:-1px;transform:translateX(-50%);width:0;height:0;
+  border-left:7px solid transparent;border-right:7px solid transparent;border-top:13px solid #d0211c;z-index:2}
+.scLegend{display:flex;flex-wrap:wrap;gap:3px 14px;margin:6px 0 2px;
+  font:500 11.5px/1.6 "Noto Sans SC",sans-serif;color:#4d4d4a}
+.scLegend b{font:700 10.5px/1 "Noto Serif SC",serif;color:#b03a2e;margin-right:2px}
+.scSpinGo{width:100%;margin-top:12px;border:0;background:#d0211c;color:#fff;
+  font:700 14px/1 "Noto Sans SC",sans-serif;letter-spacing:.2em;padding:11px 0;cursor:pointer}
+.scSpinGo:disabled{opacity:.55}
+.scNextBtn{width:100%;margin-top:10px;border:1.6px solid #111;background:#fff;color:#111;
+  font:700 14px/1 "Noto Sans SC",sans-serif;letter-spacing:.2em;padding:11px 0;cursor:pointer}
+.scAuto{padding:30px 0;text-align:center;font:500 13px/1.6 "Noto Sans SC",sans-serif;color:#8d8d88;letter-spacing:.12em}
+.scBar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:rgba(248,245,238,.97);border-top:1.2px solid #111}
+.scNav{flex:1;height:42px;border:1.2px solid #111;background:#fff;color:#111;
+  font:700 14px/1 "Noto Sans SC",sans-serif;letter-spacing:.14em;cursor:pointer}
+.scNav.main{background:#d0211c;border-color:#d0211c;color:#fff}
+.scIdx{font:12px/1 "Noto Sans SC",sans-serif;color:#6a6a66;letter-spacing:.06em}
+.scEmpty{font:13px/1.6 "Noto Sans SC",sans-serif;color:#8a8378;padding:30px 0;text-align:center}
+
 </style>
 </head>
 <body>
@@ -532,9 +617,16 @@ body.choice #choiceBox{margin-top:10px}
     <div class="toprow">
       <div class="brand" id="brandName">高中生大转盘</div>
       <div class="spacer"></div>
-      <button class="icobtn" id="btnSpeed">速度 · 正常</button>
-      <button class="icobtn hide" id="btnSave">存档</button>
+      <button class="icobtn hide" id="btnRestart">重开</button>
       <button class="icobtn" id="btnSlots">存档位</button>
+    </div>
+    <div class="toprow toprow2">
+      <button class="scSide hide" id="scSide" aria-label="步骤记录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="3.4"/><line x1="9.4" y1="4.2" x2="9.4" y2="19.8"/></svg></button>
+      <div class="spacer"></div>
+      <button class="icobtn" id="btnSpeed">速度 · 正常</button>
+      <button class="icobtn hide" id="btnViewStep">分步</button>
+      <button class="icobtn hide" id="btnViewScroll">滚动</button>
+      <button class="icobtn hide" id="btnSave">存档</button>
     </div>
     <div class="progwrap hide" id="progWrap">
       <div class="progline"><i class="progfill" id="progFill"></i></div>
@@ -557,6 +649,11 @@ body.choice #choiceBox{margin-top:10px}
     <div class="modes">
       <button class="modebtn on" id="modeWheel">转盘模式</button>
       <button class="modebtn" id="modeChoice">选择模式</button>
+    </div>
+    <div class="styles">
+      <button class="stylebtn on" id="st_full">完整模式</button>
+      <button class="stylebtn" id="st_quick">快速模式</button>
+      <button class="stylebtn" id="st_one">一键模式</button>
     </div>
     <div class="cta">
       <input class="nameInput" id="nameInput" maxlength="8" placeholder="姓名" autocomplete="off">
@@ -591,7 +688,6 @@ body.choice #choiceBox{margin-top:10px}
         <div class="nsLine"><input class="nsInput sm" id="nsDad" maxlength="8" placeholder="爸爸" autocomplete="off"><button class="nsMini" id="nsRandDad">抽</button></div>
         <div class="nsLine"><input class="nsInput sm" id="nsMom" maxlength="8" placeholder="妈妈" autocomplete="off"><button class="nsMini" id="nsRandMom">抽</button></div>
       </div>
-      <div class="nsHint">爸妈留空就自动起名：爸爸同你的姓，妈妈随另一个姓。三个「抽」各管各的。</div>
       <div class="nsRow">
         <button class="nsBtn main" id="nsOk">就用这个</button>
       </div>
@@ -624,6 +720,28 @@ body.choice #choiceBox{margin-top:10px}
     </div>
   </section>
 
+  <section id="scrollPage" class="hide">
+    <div class="scTop">
+      <div class="scTopRow">
+        <div class="scName" id="scName"></div>
+        <div class="scMeta" id="scMeta"></div>
+        <div class="spacer"></div>
+        <button class="scTopBtn" id="scSaveBtn">存档</button>
+        <button class="scTopBtn" id="scRestartBtn">重开</button>
+        <button class="scTopBtn" id="scHomeBtn">封面</button>
+      </div>
+    </div>
+    <div class="scList" id="scList"></div>
+    <div class="scPanel hide" id="scPanel"><div class="scPanelIn" id="scPanelIn"></div></div>
+    <div class="scWheelBox hide" id="scWheelBox">
+      <div class="swCard">
+        <div class="swHead"><b id="swName">抽取</b><button class="swX" id="swX" aria-label="关闭">×</button></div>
+        <div class="swWrap"><div class="swPtr"></div><canvas id="swCanvas"></canvas></div>
+        <button class="swGo" id="swGo">抽</button>
+      </div>
+    </div>
+  </section>
+
   <section id="over" class="hide">
     <div class="card">
       <div class="final">
@@ -638,6 +756,7 @@ body.choice #choiceBox{margin-top:10px}
     </div>
     <div class="cta">
       <button class="big" id="btnAgain">再抽一个高中生</button>
+      <button class="ghost" id="btnReview">回看全过程</button>
       <button class="ghost" id="btnEndings">结局表</button>
       <button class="ghost" id="btnHome">回到封面</button>
     </div>
@@ -795,6 +914,7 @@ T.friend={name:'和最好的朋友的关系',kicker:'',field:'friend',opts:[
   ['铁到穿一条裤子',30,{social:4}],['还不错',34,{social:2}],['渐渐疏远',22,{social:-3}],['狠心决裂',14,{social:-6}]]};
 T.love={name:'这三年有没有谈恋爱',kicker:'',field:'love',opts:[['没有',47,{}],['有',53,{social:2}]]};
 T.loveN={name:'一共谈过几个',kicker:'',field:'loveN',opts:[['1 个',50,{}],['2 个',30,{}],['3 个',14,{}],['4 个以上',6,{rep:-2}]]};
+T.loveWho={name:'对象是',kicker:'',field:'loveWho',opts:[['男生',50,{}],['女生',50,{}]]};
 T.ship={name:'毕业后是否修成正果',kicker:'那点小心思',field:'ship',opts:[
   ['在一起了',24,{}],['还在暧昧',30,{}],['各走各的',36,{}],['连联系方式都没留',10,{}]]};
 T.merit={name:'获得过几次三好学生',kicker:'',field:'merit',opts:[
@@ -837,12 +957,8 @@ T.homeNight={name:'到家以后',kicker:'走读 · 和爸妈',field:'homeNight',
   ['被翻书包查手机',5,{san:-6}],['跟爸妈说学校的事，被认真听完',5,{san:4}]]};
 
 /* ===== 学校环境 / 生活 / 家庭 / 成年 ===== */
-T.adapt={name:'适应能力',kicker:'换个环境你能不能待住',field:'adapt',opts:[
-  ['很强，到哪儿都能混熟',22,{san:4,social:3}],['还行，慢慢就习惯了',40,{san:1}],
-  ['慢热，得熬一两个月',26,{san:-2}],['很难适应，换环境就想逃',12,{san:-6,social:-4}]]};
-T.socLv={name:'社会化程度',kicker:'会不会跟人打交道',field:'soc',opts:[
-  ['很会来事，见人说人话',14,{social:6}],['正常，该说的会说',36,{social:2}],
-  ['有点直，容易得罪人',28,{social:-3}],['基本不会社交，能躲就躲',22,{social:-6,san:-2}]]};
+T.adapt={name:'适应能力',kicker:'天赋',field:'adapt',opts:[['S',3,{san:4,social:3}],['A',14,{san:2,social:1}],['B',40,{san:1}],['C',30,{san:-2}],['D',13,{san:-6,social:-4}]]};
+T.socLv={name:'社会化程度',kicker:'天赋',field:'soc',opts:[['S',4,{social:6}],['A',16,{social:3}],['B',40,{social:1}],['C',28,{social:-3}],['D',12,{social:-6,san:-2}]]};
 T.env={name:'教室环境',kicker:'三年要待的地方',field:'env',opts:[
   ['空调暖气都正常',20,{san:2}],['只有风扇，夏天靠扛',20,{san:-2}],
   ['暖气不热，冬天手僵',16,{san:-3,score:-1}],['屋顶漏水，下雨要挪桌',12,{san:-3}],
@@ -912,7 +1028,7 @@ T.repeatYear={name:'复读这一年',kicker:'高四',field:'repeatYear',opts:[
   ['每天六点起，卷子做到手酸',26,{score:6,san:-4}],['换了学校，慢慢跟上了',22,{score:3}],
   ['认识了一群一样重来的人',20,{score:2,san:2}],['前半年轻敌，后半年慌了',18,{score:-2,san:-6}],
   ['状态反反复复，靠药撑着',14,{score:-3,san:-10}]]};
-T.repeatGk={name:'第二次高考出分',kicker:'又一年，同一张卷',field:'repeatGk',opts:[
+T.repeatGk={name:'第二次高考出分',kicker:'第二年六月，再进一次考场',field:'repeatGk',opts:[
   ['300–380',6,{}],['380–450',14,{}],['450–510',22,{}],['510–560',22,{}],
   ['560–610',18,{}],['610–650',12,{}],['650–700',6,{}]]};
 T.drillArt={name:'画室里的日常',kicker:'美术生',opts:[
@@ -975,8 +1091,8 @@ T.adult={name:'二十几岁在干什么',kicker:'高考之后',field:'adult',opt
   ['考公/考编，考了几年',12,{san:-3}],['做小生意',10,{}],['在家待着，没出去',8,{san:-5}],
   ['去了外地，很少回家',10,{social:-2}]]};
 T.marry={name:'结婚',kicker:'后来的事',field:'marry',opts:[
-  ['二十五岁前结了',18,{}],['三十岁左右结的',30,{}],['很晚才结',14,{}],
-  ['一直没结',26,{san:1}],['结了又离了',12,{san:-5}]]};
+  ['二十五岁前结婚',18,{}],['三十岁左右结婚',30,{}],['很晚才结婚',14,{}],
+  ['一直没结婚',26,{san:1}],['结婚后又离婚',12,{san:-5}]]};
 T.preg={name:'意外怀孕',kicker:'女生线',field:'preg',opts:[
   ['没有这回事',70,{}],['有了，选择生下来',12,{san:-4}],['有了，最后没要',12,{san:-7}],
   ['有了，休学一年',6,{san:-6}]]};
@@ -1068,6 +1184,8 @@ T.gk={name:'高考',kicker:'最后一抽',opts:[
 
 /* ================= 状态 ================= */
 let S=null;
+let SNAPS={},DEC={},REPLAY={},S0=null,PENDPOP=null;
+const STUBCELL={classList:{add(){},remove(){},contains(){return false}},dataset:{},querySelector(){return null}};
 const PALETTE=['#c9503a','#d9743c','#d9a92f','#8aa845','#3c7458','#3f8f8a','#3f6aa8','#5a5f9e','#8a5b96','#b25575','#7b6a52','#a8703c'];
 
 function newState(){
@@ -1080,7 +1198,7 @@ function newState(){
     friend:'',ship:'',merit:'',meritN:0,scores:{},six:{},score:50,social:50,repS:50,fit:50,lookS:50,
     father:{name:'',edu:'',job:'',trait:'',status:'健在'},mother:{name:'',edu:'',job:'',trait:'',status:'健在'},
     teacherTraits:{},san:70,sanLog:[],depressed:false,leave:'',crisis:0,reb:0,
-    money:0,gk:0,month:'',total:0,adapt:'',soc:'',env:'',canteen:'',dormEnv:'',mode:'wheel',gkGrade:'',gkBonus:0,gkLabel:'',gkNote:'',log:[],recs:{},queue:[],qi:0,phase:'创建人生',done:false};
+    money:0,gk:0,month:'',total:0,adapt:'',soc:'',env:'',canteen:'',dormEnv:'',mode:'wheel',play:'full',view:'step',gkGrade:'',gkBonus:0,gkLabel:'',gkNote:'',log:[],recs:{},queue:[],qi:0,phase:'创建人生',done:false};
 }
 
 /* ================= 生成抽取计划 ================= */
@@ -1091,16 +1209,15 @@ function plan(){
   const SUBS=['语文','数学','英语','物理','化学','生物','政治','历史','地理'];
 
   push(T.sex);
-  push({key:'kname',name:'姓名',kicker:'可以自己改，也可以随机',type:'name'});
+  push({key:'kname',name:'姓名',kicker:'档案上的名字',type:'name'});
   [T.place,T.family].forEach(push);
   grid('父母状况','各自抽一个',[{label:'父亲',field:'fp_stat',opts:PSTAT_OPTS},{label:'母亲',field:'mp_stat',opts:PSTAT_OPTS}]);
   grid('父母学历','各自抽一个',[{label:'父亲',field:'f_edu',opts:EDU_OPTS},{label:'母亲',field:'m_edu',opts:EDU_OPTS}]);
   grid('父母职业','各自抽一个',[{label:'父亲',field:'f_job',opts:JOB_OPTS},{label:'母亲',field:'m_job',opts:JOB_OPTS}]);
   grid('父母性格','各自抽一个',[{label:'父亲',field:'f_trait',opts:PTRAIT_OPTS},{label:'母亲',field:'m_trait',opts:PTRAIT_OPTS}]);
-  [T.money,T.relation,T.iq,T.eq,T.memo,T.expr,T.body,T.look,T.heightM,T.heightF,T.weight].forEach(push);
+  [T.money,T.relation,T.iq,T.eq,T.memo,T.expr,T.adapt,T.socLv,T.body,T.look,T.heightM,T.heightF,T.weight].forEach(push);
   grid('情绪特点','抽三个，不重复',[0,1,2].map(i=>({label:'第 '+(i+1)+' 个',field:'temper'+i,opts:T.temper.opts})),'temper');
   grid('行为习惯','抽三个，不重复',[0,1,2].map(i=>({label:'第 '+(i+1)+' 个',field:'habit'+i,opts:T.habit.opts})),'habit');
-  push(T.adapt);push(T.socLv);
   [T.social,T.junior].forEach(push);
   push(T.peExam);
   [T.school,T.manage,T.dist,T.dorm,T.keyclass,T.teacher,
@@ -1117,7 +1234,7 @@ function plan(){
   push(T.combo);
   [T.reCadre,T.reCadreWhat,T.reRepRole,T.reRep,T.offTime,T.sleepTime,T.selfStudy,
    T.sportJoin,T.sportTimes,T.sportItem,T.sportRank,T.artJoin,T.artTimes,T.artPrize,
-   T.friend,T.love,T.loveN,T.ship,T.merit].forEach(push);
+   T.friend,T.love,T.loveN,T.loveWho,T.ship,T.merit].forEach(push);
 
   const terms=[['高一上',0],['高一下',1],['高二上',2],['高二下',3],['高三上',4],['高三下',5]];
   terms.forEach(([label,idx])=>{
@@ -1185,13 +1302,14 @@ const SKIP=[
   {test:st=>st.name==='高考'&&/中专|技校/.test(S.school||'')},
   {test:st=>/一模|二模|三模|自由复习|送考|高考当天的意外/.test(st.name||'')&&/中专|技校/.test(S.school||'')},
   {test:st=>st.field==='preg'&&(S.sex!=='女'||S.love!=='有')},
-  {test:st=>st.field==='kid'&&S.marry==='一直没结'},
+  {test:st=>st.field==='kid'&&S.marry==='一直没结婚'},
   {test:st=>st.field==='sportTimes'&&S.sportJoin!=='是'},
   {test:st=>st.field==='sportItem'&&S.sportJoin!=='是'},
   {test:st=>st.field==='sportRank'&&S.sportJoin!=='是'},
   {test:st=>st.field==='artTimes'&&S.artJoin!=='是'},
   {test:st=>st.field==='artPrize'&&S.artJoin!=='是'},
   {test:st=>st.field==='loveN'&&S.love!=='有'},
+  {test:st=>st.field==='loveWho'&&S.love!=='有'},
   {test:st=>st.field==='reRep'&&S.reRepRole!=='是'},
   {test:st=>st.name==='毕业后是否修成正果'&&S.love!=='有'},
   {test:st=>st.name==='分科'&&(S.track||'').indexOf('3+1+2')<0},
@@ -1325,8 +1443,8 @@ function effortMod(){                    // -0.10 ~ +0.14：习惯和脾气决�
   if(pt.includes('望子成龙')||pt.includes('强势控制'))e-=.02;
   if(pt.includes('不管不问')||pt.includes('常年在外'))e-=.03;
   if(pt.includes('温和讲理')||pt.includes('幽默开明'))e+=.02;
-  if(/很难适应/.test(S.adapt||''))e-=.03;
-  if(/很会来事/.test(S.soc||''))e+=.01;
+  if(S.adapt==='D')e-=.03;
+  if(S.soc==='S')e+=.01;
   return clamp(e,-.12,.14);
 }
 function abilOf(){                       // 0~1：起点到底有多能学（初中底子+学校+智商+家长学历+状态+用功程度）
@@ -1381,6 +1499,11 @@ function effW(st,opt,arr){
     const row=TBL[S.junior];if(!row)return w;
     const i=['省重点','市重点','区重点','普通高中','民办高中','中专 / 技校'].indexOf(L);
     return row[i]===undefined?0.001:row[i];
+  }
+  /* —— 恋爱对象：同性占少数 —— */
+  if(st.field==='loveWho'){
+    const same=(L==='男生')===(S.sex==='男');
+    return same?12:88;
   }
   /* —— 重点班：看初中成绩 + 智商 —— */
   if(st.field==='keyclass'){
@@ -1621,10 +1744,12 @@ function phoneAllowed(){
   return m.indexOf('严格')>=0||m.indexOf('军事化')>=0;
 }
 function optsOf(st){
-  const raw=optsOf0(st);
+  const raw=optsOf0(st)||[];
   return phoneAllowed()?raw:raw.filter(o=>!/手机/.test(o[0]));
 }
 function optsOf0(st){
+  if(!st)return [];
+  if(st.type==='name'||!st.opts)return st.opts||[];
   if(st.batch==='six')return sixSubjects().map(x=>[x,10,{}]);
   if(/早读|上午课堂|下午课堂|晚自习|宿舍检查|熄灯之后/.test(st.name||'')&&!phoneAllowed()){
     const arr=st.opts.filter(o=>!/手机/.test(o[0]));
@@ -1849,12 +1974,35 @@ function clearGridNav(){
   const row=$('#bNavRow');if(row)row.style.display='none';
 }
 
+function renderUni(st){
+  hideLegend();
+  $('#gameCanvas').classList.add('hide');$('#gameHub').classList.add('hide');
+  const ptr=document.querySelector('#gameWheelBox .pointer');if(ptr)ptr.classList.add('hide');
+  $('#gameWheelBox').classList.add('gridmode');
+  const g=$('#bGrid');g.classList.remove('hide');g.className='bgrid';
+  const its=gridItems(st);const o=uniOrder(st);
+  g.innerHTML='<div class="sheetbox"><div class="sheetblk"><div class="shtitle">已选 '+o.length+' / '+its.length+'</div>'+
+    '<div class="chips">'+uniRowsHTML(st,'data-uk')+'</div></div></div>';
+  g.querySelectorAll('[data-uk]').forEach(r=>{
+    r.onclick=()=>{ if(uniToggle(st,+r.dataset.uk))renderUni(st); };
+  });
+  const dn=gridDone(st);
+  const b=$('#bSpin');b.classList.remove('hide');b.disabled=false;
+  b.textContent=dn?'下一个':'全部抽取';
+  b.onclick=()=>{ if(gridDone(st)){advance();return;} uniRandom(st);renderUni(st); };
+  gridNav(st,dn);
+  const q=document.getElementById('bRnd');
+  if(q){q.textContent='随机填完';q.onclick=()=>{uniRandom(st);renderUni(st);};}
+  const bs=document.getElementById('bSpin');
+  if(bs){bs.textContent=gridDone(st)?'下一个':'随机填完';bs.onclick=()=>{if(gridDone(st)){advance();return;}uniRandom(st);renderUni(st);};}
+}
 function renderBatchChoice(st){hideLegend();
+  if(uniOpts(st))return renderUni(st);
   st._res=Object.assign({},gcache(st),st._res||{});
   const items=gridItems(st);
   if(!items.length){
     const g=$('#bGrid');g.classList.remove('hide');g.className='bgrid';
-    g.innerHTML='<div class="shempty">这一格没有可选内容，点“下一个”继续。</div>';
+    g.innerHTML='<div class="shempty">这一格没有可选内容。</div>';
     const b=$('#bSpin');b.classList.remove('hide');b.textContent='下一个';b.disabled=false;
     b.onclick=()=>advance();gridNav(st,true);return;
   }
@@ -1890,11 +2038,12 @@ function renderBatchChoice(st){hideLegend();
 }
 function renderBatch(st){
   hideLegend();
+  if(uniOpts(st))return renderUni(st);
   st._res=Object.assign({},gcache(st),st._res||{});
   const items=gridItems(st);
   if(!items.length){
     const g=$('#bGrid');g.classList.remove('hide');g.className='bgrid';
-    g.innerHTML='<div class="shempty">这一格没有可选内容，点“下一个”继续。</div>';
+    g.innerHTML='<div class="shempty">这一格没有可选内容。</div>';
     const b=$('#bSpin');b.classList.remove('hide');b.textContent='下一个';b.disabled=false;
     b.onclick=()=>advance();gridNav(st,true);return;
   }
@@ -2141,27 +2290,82 @@ function pickCell(st,i,k,arr,cell){
   cell.classList.add('done');cell.dataset.done='1';
   const _sp=cell.querySelector('.bl span');if(_sp)_sp.textContent=o[0];
   applyGrid(it,o[0],o,st);renderProfile();
-  if(gridDone(st)){
-    if(st.group){
-      const vals=gridItems(st).map(x=>st._res[x.field]).filter((v,j,a)=>v&&a.indexOf(v)===j);
-      if(st.group==='second')S.second=vals.slice();
-      if(st.group==='temper')S.temper=vals.slice();
-      if(st.group==='habit')S.habit=vals.slice();
-    }
-    const rows=gridItems(st).map(x=>[/^第 \d+ (个|科)$/.test(x.label)?'':x.label,st._res[x.field]]);
-    const line=rows.map(([a,b])=>a?(a+' '+b):b).join('，');
-    S.recs[st.key]=line;commitLog(st,line);
-    if(st.batch==='gk'){
-      const tot=gkTotalOf(S.gkSix);
-      S.gkTotal=tot;S.gkScore=tot+' 分';
-      S.recs[st.key]=Object.keys(S.gkSix).map(k=>k+' '+S.gkSix[k]).join('，')+'；总分 '+tot;
-      commitLog(st,S.recs[st.key]);
-    }
-    syncScore();renderLogs();autoSave();finishGridSan(st);
-  }
+  if(gridDone(st))finishGrid(st);
   batchBtn(st);
   if(choiceMode()){const bb=$('#bSpin');if(bb){bb.textContent='下一个';bb.classList.toggle('hide',!gridDone(st));bb.onclick=()=>advance();}}
 }
+function finishGrid(st){
+  if(st.group){
+    const vals=gridItems(st).map(x=>st._res[x.field]).filter((v,j,a)=>v&&a.indexOf(v)===j);
+    if(st.group==='second')S.second=vals.slice();
+    if(st.group==='temper')S.temper=vals.slice();
+    if(st.group==='habit')S.habit=vals.slice();
+  }
+  const rows=gridItems(st).map(x=>[/^第 \d+ (个|科)$/.test(x.label)?'':x.label,st._res[x.field]]);
+  const line=rows.map(([a,b])=>a?(a+' '+b):b).join('，');
+  S.recs[st.key]=line;commitLog(st,line);
+  if(st.batch==='gk'){
+    const tot=gkTotalOf(S.gkSix);
+    S.gkTotal=tot;S.gkScore=tot+' 分';
+    S.recs[st.key]=Object.keys(S.gkSix).map(k=>k+' '+S.gkSix[k]).join('，')+'；总分 '+tot;
+    commitLog(st,S.recs[st.key]);
+  }
+  syncScore();renderLogs();autoSave();finishGridSan(st);
+}
+
+/* —— 同一组选项、要求不重复的多选：抽一次列表，点够数量即可 —— */
+function uniOpts(st){
+  if(!st||!st.group)return null;
+  const its=gridItems(st);
+  if(its.length<2)return null;
+  const o0=its[0].opts;
+  if(!o0||!its.every(it=>it.opts===o0))return null;
+  return o0;
+}
+function uniOrder(st){st._order=st._order||[];return st._order;}
+function uniSync(st){
+  const its=gridItems(st);const o=uniOrder(st);
+  st._res={};
+  its.forEach((it,j)=>{if(o[j])st._res[it.field]=o[j];});
+}
+function uniToggle(st,k){
+  const arr=uniOpts(st);if(!arr||!arr[k])return false;
+  const its=gridItems(st);const lab=arr[k][0];const o=uniOrder(st);
+  const i=o.indexOf(lab);
+  if(i>=0){o.splice(i,1);}
+  else if(o.length<its.length){o.push(lab);}
+  else return false;
+  uniSync(st);
+  if(o.length===its.length&&!st._uniLock){
+    st._uniLock=1;
+    its.forEach((it,j)=>{const opt=arr.find(x=>x[0]===o[j]);applyGrid(it,o[j],opt,st);});
+    finishGrid(st);
+  }
+  return true;
+}
+function uniRandom(st){
+  const arr=uniOpts(st);if(!arr)return;
+  const its=gridItems(st);
+  const pool=arr.slice();const o=[];
+  while(o.length<its.length&&pool.length){
+    const ws=pool.map(x=>[x[0],x[1]]);
+    const lab=ws[weightedPick(ws)][0];
+    const i=pool.findIndex(x=>x[0]===lab);
+    o.push(lab);pool.splice(i,1);
+  }
+  st._order=o;uniSync(st);
+  if(o.length===its.length&&!st._uniLock){
+    st._uniLock=1;
+    its.forEach((it,j)=>{const opt=arr.find(x=>x[0]===o[j]);applyGrid(it,o[j],opt,st);});
+    finishGrid(st);
+  }
+}
+function uniRowsHTML(st,pm){
+  const arr=uniOpts(st);const o=uniOrder(st);
+  return arr.map((x,k)=>'<div class="bubrow'+(o.indexOf(x[0])>=0?' on':'')+'" '+pm+'="'+k+'">'+
+    '<span class="bn">'+(k+1)+'</span><span class="bub"></span><span class="bt">'+x[0]+'</span></div>').join('');
+}
+
 function drawCurrent(ang){
   const st=curStep(); if(!st)return;
   hideLegend();
@@ -2259,7 +2463,9 @@ function startSpin(){
   if(rb&&rb.innerHTML.trim()){restoreSnap();rb.innerHTML='';renderProfile();renderLogs();}
   if(S.recs&&S.recs[st.key]&&!st.multi&&!st.keep){restoreSnap();$('#resBox').innerHTML='';renderProfile();renderLogs();}
   if(isGrid(st))return spinAll(st);
+  if(st.type==='name')return;
   const opts=dispOpts(st);
+  if(!opts||opts.length<2)return;
   wheel.spinning=true;$('#gameHub').disabled=true;
   const idx=weightedPick(opts);
   const ms=(mode==='fast'?520:3000);
@@ -2289,10 +2495,13 @@ function resolveBatch(st){
   const label=rows.map(([a,b])=>a+' '+b).join('，');
   S.recs[st.key]=label;
   commitLog(st,label);
+  DEC[S.qi]={name:st.name,kick:st.kicker||'',label:label,rows:rows};
+  if(PENDPOP){DEC[S.qi].pop=PENDPOP;PENDPOP=null;}
   showResBatch(st,rows);
 }
 
 function showResBatch(st,rows){
+  if(S&&S.silent){renderProfile();renderLogs();autoSave();return;}
   $('#resBox').innerHTML=
     '<div class="res">'+
       '<div class="rk">'+st.name+'</div>'+
@@ -2403,6 +2612,8 @@ function resolve(st,opts,idx){
   }
 
   commitLog(st, st.multi&&st._got?st._got.join(' / '):label);
+  DEC[S.qi]={name:st.name,kick:st.kicker||'',label:(st.multi&&st._got?st._got.join(' / '):label),opts:arr.map(o=>o[0])};
+  if(PENDPOP){DEC[S.qi].pop=PENDPOP;PENDPOP=null;}
   showRes(st,label,opt,prob,false);
 }
 
@@ -2483,6 +2694,7 @@ function commitLog(st,value){
 
 /* ================= 结果卡 ================= */
 function showRes(st,label,opt,prob,keep){
+  if(S&&S.silent){renderProfile();renderLogs();autoSave();return;}
   $('#resBox').innerHTML=
     '<div class="res">'+
       '<div class="rk">'+st.name+(st.seq?' · '+st.seq:'')+'</div>'+
@@ -2498,14 +2710,13 @@ function showRes(st,label,opt,prob,keep){
     if(ag)ag.onclick=()=>{$('#resBox').innerHTML='';drawCurrent(wheel.angle);};
   }
   wireNav(false,advance);
-
   renderProfile();renderLogs();autoSave();
   setTimeout(()=>{const r=document.querySelector('.res');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
 }
 
 let SNAP=null, STEPHIST=[];
 function cloneState(){
-  try{const c=JSON.parse(JSON.stringify(S));delete c.queue;return c;}catch(e){return null;}
+  try{const c=JSON.parse(JSON.stringify(S));delete c.queue;delete c.dec;return c;}catch(e){return null;}
 }
 function pushHist(){
   const c=cloneState();if(!c)return;
@@ -2522,7 +2733,7 @@ function prevStep(){
   if(st){
     if(S.gridCache)delete S.gridCache[st.key];
     delete st._doneOnce;delete st.seq;delete st._res;delete st._pick;delete st._opt;
-    delete st._got;delete st._opts;
+    delete st._got;delete st._opts;delete st._order;delete st._uniLock;delete st._finLock;
   }
   pushHist();
   $('#resBox').innerHTML='';
@@ -2555,12 +2766,15 @@ function takeSnap(){
 function restoreSnap(){
   if(!SNAP)return false;
   const q=S.queue,qi=S.qi,dn=S.done,ph=S.phase;
+  const _view=S.view,_mode=S.mode,_play=S.play,_rev=S.review;
   Object.keys(S).forEach(k=>{if(!(k in SNAP))delete S[k];});
   Object.keys(SNAP).forEach(k=>{S[k]=JSON.parse(JSON.stringify(SNAP[k]));});
   ['scores','six','recs','log','sanLog','sportRanks','artPrizes','subjMod','second'].forEach(k=>{
     if(SNAP[k]===undefined)delete S[k];
   });
   S.queue=q;S.qi=qi;S.done=dn;
+  S.view=_view||S.view;S.mode=_mode||S.mode;S.play=_play||S.play;
+  if(_rev)S.review=true;
   return true;
 }
 function advance(){
@@ -2571,6 +2785,15 @@ function advance(){
   }
   const st=curStep();
   if(st&&st.multi){delete st._got;delete st._opts;delete st.seq;}
+  if(st){
+    try{SNAPS[S.qi]=cloneState();}catch(e){}
+    if(!DEC[S.qi]&&st.type==='name')DEC[S.qi]={name:'姓名',kick:st.kicker||'',label:S.name||'—'};
+    if(!DEC[S.qi]){
+      const lab=isGrid(st)?gridItems(st).map(it=>((st._res||{})[it.field]||'')).filter(Boolean).join(' / '):(st._res?String(st._res):'');
+      if(lab){DEC[S.qi]={name:st.name,kick:st.kicker||'',label:lab,rows:isGrid(st)?gridItems(st).map(it=>[it.label,(st._res||{})[it.field]||'—']):null};
+        if(PENDPOP){DEC[S.qi].pop=PENDPOP;PENDPOP=null;}}
+    }
+  }
   S.qi++;
   // 跳过不适用的盘
   let guard=0;
@@ -2587,7 +2810,8 @@ function advance(){
   pushHist();
   renderStepInfo();drawCurrent(wheel.angle);
   renderProfile();renderLogs();autoSave();
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(S.view!=='scroll')window.scrollTo({top:0,behavior:'smooth'});
+  if(S&&S.play==='quick'&&!S.done&&!S.silent&&S.view!=='scroll')setTimeout(()=>autoToKey(),60);
 }
 
 function renderStepInfo(){
@@ -2595,7 +2819,7 @@ function renderStepInfo(){
   const done=S.qi,tot=S.queue.length;
   $('#progFill').style.width=(done/Math.max(tot,1)*100).toFixed(1)+'%';
   const tt=total750();
-  $('#progLeft').textContent=(S.phase||'创建人生')+(S.month?' · '+S.month:'');
+  $('#progLeft').textContent='';
   $('#progRight').textContent=tt===null?'':'预估总分 '+tt+' / 750';
   const pf=$('#progFill');
   if(pf&&tt!==null){pf.style.width=clamp(tt/750*100,0,100).toFixed(1)+'%';pf.classList.add('score');}
@@ -2627,11 +2851,11 @@ function sanSens(){
   if(S.family==='单亲家庭'||S.family==='留守 / 隔代抚养')k+=.15;
   const pt=[S.father&&S.father.trait,S.mother&&S.mother.trait].join('|');
   const tm=[S.adapt,S.soc].join('|')+(S.temper||[]).join('|');
-  if(/暴躁易怒|强势控制/.test(pt)&&/敏感|玻璃心|很难适应/.test(tm))k+=.22;   // 组合不合
+  if(/暴躁易怒|强势控制/.test(pt)&&(/敏感|玻璃心/.test(tm)||S.adapt==='D'))k+=.22;   // 组合不合
   if(/温和讲理|幽默开明/.test(pt)&&/敏感|玻璃心/.test(tm))k-=.14;           // 组合合适
-  if(/很强，到哪儿都能混熟/.test(S.adapt||''))k-=.1;
-  if(/很难适应，换环境就想逃/.test(S.adapt||''))k+=.18;
-  if(/基本不会社交，能躲就躲/.test(S.soc||''))k+=.08;
+  if(S.adapt==='S')k-=.1;
+  if(S.adapt==='D')k+=.18;
+  if(S.soc==='D')k+=.08;
   return clamp(k,.55,2.1);
 }
 const QT_T_H=['你的分数可以和你的话一样多吗？','上课支支吾吾，老师教你的知识就这么见不得人吗？',
@@ -2735,12 +2959,13 @@ function bubbleShape(){
 }
 function popup(kind,who,txt,delta){
   const p=$('#pop');if(!p)return;
+  if(S&&S.silent){PENDPOP={kind:kind,who:who,txt:txt,delta:delta};return;}
   const bubble=(kind==='good'||kind==='soft');
   p.className='pop '+(kind==='good'?'good':kind==='soft'?'soft':'')+(bubble?' '+(Math.random()<.45?'sideR':'sideL'):'');
   p.querySelector('.ptag').textContent=who;
   p.querySelector('.ptxt').textContent='“'+txt+'”';
   const sd=p.querySelector('.psan');
-  sd.textContent=delta?(delta>0?'心态 +'+delta:'心态 '+delta):'';
+  sd.textContent=delta?(delta>0?'心态回升 '+delta+' 点':'心态下降 '+(-delta)+' 点'):'';
   const em=p.querySelector('.pemoji');
   em.innerHTML='';
   let st=p.querySelector('.pstamp');
@@ -2753,7 +2978,7 @@ function popup(kind,who,txt,delta){
   p.classList.remove('hide');
   bubbleShape();
   clearTimeout(popTimer);
-  popTimer=setTimeout(hidePop,mode==='fast'?7000:10000);
+  popTimer=setTimeout(hidePop,(S&&S.view==='scroll')?3200:(mode==='fast'?7000:10000));
 }
 function addSan(d){
   const b=S.san;S.san=clamp(S.san+d,0,100);
@@ -2828,12 +3053,10 @@ function mood(st,kind,label,scale,opt){
       const hasW=traitWarm(ft0)||traitWarm(mt0),hasS=traitStrict(ft0)||traitStrict(mt0);
       if(hasW&&hasS){
         const sp=parentLabel('bad'),wp=parentLabel('good');
-        setTimeout(()=>popup(harshP2?'bad':'soft',sp,pickQ(harshP2?QT_MEET_P:QT_P_S),
-          addSan(Math.round((harshP2?-ri(1,3):-ri(0,1))*(.9+hPv*.5)*sens))),1400);
-        setTimeout(()=>popup('soft',wp,pickQ(QT_P_WARM),addSan(2)),2900);
+        {const _sil=!!(S&&S.silent);setTimeout(()=>{const _d=addSan(Math.round((harshP2?-ri(1,3):-ri(0,1))*(.9+hPv*.5)*sens));if(!_sil)popup(harshP2?'bad':'soft',sp,pickQ(harshP2?QT_MEET_P:QT_P_S),_d)},1400);}
+        {const _sil=!!(S&&S.silent);setTimeout(()=>{const _d=addSan(2);if(!_sil)popup('soft',wp,pickQ(QT_P_WARM),_d)},2900);}
       }else{
-        setTimeout(()=>popup(harshP2?'bad':'soft',parentLabel(harshP2?'bad':'good'),pickQ(harshP2?QT_MEET_P:QT_P_S),
-          addSan(Math.round((harshP2?-ri(1,3):-ri(0,1))*(.9+hPv*.5)*sens))),1500);
+        {const _sil=!!(S&&S.silent);setTimeout(()=>{const _d=addSan(Math.round((harshP2?-ri(1,3):-ri(0,1))*(.9+hPv*.5)*sens));if(!_sil)popup(harshP2?'bad':'soft',parentLabel(harshP2?'bad':'good'),pickQ(harshP2?QT_MEET_P:QT_P_S),_d)},1500);}
       }
     }else if(isExam){                       // 考试：分数 + 老师家长的性格一起决定
       const p=perf();
@@ -2862,10 +3085,10 @@ function mood(st,kind,label,scale,opt){
           const wp=parentLabel('good'),sp=parentLabel('bad');
           if(k==='bad'){
             popup('bad',sp,pickQ(QT_P_STRICT),d);
-            setTimeout(()=>popup('soft',wp,pickQ(QT_P_WARM),addSan(2)),1500);
+            {const _sil=!!(S&&S.silent);setTimeout(()=>{const _d=addSan(2);if(!_sil)popup('soft',wp,pickQ(QT_P_WARM),_d)},1500);}
           }else{
             popup('good',wp,pickQ(QT_P_GOOD),d);
-            setTimeout(()=>popup('soft',sp,pickQ(QT_P_S),addSan(-1)),1500);
+            {const _sil=!!(S&&S.silent);setTimeout(()=>{const _d=addSan(-1);if(!_sil)popup('soft',sp,pickQ(QT_P_S),_d)},1500);}
           }
         }else{
           const who=parentLabel(k==='bad'?'bad':'good');
@@ -2882,7 +3105,7 @@ function mood(st,kind,label,scale,opt){
       if(hasW1&&hasS1&&Math.random()<.6){
         const sp=parentLabel('bad'),wp=parentLabel('good');
         popup(hr?'bad':'soft',sp,pickQ(hr?QT_P_H:QT_P_S),d);
-        setTimeout(()=>popup('soft',wp,pickQ(QT_P_WARM),addSan(2)),1500);
+        {const _sil=!!(S&&S.silent);setTimeout(()=>{const _d=addSan(2);if(!_sil)popup('soft',wp,pickQ(QT_P_WARM),_d)},1500);}
       }else{
         popup(hr?'bad':'soft',parentLabel(hr?'bad':'good'),pickQ(hr?QT_P_H:QT_P_S),d);
       }
@@ -3322,8 +3545,8 @@ function finish(){
   if(String(S.repeat||'').indexOf('复读')===0&&S.repeatGk){
     const d=S.repeatDelta||0;
     repTag=d>=40?'复读上岸':d>=8?'复读 · 小步提升':'复读还是没上去';
-    note=(d>=40?'多读的那一年没白读，涨了 '+d+' 分。':d>=8?'一年下来涨了 '+d+' 分。':'又一年过去，只动了 '+d+' 分。')+
-      '从 '+S.gkFirst+' 走到 '+gk+(S.repeatWhere==='边打工边复习'?'，还是边打工边复习的那一年。':'。');
+    note=(d>=40?'多读的那一年没白读，提升了 '+d+' 分。':d>=8?'一年下来提升了 '+d+' 分。':d>=0?'又一年过去，只提升了 '+d+' 分。':'又一年过去，反而退步了 '+(-d)+' 分。')+
+      (d>=0?'从 '+S.gkFirst+' 分提升到 '+gk+' 分':'从 '+S.gkFirst+' 分掉到 '+gk+' 分')+(S.repeatWhere==='边打工边复习'?'，还是边打工边复习的那一年。':'。');
     S.gkNote=note;
     tag='结局 · '+repTag;
   }
@@ -3332,7 +3555,7 @@ function finish(){
     const bits=[];
     if(S.marry)bits.push(S.marry);
     if(S.preg&&/有了/.test(S.preg))bits.push(S.preg);
-    if(S.kid)bits.push('孩子：'+S.kid);
+    if(S.kid)bits.push(S.kid==='没有'?'没有要孩子':(S.kid==='三个以上'?'有了三个以上的孩子':'有了'+S.kid+'孩子'));
     if(bits.length)S.gkNote=((S.gkNote||'')+'　后来：'+bits.join('，')+'。');
   }
   S.gkGrade=grade;
@@ -3360,13 +3583,14 @@ function finish(){
   setScreen('over');
   autoSave();
   window.scrollTo({top:0});
+  const rb=$('#btnReview');if(rb)rb.style.display=(maxDec()>=0?'':'none');
 }
 
 /* ================= 存档 ================= */
 const LS_SLOTS='gk_wheel_slots_v7',LS_AUTO='gk_wheel_auto_v7',LS_HIST='gk_wheel_hist_v7';
 const HIST_MAX=10;
 function autoSave(){
-  try{localStorage.setItem(LS_AUTO,JSON.stringify({ts:Date.now(),S}));}catch(e){}
+  try{localStorage.setItem(LS_AUTO,JSON.stringify({ts:Date.now(),S,dec:DEC}));}catch(e){}
   histPush();
 }
 function hist(){try{const a=JSON.parse(localStorage.getItem(LS_HIST)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
@@ -3374,7 +3598,7 @@ function histWrite(a){try{localStorage.setItem(LS_HIST,JSON.stringify(a));}catch
 let pendingHist=null;
 function histRec(){
   return {sid:S.sid||'x',ts:Date.now(),name:S.name||'未命名',phase:S.phase||'创建人生',
-          step:S.qi||0,total:S.queue?S.queue.length:0,score:Math.round(S.score||0),snap:JSON.parse(JSON.stringify(S))};
+          step:S.qi||0,total:S.queue?S.queue.length:0,score:Math.round(S.score||0),snap:JSON.parse(JSON.stringify(S)),dec:JSON.parse(JSON.stringify(DEC||{}))};
 }
 function histPush(){
   if(!S)return;
@@ -3425,13 +3649,14 @@ window.__histDetail=(idx)=>{
 };
 window.__histLoad=(idx)=>{
   const a=hist();const r=a[idx];if(!r)return;
-  S=JSON.parse(JSON.stringify(r.snap));closeSheet();restore();
+  S=JSON.parse(JSON.stringify(r.snap));closeSheet();restore();DEC=JSON.parse(JSON.stringify(r.dec||{}));
+  if(S.view==='scroll'&&!S.done){setScreen('scrollPage');renderScrollPage();window.scrollTo({top:0});}else setScreen('game');
 };
 function loadAuto(){try{const d=JSON.parse(localStorage.getItem(LS_AUTO)||'null');if(d&&d.S&&d.S.v===7)return d;}catch(e){}return null;}
 function slots(){try{return JSON.parse(localStorage.getItem(LS_SLOTS)||'[]');}catch(e){return [];}}
 function saveSlot(i){
   const arr=slots();
-  arr[i]={ts:Date.now(),name:S.name,step:S.qi,total:S.queue.length,phase:S.phase,S};
+  arr[i]={ts:Date.now(),name:S.name,step:S.qi,total:S.queue.length,phase:S.phase,S,dec:JSON.parse(JSON.stringify(DEC||{}))};
   try{localStorage.setItem(LS_SLOTS,JSON.stringify(arr));}catch(e){}
   openSheet(slotsHTML());
 }
@@ -3452,7 +3677,7 @@ function slotsHTML(){
       '<div class="slot"><div class="i" onclick="__histDetail('+i+')" style="cursor:pointer">'+
         '<b>'+r.name+' · '+(r.phase||'创建人生')+'</b>'+
         '<small>'+new Date(r.ts).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+
-        ' · '+r.step+'/'+r.total+' 步 · '+r.score+' 分</small></div>'+
+        ' · '+r.score+' 分</small></div>'+
         '<button onclick="__histLoad('+i+')">读取</button></div>'
     ).join('');
   }
@@ -3471,9 +3696,11 @@ function slotsSaveHTML(){
 }
 window.doSave=i=>{if(S&&!S.done)saveSlot(i);};
 window.delSlot=i=>{const a=slots();a[i]=null;try{localStorage.setItem(LS_SLOTS,JSON.stringify(a));}catch(e){}openSheet(slotsHTML());};
-window.doLoad=i=>{const s=slots()[i];if(!s)return;S=s.S;closeSheet();restore();};
+window.doLoad=i=>{const s=slots()[i];if(!s)return;S=s.S;closeSheet();restore();DEC=JSON.parse(JSON.stringify(s.dec||{}));
+  if(S.view==='scroll'&&!S.done){setScreen('scrollPage');renderScrollPage();window.scrollTo({top:0});}else setScreen('game');};
 
 function restore(){
+  SNAPS={};DEC={};REPLAY={};S0=cloneState();
   if(S.done){setScreen('over');return;}
   setScreen('game');
   setPlayMode(S.mode||playMode);
@@ -3484,6 +3711,449 @@ function restore(){
   $('#resBox').innerHTML='';
 }
 
+
+/* ================= 玩法模式 / 滚动 / 回看 ================= */
+let playStyle='full',AUTOING=false;
+function isBgStep(){return (S.phase||'创建人生')==='创建人生';}
+function isKeyStep(st){
+  const n=(st&&st.name)||'';
+  return /高考|选科|分科|复读|志愿|特长|提前|体检|恋|对象|休学|少年班|转学|退学|职教|单招|出国|艺考|统考/.test(n);
+}
+function autoOnce(){
+  const st=curStep();if(!st||S.done)return false;
+  const w=S.silent;S.silent=true;
+  try{
+    if(st.type==='name'){
+      if(!S.name){S.name=randomName(S.sex||'男');S.nameAuto=true;}
+      if(!S.father||!S.father.name)makeParents();
+      advance();return true;
+    }
+    if(isGrid(st)){
+      if(st.batch){
+        if(!st._res)resolveBatch(st);else resolveBatch(st);
+        advance();return true;
+      }
+      gridItems(st).forEach((it,i)=>{
+        if(st._res&&st._res[it.field])return;
+        const arr=cellOpts(st,it);if(!arr.length)return;
+        const ws=cellWeights(st,it,arr);
+        const lab=ws[weightedPick(ws.map(o=>[o[0],o[1]]))][0];
+        let k=arr.findIndex(o=>o[0]===lab);if(k<0)k=0;
+        pickCell(st,i,k,arr,STUBCELL);
+      });
+      advance();return true;
+    }
+    const arr=optsOf(st);
+    if(!arr.length){advance();return true;}
+    let k;
+    const rep=REPLAY[S.qi];
+    if(rep&&rep.label){const j=arr.findIndex(o=>o[0]===rep.label);if(j>=0)k=j;}
+    if(k===undefined){const ws=dispOpts(st);k=weightedPick(ws.map(o=>[o[0],o[1]]));}
+    resolve(st,arr,k);
+    if(curStep()===st){
+      if(st.multi&&st._got&&st._got.length<(st.multi||0))return true;
+    }
+    advance();return true;
+  }finally{S.silent=w;try{hidePop();}catch(e){}}
+}
+function autoToKey(){
+  if(AUTOING||!S||S.done)return;
+  AUTOING=true;const w=S.silent;S.silent=true;
+  try{
+    let guard=0;
+    while(guard++<500&&!S.done){
+      const st=curStep();if(!st)break;
+      if(isBgStep()||isKeyStep(st))break;
+      if(!autoOnce())break;
+    }
+  }finally{S.silent=w;AUTOING=false;try{hidePop();}catch(e){}paint();}
+}
+function autoAll(){
+  if(AUTOING||!S)return;
+  AUTOING=true;const w=S.silent;S.silent=true;
+  try{
+    let guard=0;
+    while(guard++<900&&!S.done){if(!autoOnce())break;}
+  }finally{S.silent=w;AUTOING=false;try{hidePop();}catch(e){}paint();}
+}
+function maxDec(){let m=-1;Object.keys(DEC).forEach(k=>{const i=+k;if(i>m)m=i;});return m;}
+function jumpTo(i){
+  const base=i>0?SNAPS[i-1]:S0;
+  if(!base)return false;
+  const q0=S.queue;
+  REPLAY={};
+  Object.keys(DEC).forEach(k=>{if(+k>=i)REPLAY[k]=DEC[k];});
+  Object.keys(S).forEach(k=>{if(!(k in base))delete S[k];});
+  Object.keys(base).forEach(k=>{try{S[k]=JSON.parse(JSON.stringify(base[k]));}catch(e){S[k]=base[k];}});
+  S.qi=i;S.done=false;S.silent=false;S.queue=q0;
+  let j=0;S.queue=S.queue.filter(x=>{const keep=!(x.inj&&j>=i);if(keep)j++;return keep;});
+  Object.keys(DEC).forEach(k=>{if(+k>=i)delete DEC[k];});
+  Object.keys(SNAPS).forEach(k=>{if(+k>=i)delete SNAPS[k];});
+  for(let j=i;j<S.queue.length;j++){const x=S.queue[j];
+    delete x._doneOnce;delete x._res;delete x._pick;delete x._opt;delete x._got;delete x._opts;
+    delete x.seq;delete x._base;delete x._open;delete x._order;delete x._uniLock;delete x._finLock;}
+  STEPHIST=[];try{pushHist();}catch(e){}
+  return true;
+}
+function runTo(target){
+  const w=S.silent;S.silent=true;
+  try{
+    let guard=0;
+    while(guard++<600&&!S.done&&S.qi<target){
+      const before=S.qi;
+      if(!autoOnce())break;
+      if(S.qi===before)continue;
+    }
+  }finally{S.silent=w;try{hidePop();}catch(e){}}
+}
+function editStep(i,k){
+  if(i>S.qi)return;
+  const wasDone=S.done;
+  const target=S.qi;
+  if(!jumpTo(i))return;
+  const st=curStep();if(!st){paint();return;}
+  const arr=optsOf(st);
+  if(arr[k]){resolve(st,arr,k);}
+  try{hidePop();}catch(e){}
+  if(!S.done&&S.qi<=i+1)runTo(target);
+  if(wasDone&&!S.done)autoAll();
+  paint(true);
+}
+function liveChoose(i,k,gi){
+  const st=curStep();if(!st)return;
+  if(isGrid(st)){
+    const items=gridItems(st);const it=items[gi>=0?gi:0];if(!it)return;
+    const arr=cellOpts(st,it);if(!arr[k])return;
+    pickCell(st,gi>=0?gi:0,k,arr,STUBCELL);
+    if(gridDone(st))advance();
+  }else{
+    const arr=optsOf(st);if(!arr[k])return;
+    resolve(st,arr,k);
+    if(!S.done)advance();
+  }
+  try{hidePop();}catch(e){}
+  paint(true);
+}
+function liveOptionsHTML(st,i){
+  if(!st)return '';
+  if(st.type==='name'){
+    return '<div class="scNameBox"><input id="scNameIn" class="scInput" maxlength="8" placeholder="姓名" value="'+(S.name||'').replace(/"/g,'')+'">'+
+      '<button class="scGo" data-name="1">就用这个</button></div>';
+  }
+  if(isGrid(st)){
+    if(uniOpts(st)){
+      const its=gridItems(st);const o=uniOrder(st);
+      return '<div class="sheetblk"><div class="shtitle">已选 '+o.length+' / '+its.length+'</div>'+
+        '<div class="chips">'+uniRowsHTML(st,'data-uni')+'</div></div>';
+    }
+    return gridItems(st).map((it,gi)=>{
+      const arr=cellOpts(st,it);const curS=(st._res||{})[it.field];
+      return '<div class="sheetblk"><div class="shtitle"><b>'+(gi+1)+'.</b> '+it.label+(curS?'　'+curS:'')+'</div>'+
+        '<div class="chips">'+arr.map((o,k)=>hRow(i,gi,k,o[0],curS===o[0])).join('')+'</div></div>';
+    }).join('');
+  }
+  const arr=optsOf(st);
+  return '<div class="hrows">'+arr.map((o,k)=>hRow(i,-1,k,o[0],false)).join('')+'</div>';
+}
+function hRow(i,gi,k,label,on){
+  return '<div class="bubrow'+(on?' on':'')+'" data-i="'+i+'"'+(gi>=0?' data-gi="'+gi+'"':'')+' data-k="'+k+'">'+
+    '<span class="bn">'+(k+1)+'</span><span class="bub"></span><span class="bt">'+label+'</span></div>';
+}
+let scBusy=false;
+function scCardHead(i,name){
+  const no=String(i+1).padStart(2,'0');
+  return '<div class="shtitle"><b>'+no+'</b> '+(name||'')+'</div>';
+}
+/* 已完成的步骤：保留答题卡结果，不显示转盘 */
+function scDoneBody(d){
+  if(d&&d.rows&&d.rows.length){
+    return d.rows.map(r=>'<div class="sheetblk"><div class="shtitle">'+(r[0]?r[0]+'　':'')+r[1]+'</div></div>').join('');
+  }
+  const lab=(d&&d.label)||'—';
+  const os=(d&&d.opts)||[];
+  let k=-1;for(let j=0;j<os.length;j++){if(os[j]===lab){k=j;break;}}
+  if(k<0)return '<div class="hrows"><div class="bubrow on"><span class="bt">'+lab+'</span></div></div>';
+  return '<div class="hrows"><div class="bubrow on"><span class="bn">'+(k+1)+'</span>'+
+    '<span class="bub"></span><span class="bt">'+lab+'</span></div></div>';
+}
+/* 当前步骤：选项 + 转盘，自己抽 */
+function scActiveBody(st,i){
+  if(st.type==='name')return liveOptionsHTML(st,i);
+  let html=liveOptionsHTML(st,i);
+  if(!isGrid(st)){
+    const os=dispOpts(st);
+    if(os.length>=2){
+      if(os.length>=7)html+='<div class="scLegend">'+os.map((o,k)=>'<span><b>'+(k+1)+'</b>'+o[0]+'</span>').join('')+'</div>';
+      html+='<div class="scWheelWrap"><div class="scPtr"></div><canvas id="scSpinCanvas"></canvas>'+
+        '<button class="hub" id="scHub">抽</button></div>';
+    }
+  }else{
+    html+='<button class="scSpinGo" id="scGridGo">抽</button>';
+  }
+  return html;
+}
+/* 已经抽过的一步：点开只预览转盘，点抽才回退重抽 */
+function scPreviewBody(i){
+  const st=S.queue[i];if(!st)return '';
+  if(st.type==='name')return '';
+  if(isGrid(st))return '<div class="scPreview"><button class="scSpinGo" id="scPvGo">抽</button></div>';
+  const arr=optsOf(st);if(arr.length<2)return '';
+  return '<div class="scPreview"><div class="scWheelWrap"><div class="scPtr"></div>'+
+    '<canvas id="scPvCanvas"></canvas><button class="hub" id="scPvGo">抽</button></div></div>';
+}
+function scKeptBody(st,i){
+  if(st.type==='name')return liveOptionsHTML(st,i);
+  const got=(S.recs&&S.recs[st.key])||'';
+  let html='';
+  if(!isGrid(st)){
+    const arr0=optsOf(st);
+    html+='<div class="hrows">'+arr0.map((o,k)=>hRow(i,-1,k,o[0],o[0]===got)).join('')+'</div>';
+  }else{
+    html+=liveOptionsHTML(st,i);
+  }
+  if(!isGrid(st)){
+    const os=dispOpts(st);
+    if(os.length>=2){
+      if(os.length>=7)html+='<div class="scLegend">'+os.map((o,k)=>'<span><b>'+(k+1)+'</b>'+o[0]+'</span>').join('')+'</div>';
+      html+='<div class="scWheelWrap"><div class="scPtr"></div><canvas id="scSpinCanvas2"></canvas>'+
+        '<button class="hub" id="scHub2">抽</button></div>';
+    }
+  }else{
+    html+='<button class="scSpinGo" id="scGridGo2">抽</button>';
+  }
+  return html;
+}
+function scActiveIdx(){
+  if(!S||S.done)return -1;
+  const cur=S.qi,st=S.queue[cur];
+  const got=!!(st&&S.recs&&S.recs[st.key]);
+  if(got&&cur+1<S.queue.length)return cur+1;
+  return cur;
+}
+function scFillGrid(st){
+  if(uniOpts(st)){uniRandom(st);return;}
+  const items=gridItems(st);st._res=st._res||{};
+  items.forEach((it,gi)=>{
+    if(st._res[it.field])return;
+    let arr=cellOpts(st,it);if(!arr.length)arr=it.opts.slice();
+    const w=cellWeights(st,it,arr);const k=weightedPick(w);
+    pickCell(st,gi,k,arr,document.createElement('div'));
+  });
+}
+function scRollbackSelf(i){
+  const st=S.queue[i];if(!st)return;
+  try{restoreSnap();}catch(e){}
+  const st2=S.queue[i]||st;
+  delete DEC[i];delete st2._doneOnce;
+  if(isGrid(st2)){st2._res={};st2._pick={};st2._opt={};delete st2._uniLock;delete st2._finLock;delete st2._order;delete st2._got;delete st2._opts;}
+  if(S.recs&&st2.key)delete S.recs[st2.key];
+  S.qi=i;S.done=false;
+}
+function scSpinAt(i,btn){
+  if(scBusy)return;
+  if(!S||S.done||!S.queue[i])return;
+  if(i>S.qi)advance();
+  let st=S.queue[S.qi]||S.queue[i];
+  if(st.type==='name'){const inp=$('#scNameIn');if(inp)inp.focus();return;}
+  if(S.recs&&S.recs[st.key]&&S.qi===i){
+    scRollbackSelf(i);paint(true);
+    st=S.queue[S.qi];if(!st)return;
+  }
+  if(isGrid(st)){
+    scBusy=true;if(btn){btn.disabled=true;btn.textContent='抽取中';}
+    scFillGrid(st);scBusy=false;paint(true);return;
+  }
+  const cv=$('#scSpinCanvas')||$('#scSpinCanvas2');if(!cv){paint(true);return;}
+  const o=dispOpts(st);if(o.length<2){paint(true);return;}
+  const idx=weightedPick(o);
+  scBusy=true;if(btn){btn.disabled=true;btn.textContent='…';}
+  spinTo(cv,o,wheel.angle,idx,1000).then(()=>{
+    scBusy=false;
+    const st2=S.queue[S.qi];if(!st2)return;
+    resolve(st2,o,idx);
+    paint(true);
+  });
+}
+function renderScrollPage(){
+  const box=$('#scList');if(!box||!S)return;
+  scBusy=false;
+  const nm=$('#scName');
+  if(nm)nm.textContent=(S.name||'未命名')+(S.sex?' · '+S.sex:'');
+  const meta=$('#scMeta');if(meta)meta.textContent='';
+  const active=scActiveIdx();
+  const kept=(!S.done&&S.qi>=0&&S.queue[S.qi]&&S.recs&&S.recs[S.queue[S.qi].key])?S.qi:-1;
+  const upto=S.done?Math.max(maxDec(),S.qi):Math.max(active,kept);
+  let html='';
+  for(let i=0;i<=upto;i++){
+    const st=S.queue[i];
+    let d=DEC[i];
+    if(i<0)continue;
+    if(!d&&st&&S.recs&&S.recs[st.key]){
+      d={name:st.name,kick:st.kicker||'',label:S.recs[st.key]};
+      if(isGrid(st))d.rows=gridItems(st).map(it=>[it.label,(st._res||{})[it.field]||'—']);
+    }
+    const name=(d&&d.name)||(st&&st.name)||'';
+    const isAct=(i===active);
+    const isKept=(i===kept);
+    html+='<div class="scCard'+(isAct?' cur':(isKept?' kept':(d?' done':'')))+'" id="sc_c'+i+'" data-i="'+i+'">'+
+      scCardHead(i,name);
+    if(isAct&&st)html+=scActiveBody(st,i);
+    else if(isKept&&st)html+=scKeptBody(st,i);
+    else if(d)html+=scDoneBody(d);
+    html+='</div>';
+  }
+  if(S.done){
+    html+='<div class="scCard done" id="sc_end"><div class="shtitle"><b>终</b> 结局</div>'+
+      '<div class="hrows"><div class="bubrow on"><span class="bub"></span><span class="bt">'+((S.gk||0)+' 分 · '+(S.gkGrade||'—'))+'</span></div></div>'+
+      (S.gkNote?'<div class="sheetblk" style="margin:8px 0 0"><div class="shtitle">'+S.gkNote+'</div></div>':'')+'</div>';
+  }
+  box.innerHTML=html;
+  renderSidePanel();
+  const st=S.queue[active];
+  const gg=$('#scGridGo');
+  if(gg)gg.onclick=()=>scSpinAt(active,gg);
+  const hub=$('#scHub');
+  if(hub)hub.onclick=()=>scSpinAt(active,hub);
+  const kst=S.queue[kept];
+  const kg=$('#scGridGo2');
+  if(kg)kg.onclick=()=>scSpinAt(kept,kg);
+  const kh=$('#scHub2');
+  if(kh)kh.onclick=()=>scSpinAt(kept,kh);
+  const cv=$('#scSpinCanvas');
+  if(cv&&st&&!isGrid(st)&&st.type!=='name'){const o=dispOpts(st);if(o.length>=2)drawWheel(cv,o,0);}
+  const cv2=$('#scSpinCanvas2');
+  if(cv2&&kst&&!isGrid(kst)&&kst.type!=='name'){const o=dispOpts(kst);if(o.length>=2)drawWheel(cv2,o,0);}
+  window.__scAct=active;
+}
+
+let swState=null,swBusy=false;
+function scWheelTargets(){
+  const st=curStep();if(!st)return [];
+  if(st.type==='name')return [];
+  if(isGrid(st)){
+    const items=gridItems(st);st._res=st._res||{};
+    const out=[];
+    items.forEach((it,gi)=>{
+      if(st._res[it.field])return;
+      let arr=cellOpts(st,it);if(!arr.length)arr=it.opts.slice();
+      out.push({gi,it,arr,label:it.label,w:cellWeights(st,it,arr)});
+    });
+    return out;
+  }
+  const arr=optsOf(st);if(arr.length<2)return [];
+  return [{gi:-1,arr,label:st.name||'',w:dispOpts(st)}];
+}
+function openScWheel(){
+  const box=$('#scWheelBox');if(!box)return;
+  const list=scWheelTargets();
+  if(!list.length)return;
+  swBusy=false;box.classList.remove('hide');
+  $('#swX').onclick=()=>{box.classList.add('hide');swState=null;};
+  box.onclick=e=>{if(e.target.id==='scWheelBox'){box.classList.add('hide');swState=null;}};
+  swNextTarget();
+}
+function swNextTarget(){
+  const st=curStep();if(!st){return;}
+  const list=scWheelTargets();
+  if(!list.length){
+    if(isGrid(st)&&gridDone(st)){advance();}
+    $('#scWheelBox').classList.add('hide');swState=null;paint(true);return;
+  }
+  const t=list[0];swState=t;
+  const nm=$('#swName');
+  if(nm)nm.textContent=(st.name||'抽取')+(isGrid(st)?' · '+(t.label||''):'');
+  wheel.angle=0;
+  drawWheel($('#swCanvas'),t.w,0);
+  const go=$('#swGo');go.disabled=false;
+  go.textContent=isGrid(st)?'抽这张':'抽';
+  go.onclick=()=>{
+    if(swBusy)return;swBusy=true;go.disabled=true;
+    const cur=swState;if(!cur){swBusy=false;return;}
+    const idx=weightedPick(cur.w);
+    const ms=mode==='fast'?520:2200;
+    spinTo($('#swCanvas'),cur.w,wheel.angle,idx,ms).then(()=>{
+      swBusy=false;
+      const st2=curStep();
+      if(!st2){$('#scWheelBox').classList.add('hide');paint(true);return;}
+      if(cur.gi>=0){
+        pickCell(st2,cur.gi,idx,cur.arr,document.createElement('div'));
+      }else{
+        resolve(st2,cur.arr,idx);
+        if(!S.done)advance();
+        $('#scWheelBox').classList.add('hide');swState=null;paint(true);return;
+      }
+      renderScrollPage();
+      const left=scWheelTargets();
+      if(left.length){swNextTarget();}
+      else{
+        if(gridDone(st2))advance();
+        $('#scWheelBox').classList.add('hide');swState=null;paint(true);
+      }
+    });
+  };
+}
+function renderSidePanel(){
+  const p=$('#scPanelIn');if(!p||!S)return;
+  const upto=S.done?Math.max(maxDec(),S.qi):S.qi;
+  let html='<div class="scPtitle">已走过的步骤<button class="scPclose" id="scPclose" aria-label="关闭">×</button></div>';
+  for(let i=0;i<=upto;i++){
+    const d=DEC[i];if(!d)continue;
+    html+='<div class="scPitem'+(i===S.qi?' cur':'')+'" data-jump="'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span><b>'+(d.name||'')+'</b><i>'+(d.label||'').slice(0,10)+'</i></div>';
+  }
+  p.innerHTML=html;
+  const cb=document.getElementById('scPclose');
+  if(cb)cb.onclick=()=>{document.getElementById('scPanel').classList.add('hide');document.getElementById('scSide').classList.remove('on');};
+  p.querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.jump;
+    if(!S||S.done)return;
+    document.getElementById('scPanel').classList.add('hide');document.getElementById('scSide').classList.remove('on');
+    const card=document.getElementById('sc_c'+i);
+    if(!card)return;
+    card.scrollIntoView({block:'center'});
+    if(i<S.qi){
+      card.querySelectorAll('.scPreview').forEach(x=>x.remove());
+      const body=scPreviewBody(i);
+      if(body){
+        card.insertAdjacentHTML('beforeend',body);
+        const cvs=card.querySelector('#scPvCanvas');const stt=S.queue[i];
+        if(cvs&&stt){const o=optsOf(stt).map(x=>[x[0],x[1]||1]);if(o.length>=2)drawWheel(cvs,o,0);}
+      }
+    }
+  });
+}
+function paint(keepScroll){
+  if(!S)return;
+  if(S.done&&S.view!=='scroll'){setScreen('over');return;}
+  if(S.view==='scroll'){
+    setScreen('scrollPage');renderScrollPage();return;
+  }
+  setScreen('game');
+  renderStepInfo();
+  if(!keepScroll)drawCurrent(wheel.angle);
+  renderProfile();renderLogs();autoSave();
+}
+function setView(v){
+  if(!S)return;
+  S.view=v;
+  const a=$('#btnViewStep'),b=$('#btnViewScroll');
+  if(a)a.classList.toggle('on',v==='step');
+  if(b)b.classList.toggle('on',v==='scroll');
+  if(v==='scroll'){setScreen('scrollPage');renderScrollPage();window.scrollTo({top:0});}
+  else{paint();window.scrollTo({top:0});}
+}
+function toggleEdit(i){
+  const d=DEC[i];if(!d)return;
+  const box=$('#sc_c'+i);if(!box)return;
+  const st=S.queue[i];
+  const arr=(d.opts&&d.opts.length)?d.opts:(st?optsOf(st).map(o=>o[0]):[]);
+  box.querySelectorAll('.hrows,.chips,.scEdit').forEach(e=>e.remove());
+  const wrap=document.createElement('div');
+  wrap.className='hrows';
+  wrap.innerHTML=arr.map((t,k)=>'<div class="bubrow'+(t===d.label?' on':'')+'" data-editpick="'+i+'" data-k="'+k+'">'+
+    '<span class="bn">'+(k+1)+'</span><span class="bub"></span><span class="bt">'+t+'</span></div>').join('');
+  box.appendChild(wrap);
+  wrap.querySelectorAll('[data-editpick]').forEach(el=>el.onclick=()=>{editStep(i,+el.dataset.k);});
+}
 /* ================= 界面 ================= */
 let mode='normal';
 let playMode='wheel';
@@ -3500,11 +4170,95 @@ function setPlayMode(m){
 }
 $('#modeWheel').onclick=()=>setPlayMode('wheel');
 $('#modeChoice').onclick=()=>setPlayMode('choice');
+$('#st_full').onclick=()=>setStyle('full');
+$('#st_quick').onclick=()=>setStyle('quick');
+$('#st_one').onclick=()=>setStyle('one');
+function setStyle(v){
+  playStyle=v;
+  ['full','quick','one'].forEach(x=>{const b=$('#st_'+x);if(b)b.classList.toggle('on',x===v);});
+}
+$('#btnRestart').onclick=()=>{$('#resBox').innerHTML='';setScreen('home');drawHome();window.scrollTo({top:0});};
+$('#btnViewStep').onclick=()=>setView('step');
+$('#btnViewScroll').onclick=()=>setView('scroll');
+$('#btnReview').onclick=()=>{S.review=true;S.view='scroll';setScreen('scrollPage');renderScrollPage();window.scrollTo({top:0});};
+$('#scSide').onclick=()=>{const p=$('#scPanel');p.classList.toggle('hide');$('#scSide').classList.toggle('on',!p.classList.contains('hide'));renderSidePanel();};
+$('#scPanel').onclick=e=>{if(e.target.id==='scPanel'){$('#scPanel').classList.add('hide');$('#scSide').classList.remove('on');}};
+document.addEventListener('click',e=>{
+  const p=document.getElementById('scPanel');if(!p||p.classList.contains('hide'))return;
+  if(e.target.closest('#scPanel')||e.target.closest('#scSide'))return;
+  p.classList.add('hide');const b=document.getElementById('scSide');if(b)b.classList.remove('on');
+},true);
+$('#scSaveBtn').onclick=()=>{if(S)openSheet(slotsSaveHTML());};
+
+$('#scRestartBtn').onclick=()=>{setScreen('home');drawHome();window.scrollTo({top:0});};
+$('#scHomeBtn').onclick=()=>{setScreen('home');drawHome();};
+(function(){
+  const list=$('#scList');
+  if(!list)return;
+  list.addEventListener('click',e=>{
+    const ed=e.target.closest('[data-edit]');
+    if(ed){e.stopPropagation();toggleEdit(+ed.dataset.edit);return;}
+    if(e.target.closest('[data-name]')){
+      const ci=+(e.target.closest('.scCard')||{dataset:{}}).dataset.i;
+      if(ci>S.qi&&ci===scActiveIdx())advance();
+      const inp=$('#scNameIn');const v=inp?inp.value.trim():'';
+      if(v){S.name=v;S.nameAuto=false;}
+      else if(!S.name){S.name=randomName(S.sex||'男');S.nameAuto=true;}
+      if(!S.father||!S.father.name)makeParents();
+      renderProfile();advance();paint(true);return;
+    }
+    const uk=e.target.closest('[data-uni]');
+    if(uk){
+      const ci=+(uk.closest('.scCard')||{dataset:{}}).dataset.i;
+      if(!S.done&&ci>S.qi&&ci===scActiveIdx())advance();
+      const st=curStep();if(st&&uniToggle(st,+uk.dataset.uni)){if(gridDone(st)&&!S.done)advance();paint(true);}return;}
+    const ch=e.target.closest('[data-k]');
+    if(ch){
+      let i=+ch.dataset.i;const k=+ch.dataset.k,gi=ch.dataset.gi;
+      if(S.done)return;
+      if(i>S.qi&&i===scActiveIdx()){advance();i=S.qi;}
+      if(i===S.qi){
+        const cs=S.queue[S.qi];
+        if(cs&&S.recs&&S.recs[cs.key]){scRollbackSelf(S.qi);paint(true);}
+        liveChoose(i,k,gi===undefined?-1:+gi);
+      }
+      return;
+    }
+    const pvgo=e.target.closest('#scPvGo');
+    if(pvgo){
+      const i=+((pvgo.closest('.scCard')||{dataset:{}}).dataset.i||0);
+      if(!S||S.done)return;
+      if(jumpTo(i)){S.view='scroll';paint(true);scSpinAt(i);}
+      return;
+    }
+    const card=e.target.closest('.scCard.done');
+    if(card&&card.isConnected){
+      const i=+card.dataset.i;
+      if(!S||S.done)return;
+      if(i>=S.qi)return;
+      e.preventDefault();
+      const old=card.querySelector('.scPreview');if(old){old.remove();return;}
+      card.querySelectorAll('.scPreview').forEach(x=>x.remove());
+      const body=scPreviewBody(i);
+      if(body){
+        card.insertAdjacentHTML('beforeend',body);
+        const cvs=card.querySelector('#scPvCanvas');
+        const stt=S.queue[i];
+        if(cvs&&stt){const o=optsOf(stt).map(x=>[x[0],x[1]||1]);if(o.length>=2)drawWheel(cvs,o,0);}
+      }
+      return;
+    }
+  });
+})();
+
 function setScreen(id){
-  ['home','game','over'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));
+  ['home','game','over','scrollPage'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));
   const ph=document.querySelector('.paperhead');if(ph)ph.style.display=(id==='home')?'none':'';
   $('#progWrap').classList.add('hide');
-  $('#btnSave').classList.toggle('hide',id!=='game');
+  $('#btnSave').classList.toggle('hide',id!=='game'&&id!=='scrollPage');
+  $('#btnRestart').classList.toggle('hide',id!=='game'&&id!=='scrollPage');
+  ['btnViewStep','btnViewScroll','btnSlots','btnSpeed'].forEach(x=>{const e=$('#'+x);if(e)e.classList.toggle('hide',id!=='game'&&id!=='scrollPage');});
+  const sd=$('#scSide');if(sd){sd.classList.toggle('hide',id!=='scrollPage');if(id!=='scrollPage'){sd.classList.remove('on');const pn=$('#scPanel');if(pn)pn.classList.add('hide');}}
 }
 function openSheet(html){$('#sheet').innerHTML=html;$('#mask').classList.remove('hide');document.body.style.overflow='hidden';}
 function closeSheet(){$('#mask').classList.add('hide');document.body.style.overflow='';}
@@ -3523,16 +4277,22 @@ function startNew(){
   S.name='';
   if(want){S.name=want;S.nameAuto=false;}
   S.queue=plan();
-  S.mode=playMode;S.qi=0;S.phase='创建人生';wheel.angle=INIT();takeSnap();
+  S.mode=playMode;S.play=playStyle;S.view='step';S.qi=0;S.phase='创建人生';wheel.angle=INIT();takeSnap();
   S.sid='s'+Date.now().toString(36)+Math.floor(Math.random()*900+100);
+  SNAPS={};DEC={};REPLAY={};
   if(S.name){makeParents();}
+  S0=cloneState();
   setScreen('game');
   STEPHIST=[];pushHist();
   renderStepInfo();drawCurrent(wheel.angle);renderProfile();renderLogs();
   $('#resBox').innerHTML='';
   autoSave();
   window.scrollTo({top:0});
-  $('#progLeft').textContent='创建人生';
+  if(S.play==='one'){
+    if(!S.name){S.sex=S.sex||(Math.random()<.5?'男':'女');S.name=randomName(S.sex);S.nameAuto=true;}
+    try{makeParents();}catch(e){}
+    autoAll();
+  }
 }
 
 function editName(){
@@ -3582,7 +4342,7 @@ $('#btnSpeed').onclick=()=>{
 $('#btnContinue').onclick=()=>{
   const d=loadAuto();
   if(!d){openSheet('<h3>没有进度</h3><button class="close" onclick="closeSheet()">好</button>');return;}
-  S=d.S;restore();
+  S=d.S;restore();DEC=JSON.parse(JSON.stringify(d.dec||{}));if(S.view==='scroll')renderScrollPage();
 };
 window.addEventListener('resize',()=>{
   if(!$('#home').classList.contains('hide'))drawHome();
