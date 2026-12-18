@@ -1335,7 +1335,7 @@ function setupCanvas(cv){
   return {ctx,w,h};
 }
 
-// 固定字号；空间不足的扇区使用编号或颜色备注。
+// 固定字号；空间不足的扇区使用编号备注，编号不得省略。
 function wheelText(ctx,o,i,cx,cy,R,mid,span,mini,forceNotes=false,measureOnly=false){
   const fs=mini?11:16, lineH=fs+2;
   const inner=R*(mini?0.16:0.30), outer=R*0.95;
@@ -1360,7 +1360,14 @@ function wheelText(ctx,o,i,cx,cy,R,mid,span,mini,forceNotes=false,measureOnly=fa
     fit=layout(lines);
   }
   const note=!fit;let label=String(i+1);
-  if(!fit)fit=layout([label]);if(!fit)label='';
+  if(!fit){
+    fit=layout([label]);
+    // 狭窄扇区仍保留编号，交错半径减少相邻编号重叠。
+    if(!fit){
+      const rr=R*(i%2===0?0.79:0.53);
+      fit={lines:[label],rr};
+    }
+  }
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
   ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=1.5;
   if(fit&&!measureOnly)fit.lines.forEach((t,j)=>ctx.fillText(t,flip?-fit.rr:fit.rr,(j-(fit.lines.length-1)/2)*lineH));
