@@ -3929,12 +3929,27 @@ function scActiveBody(st,i){
 }
 /* 已经抽过的一步：点开只预览转盘，点抽才回退重抽 */
 function scPreviewBody(i){
-  const st=S.queue[i];if(!st)return '';
-  if(st.type==='name')return '';
-  if(isGrid(st))return '<div class="scPreview"><button class="scSpinGo" id="scPvGo">抽</button></div>';
-  const arr=optsOf(st);if(arr.length<2)return '';
-  return '<div class="scPreview"><div class="wheelbox"><div class="pointer"></div>'+
-    '<canvas id="scPvCanvas"></canvas><button class="hub" id="scPvGo">抽</button></div></div>';
+  const st=S.queue[i];if(!st||st.type==='name')return '';
+  if(isGrid(st)){
+    const items=gridItems(st),n=items.length;
+    return '<div class="scPreview"><div class="bgrid '+(n<=2?'g2':n<=3?'g3':n<=6?'g6':'g9')+'">'+items.map(it=>'<div class="bcell"><div class="pw"></div><canvas></canvas><div class="bl"><b>'+it.label+'</b></div></div>').join('')+'</div><button class="scSpinGo" data-preview-redraw>重抽</button></div>';
+  }
+  const v=stoppedWheel(st,DEC[i]);if(v.opts.length<2)return '';
+  return '<div class="scPreview"><div class="wheelbox"><div class="pointer"></div><canvas></canvas><button class="hub" data-preview-redraw>重抽</button></div></div>';
+}
+function showScPreview(i){
+  const card=document.getElementById('sc_c'+i),st=S.queue[i];if(!card||!st)return;
+  if(card.querySelector('.scPreview')||card.querySelector('canvas'))return;
+  const body=scPreviewBody(i);if(!body)return;
+  card.insertAdjacentHTML('beforeend',body);
+  const pv=card.querySelector('.scPreview');
+  if(isGrid(st)){
+    const rows=DEC[i]?.rows||[];
+    gridItems(st).forEach((it,j)=>{
+      const got=rows[j]?.[1]||(st._res||{})[it.field];
+      drawMini(pv.querySelectorAll('canvas')[j],it.opts,resultAngle(it.opts,got,true));
+    });
+  }else{const v=stoppedWheel(st,DEC[i]);drawWheel(pv.querySelector('canvas'),v.opts,v.angle);}
 }
 function scKeptBody(st,i){
   if(st.type==='name')return liveOptionsHTML(st,i);
@@ -4143,13 +4158,10 @@ function renderSidePanel(){
   if(cb)cb.onclick=()=>{document.getElementById('scPanel').classList.add('hide');document.getElementById('scSide').classList.remove('on');};
   p.querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>{
     const i=+el.dataset.jump;
-    if(!S||S.done)return;
+    if(!S)return;
     document.getElementById('scPanel').classList.add('hide');document.getElementById('scSide').classList.remove('on');
     if(scBusy)return;
-    if(i<S.qi || (i===S.qi&&DEC[i])){
-      if(!jumpTo(i)){alert('此存档缺少该步骤的回退记录');return;}
-      S.view='scroll';paint(true);
-    }
+    if(DEC[i])showScPreview(i);
     const card=document.getElementById('sc_c'+i);if(card)card.scrollIntoView({block:'center'});
   });
 }
@@ -4257,29 +4269,20 @@ $('#scHomeBtn').onclick=()=>{setScreen('home');drawHome();};
       }
       return;
     }
-    const pvgo=e.target.closest('#scPvGo');
+    const pvgo=e.target.closest('[data-preview-redraw]');
     if(pvgo){
-      const i=+((pvgo.closest('.scCard')||{dataset:{}}).dataset.i||0);
-      if(!S||S.done)return;
+      const i=+pvgo.closest('.scCard').dataset.i;
+      if(!S)return;
       if(jumpTo(i)){S.view='scroll';paint(true);scSpinAt(i);}
+      else alert('此存档缺少该步骤的回退记录');
       return;
     }
     const card=e.target.closest('.scCard.done');
     if(card&&card.isConnected){
-      const i=+card.dataset.i;
-      if(!S||S.done)return;
-      if(i>=S.qi)return;
-      e.preventDefault();
+      const i=+card.dataset.i;if(!S||!DEC[i])return;
+      if(e.target.closest('.scPreview'))return;
       const old=card.querySelector('.scPreview');if(old){old.remove();return;}
-      card.querySelectorAll('.scPreview').forEach(x=>x.remove());
-      const body=scPreviewBody(i);
-      if(body){
-        card.insertAdjacentHTML('beforeend',body);
-        const cvs=card.querySelector('#scPvCanvas');
-        const stt=S.queue[i];
-        if(cvs&&stt){const v=stoppedWheel(stt,DEC[i]);if(v.opts.length>=2)drawWheel(cvs,v.opts,v.angle);}
-      }
-      return;
+      showScPreview(i);return;
     }
   });
 })();
