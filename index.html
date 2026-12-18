@@ -1430,6 +1430,18 @@ function drawWheel(cv,opts,angle){
   ctx.beginPath();ctx.arc(cx,cy,R+1.5,0,Math.PI*2);ctx.strokeStyle='#111111';ctx.lineWidth=2.5;ctx.stroke();
 }
 
+function resultAngle(opts,label,equal=false){
+  const k=opts.findIndex(o=>o[0]===label);
+  if(k<0)return 0;
+  if(equal)return -(k+.5)*Math.PI*2/opts.length;
+  const total=opts.reduce((a,o)=>a+o[1],0);
+  return total>0?-(opts.slice(0,k).reduce((a,o)=>a+o[1],0)+opts[k][1]/2)/total*Math.PI*2:0;
+}
+function stoppedWheel(st,record){
+  const got=record?.label||(S.recs||{})[st.key];
+  const opts=record?.wheelOpts||S.wheelLayouts?.[st.key]||dispOpts(st);
+  return {opts,angle:got?resultAngle(opts,got):0};
+}
 function spinTo(cv,opts,cur,targetIdx,ms){
   return new Promise(res=>{
     const total=opts.reduce((a,o)=>a+o[1],0);
@@ -2077,7 +2089,7 @@ function renderBatch(st){
   st._res=st._res||{};st._pick={};
   items.forEach((it,i)=>{
     const cell=g.children[i];
-    drawMini(cell.querySelector('canvas'),it.opts.map(o=>[o[0],o[1]]));
+    drawMini(cell.querySelector('canvas'),it.opts.map(o=>[o[0],o[1]]),resultAngle(it.opts,st._res[it.field],true));
     cell._i=i;
     if(st._res[it.field]){
       cell.querySelector('.bl span').textContent=st._res[it.field];
@@ -2158,7 +2170,8 @@ function spinCell(st,i,force){
   const display=it.opts;
   const displayIdx=display.findIndex(o=>o[0]===arr[idx][0]);
   const midOff=((displayIdx+0.5)/display.length)*360;
-  const spin=360*3+(360-midOff);
+  const startAngle=resultAngle(display,cell.querySelector('.bl span').textContent,true);
+  const spin=360*3+(360-midOff)-startAngle*180/Math.PI;
   const cv=cell.querySelector('canvas');
   cv.style.transition='transform '+(mode==='fast'?430:900)+'ms cubic-bezier(.12,.72,.16,1)';
   cv.style.transform='rotate('+spin+'deg)';
@@ -2378,8 +2391,10 @@ function drawCurrent(ang){
   const _ag2=document.getElementById('bAgain');if(_ag2)_ag2.remove();
   $('#gameCanvas').classList.remove('hide');$('#gameHub').classList.remove('hide');
   const pw=document.querySelector('#gameWheelBox .pointer');if(pw)pw.classList.remove('hide');
-  const _opts=dispOpts(st);
-  drawWheel($('#gameCanvas'),_opts,ang||0);
+  const rec=(S.recs||{})[st.key];
+  const v=rec?stoppedWheel(st,DEC[S.qi]):{opts:dispOpts(st),angle:ang||0};
+  const _opts=v.opts;
+  drawWheel($('#gameCanvas'),_opts,v.angle);
   if(choiceMode())hideLegend();else drawLegend(_opts);
 }
 
@@ -2502,6 +2517,7 @@ function resolve(st,opts,idx){
   const total=opts.reduce((a,o)=>a+o[1],0);
   const prob=(opts[idx]?opts[idx][1]:opt[1])/total*100;
   S.recs[st.key]=label;
+  S.wheelLayouts=S.wheelLayouts||{};S.wheelLayouts[st.key]=opts.map(o=>[o[0],o[1]]);
 
   handleField(st,label);
 
@@ -2589,7 +2605,7 @@ function resolve(st,opts,idx){
   }
 
   commitLog(st, st.multi&&st._got?st._got.join(' / '):label);
-  DEC[S.qi]={name:st.name,kick:st.kicker||'',label:(st.multi&&st._got?st._got.join(' / '):label),opts:arr.map(o=>o[0])};
+  DEC[S.qi]={name:st.name,kick:st.kicker||'',label:(st.multi&&st._got?st._got.join(' / '):label),opts:arr.map(o=>o[0]),wheelOpts:opts.map(o=>[o[0],o[1]])};
   if(PENDPOP){DEC[S.qi].pop=PENDPOP;PENDPOP=null;}
   showRes(st,label,opt,prob,false);
 }
@@ -3987,7 +4003,7 @@ async function scSpinAt(i,btn,only){
   const o=dispOpts(st);if(o.length<2){paint(true);return;}
   const idx=weightedPick(o);
   scBusy=true;if(btn){btn.disabled=true;btn.textContent='…';}
-  spinTo(cv,o,wheel.angle,idx,1000).then(()=>{
+  spinTo(cv,o,0,idx,1000).then(()=>{
     scBusy=false;
     const st2=S.queue[S.qi];if(!st2)return;
     resolve(st2,o,idx);
@@ -4042,7 +4058,7 @@ function renderScrollPage(){
   const cv=$('#scSpinCanvas');
   if(cv&&st&&!isGrid(st)&&st.type!=='name'){const o=dispOpts(st);if(o.length>=2)drawWheel(cv,o,0);}
   const cv2=$('#scSpinCanvas2');
-  if(cv2&&kst&&!isGrid(kst)&&kst.type!=='name'){const o=dispOpts(kst);if(o.length>=2)drawWheel(cv2,o,0);}
+  if(cv2&&kst&&!isGrid(kst)&&kst.type!=='name'){const v=stoppedWheel(kst,DEC[kept]);if(v.opts.length>=2)drawWheel(cv2,v.opts,v.angle);}
   if(st&&isGrid(st)&&!choiceMode())scDrawBatch(st,active);
   if(kst&&isGrid(kst)&&!choiceMode()&&kept!==active)scDrawBatch(kst,kept);
   window.__scAct=active;
@@ -4261,7 +4277,7 @@ $('#scHomeBtn').onclick=()=>{setScreen('home');drawHome();};
         card.insertAdjacentHTML('beforeend',body);
         const cvs=card.querySelector('#scPvCanvas');
         const stt=S.queue[i];
-        if(cvs&&stt){const o=optsOf(stt).map(x=>[x[0],x[1]||1]);if(o.length>=2)drawWheel(cvs,o,0);}
+        if(cvs&&stt){const v=stoppedWheel(stt,DEC[i]);if(v.opts.length>=2)drawWheel(cvs,v.opts,v.angle);}
       }
       return;
     }
