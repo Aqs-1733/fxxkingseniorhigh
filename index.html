@@ -2211,9 +2211,16 @@ function spinCell(st,i,force){
 async function spinAll(st){
   if(batchLock)return;
   batchLock=true;const btn=$('#bSpin');if(btn)btn.disabled=true;
-  const n=gridItems(st).length;
-  await Promise.all(Array.from({length:n},(_,i)=>new Promise(r=>setTimeout(()=>spinCell(st,i).then(r),i*(mode==='fast'?70:110)))));
-  batchLock=false;batchBtn(st);
+  try{
+    const n=gridItems(st).length;
+    await Promise.all(Array.from({length:n},(_,i)=>new Promise((resolve,reject)=>setTimeout(()=>{
+      Promise.resolve().then(()=>spinCell(st,i)).then(resolve,reject);
+    },i*(mode==='fast'?70:110)))));
+  }catch(err){
+    console.error('多转盘抽取失败：',err);
+  }finally{
+    batchLock=false;if(btn)btn.disabled=false;batchBtn(st);
+  }
 }
 
 /* ================= 父母 / 老师 ================= */
@@ -2287,7 +2294,10 @@ function renderChoice(st){
       box.querySelectorAll('.bubrow').forEach(x=>x.classList.remove('on'));
       r.classList.add('on');
       delete st._doneOnce;
-      setTimeout(()=>{delete st._doneOnce;resolve(st,opts,parseInt(r.dataset.k));},300);
+      setTimeout(()=>{
+        delete st._doneOnce;resolve(st,opts,parseInt(r.dataset.k));
+        if(st.plain&&!S.done&&curStep()===st)advance();
+      },300);
     };
   });
 }
@@ -2457,6 +2467,13 @@ function startSpin(){
   if(isGrid(st))return spinAll(st);
   if(st.type==='name')return;
   const opts=dispOpts(st);
+  // 学期翻页等单选过渡步骤没有必要旋转；点击中心按钮直接确认并进入下一环节。
+  if(st.plain || (opts && opts.length===1)){
+    if(!opts||!opts.length)return;
+    resolve(st,opts,0);
+    if(!S.done && curStep()===st)advance();
+    return;
+  }
   if(!opts||opts.length<2)return;
   wheel.spinning=true;$('#gameHub').disabled=true;
   const idx=weightedPick(opts);
@@ -2464,6 +2481,9 @@ function startSpin(){
   spinTo($('#gameCanvas'),opts,wheel.angle,idx,ms).then(()=>{
     wheel.spinning=false;$('#gameHub').disabled=false;
     resolve(st,opts,idx);
+  }).catch(err=>{
+    wheel.spinning=false;$('#gameHub').disabled=false;
+    console.error('转盘抽取失败：',err);
   });
 }
 
@@ -3816,6 +3836,7 @@ function editStep(i,k){
 }
 function liveChoose(i,k,gi){
   const st=curStep();if(!st)return;
+  if(st.plain){const arr=optsOf(st);if(arr.length)resolve(st,arr,0);if(!S.done&&curStep()===st)advance();try{hidePop();}catch(e){}paint(true);return;}
   if(isGrid(st)){
     const items=gridItems(st);const it=items[gi>=0?gi:0];if(!it)return;
     const arr=cellOpts(st,it);if(!arr[k])return;
@@ -3914,6 +3935,8 @@ async function scAnimateBatch(st,i,only){
 }
 function scActiveBody(st,i){
   if(st.type==='name')return liveOptionsHTML(st,i);
+  // 快速模式中的学期翻页步骤使用明确的翻页按钮，避免单选步骤没有转盘可抽而卡住。
+  if(st.plain)return '<div class="scAuto">学期已经开始</div><button class="scSpinGo" id="scGridGo">翻开新的一页</button>';
   if(isGrid(st)&&!choiceMode())return scBatchBody(st,i);
   let html=(isGrid(st)||choiceMode()||dispOpts(st).length<2)?liveOptionsHTML(st,i):'';
   if(!isGrid(st)&&!choiceMode()){
@@ -4006,24 +4029,36 @@ async function scSpinAt(i,btn,only){
   if(i>S.qi)advance();
   let st=S.queue[S.qi]||S.queue[i];
   if(st.type==='name'){const inp=$('#scNameIn');if(inp)inp.focus();return;}
+  // 单选/翻页步骤在快速模式中直接确认，不能等待不存在的转盘动画。
+  if(st.plain){
+    const arr=optsOf(st);
+    if(arr.length){resolve(st,arr,0);if(!S.done&&curStep()===st)advance();}
+    else advance();
+    paint(true);return;
+  }
   if(S.recs&&S.recs[st.key]&&S.qi===i){
     scRollbackSelf(i);paint(true);
     st=S.queue[S.qi];if(!st)return;
   }
   if(isGrid(st)){
     scBusy=true;if(btn){btn.disabled=true;btn.textContent='抽取中';}
-    try{await scAnimateBatch(st,S.qi,only);}finally{scBusy=false;}if(gridDone(st)&&scActiveIdx()===S.qi&&!S.done)advance();paint(true);return;
+    try{await scAnimateBatch(st,S.qi,only);}finally{scBusy=false;}if(gridDone(st)&&S.qi===i&&!S.done)advance();paint(true);return;
   }
-  const cv=$('#scSpinCanvas')||$('#scSpinCanvas2');if(!cv){paint(true);return;}
-  const o=dispOpts(st);if(o.length<2){paint(true);return;}
+  const cv=$('#scSpinCanvas')||$('#scSpinCanvas2');
+  const o=dispOpts(st);
+  if(o.length===1){resolve(st,o,0);if(!S.done&&curStep()===st)advance();paint(true);return;}
+  if(!cv||o.length<2){paint(true);return;}
   const idx=weightedPick(o);
   scBusy=true;if(btn){btn.disabled=true;btn.textContent='…';}
   spinTo(cv,o,0,idx,1000).then(()=>{
     scBusy=false;
     const st2=S.queue[S.qi];if(!st2)return;
     resolve(st2,o,idx);
-    if(!S.done&&S.recs[st2.key]&&scActiveIdx()===S.qi)advance();
+    if(!S.done&&S.qi===i&&S.recs[st2.key])advance();
     paint(true);
+  }).catch(err=>{
+    scBusy=false;if(btn){btn.disabled=false;btn.textContent='抽';}
+    console.error('快速模式转盘抽取失败：',err);
   });
 }
 function renderScrollPage(){
